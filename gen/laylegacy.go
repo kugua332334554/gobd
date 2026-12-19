@@ -154,6 +154,44 @@ func (u *Uni) isLegacyKey(key string) bool {
 	return false
 }
 
+
+func schemaSupportsLegacy(s *tl.Schema, m LegacyMethod) bool {
+	defined := map[string]bool{}//defined集合
+	for _, sd := range s.Definitions {
+		defined[sd.Definition.Type.String()] = true
+	}
+	//递归类型检查
+	var checkType func(tl.Type) bool
+	checkType = func(t tl.Type) bool {
+		//如果存在GenericArg
+		if t.GenericArg != nil {
+			if !checkType(*t.GenericArg) {
+				return false//则整体false
+			}
+		}
+		if t.GenericRef {//if泛型引用本身
+			return true//支持
+		}
+		//去除包装
+		base := deref(t)
+
+		//不是类型引用
+		if !isClassRef(base) {
+			return true
+		}
+		return defined[base.String()]
+	}
+	for _, p := range m.Def.Params {
+		if p.Flags {
+			continue
+		}
+		if !checkType(p.Type) {
+			return false
+		}
+	}
+	return checkType(m.Def.Type)
+}
+
 // InjectLegacyMethods adds promoted legacy methods from
 // <schema-dir>/layers/legacy_methods.json into a parsed canonical schema
 // before code generation.
@@ -166,6 +204,12 @@ func InjectLegacyMethods(schemaPath string, s *tl.Schema) error {
 	if err != nil {
 		return err
 	}
-	ensureCanonicalLegacy(s, methods)
+	//encrypted schema没InputSavedStarGift这个class
+	for _, m := range methods {
+		if !schemaSupportsLegacy(s, m) {//use schemaSupportsLegacy
+			continue
+		}
+		ensureCanonicalLegacy(s, []LegacyMethod{m})
+	}
 	return nil
 }
