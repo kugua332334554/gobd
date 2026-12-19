@@ -25,11 +25,24 @@ func (l Lim) Default() Lim {
 	return l
 }
 
+// MaxGZIPExpandedBytes bounds one expansion and the default cumulative gzip
+// expansion budget of one admission.
+const MaxGZIPExpandedBytes = 10 << 20
+
 // Opts controls admission.
 type Opts struct {
 	Lim   Lim
 	Unzip Unzip
+	// ExpandGZIP is the resource-aware gzip expander. When set it takes
+	// precedence over Unzip and receives the complete gzip_packed wire value
+	// plus the remaining expansion budget.
+	ExpandGZIP GZIPExpander
 }
 
 // Unzip expands compressed payloads.
 type Unzip func([]byte) ([]byte, error)
+
+// GZIPExpander expands one gzip_packed wire value under a bounded budget. The
+// release callback, when non-nil, is called exactly once after decoded data is
+// no longer needed.
+type GZIPExpander func(wire []byte, maxExpandedBytes int) (expanded []byte, release func(), err error)

@@ -10,15 +10,17 @@ import (
 
 // emitUnit is one emitted codec pair.
 type emitUnit struct {
-	idx     int
-	key     string
-	goName  string
-	lay     *layDef
-	putName string
-	getName string
-	layers  []Layer
-	conv    map[string]string
-	masks   map[string]bool
+	idx      int
+	key      string
+	goName   string
+	lay      *layDef
+	putName  string
+	getName  string
+	layers   []Layer
+	conv     map[string]string
+	masks    map[string]bool
+	reject   map[string]bool
+	defaults map[string]string
 }
 
 // buildUnits collects custom codecs.
@@ -47,17 +49,19 @@ func (l *LayGen) buildUnits() {
 			if !ok {
 				continue
 			}
-			conv, masks := l.decisionFor(spec.Meta.N, key, lay, sd)
-			dk := key + "|" + defShape(lay) + "|" + decDigest(conv, masks)
+			conv, masks, reject, defaults := l.decisionFor(spec.Meta.N, key, lay, sd)
+			dk := key + "|" + defShape(lay) + "|" + decDigest(conv, masks, reject, defaults)
 			u := l.unitOf[dk]
 			if u == nil {
 				u = &emitUnit{
-					idx:    len(l.custom),
-					key:    key,
-					goName: sd.Name,
-					lay:    lay,
-					conv:   conv,
-					masks:  masks,
+					idx:      len(l.custom),
+					key:      key,
+					goName:   sd.Name,
+					lay:      lay,
+					conv:     conv,
+					masks:    masks,
+					reject:   reject,
+					defaults: defaults,
 				}
 				u.putName = fmt.Sprintf("putZ%d", u.idx)
 				u.getName = fmt.Sprintf("getZ%d", u.idx)
@@ -73,8 +77,8 @@ func (l *LayGen) buildUnits() {
 
 func (l *LayGen) unitsOf(n Layer) []*emitUnit { return l.layerUnits[n] }
 
-// decisionFor collects conversions and masks.
-func (l *LayGen) decisionFor(n Layer, key string, lay *layDef, sd *structDef) (map[string]string, map[string]bool) {
+// decisionFor collects conversions, masks, explicit rejects and defaults.
+func (l *LayGen) decisionFor(n Layer, key string, lay *layDef, sd *structDef) (map[string]string, map[string]bool, map[string]bool, map[string]string) {
 	conv := map[string]string{}
 	for i := range sd.Fields {
 		cf := &sd.Fields[i]
@@ -87,6 +91,8 @@ func (l *LayGen) decisionFor(n Layer, key string, lay *layDef, sd *structDef) (m
 		inLayer[p.Name] = true
 	}
 	masks := map[string]bool{}
+	reject := map[string]bool{}
+	defaults := map[string]string{}
 	for i := range sd.Fields {
 		cf := &sd.Fields[i]
 		if inLayer[cf.RawName] {
@@ -95,12 +101,18 @@ func (l *LayGen) decisionFor(n Layer, key string, lay *layDef, sd *structDef) (m
 		if l.U.Dec.Mask(n, key, cf.RawName) {
 			masks[cf.RawName] = true
 		}
+		if l.U.Dec.RejectIfPresent(n, key, cf.RawName) {
+			reject[cf.RawName] = true
+		}
+		if v, ok := l.U.Dec.Default(n, key, cf.RawName); ok {
+			defaults[cf.RawName] = v
+		}
 	}
-	return conv, masks
+	return conv, masks, reject, defaults
 }
 
 // decDigest orders decisions.
-func decDigest(conv map[string]string, masks map[string]bool) string {
+func decDigest(conv map[string]string, masks, reject map[string]bool, defaults map[string]string) string {
 	ck := make([]string, 0, len(conv))
 	for k := range conv {
 		ck = append(ck, k)
@@ -111,12 +123,28 @@ func decDigest(conv map[string]string, masks map[string]bool) string {
 		mk = append(mk, k)
 	}
 	sort.Strings(mk)
+	rk := make([]string, 0, len(reject))
+	for k := range reject {
+		rk = append(rk, k)
+	}
+	sort.Strings(rk)
+	dk := make([]string, 0, len(defaults))
+	for k := range defaults {
+		dk = append(dk, k)
+	}
+	sort.Strings(dk)
 	var b strings.Builder
 	for _, k := range ck {
 		b.WriteString(k + "=" + conv[k] + ";")
 	}
 	for _, k := range mk {
 		b.WriteString("m" + k + ";")
+	}
+	for _, k := range rk {
+		b.WriteString("r" + k + ";")
+	}
+	for _, k := range dk {
+		b.WriteString("d" + k + "=" + defaults[k] + ";")
 	}
 	return b.String()
 }
@@ -181,11 +209,17 @@ func flagsVars(d *layDef) []string {
 	var names []string
 	seen := map[string]bool{}
 	for _, p := range d.Def.Params {
-		if p.Flag == nil || seen[p.Flag.Name] {
+		name := ""
+		if p.Flags {
+			name = p.Name
+		} else if p.Flag != nil {
+			name = p.Flag.Name
+		}
+		if name == "" || seen[name] {
 			continue
 		}
-		seen[p.Flag.Name] = true
-		names = append(names, p.Flag.Name)
+		seen[name] = true
+		names = append(names, name)
 	}
 	return names
 }
@@ -207,7 +241,7 @@ func flagName(p tl.Parameter) string {
 }
 
 // unencodable reports a required field missing from layer.
-func unencodable(lay *layDef, sd *structDef) (string, bool) {
+func unencodable(lay *layDef, sd *structDef, masks map[string]bool) (string, bool) {
 	inLayer := map[string]bool{}
 	for _, p := range lay.Def.Params {
 		inLayer[p.Name] = true
@@ -217,7 +251,7 @@ func unencodable(lay *layDef, sd *structDef) (string, bool) {
 		if cf.Type == "bin.Fields" {
 			continue
 		}
-		if inLayer[cf.RawName] {
+		if inLayer[cf.RawName] || masks[cf.RawName] {
 			continue
 		}
 		if !cf.Conditional {
@@ -233,7 +267,7 @@ func (l *LayGen) emitPut(f *file, u *emitUnit) {
 	cf := fieldSet(sd)
 	names := flagsVars(u.lay)
 	f.p("// %s 编码\n", u.putName)
-	if field, ok := unencodable(u.lay, sd); ok {
+	if field, ok := unencodable(u.lay, sd, u.masks); ok {
 		f.p("func %s(b *bin.Buffer, l Layer, v *tg.%s) error {\n", u.putName, sd.Name)
 		f.p("\treturn fmt.Errorf(\"%%w: field %%q\", ErrAbsent, %q)\n", field)
 		f.p("}\n\n")
@@ -304,6 +338,11 @@ func (l *LayGen) emitPut(f *file, u *emitUnit) {
 	for i := range sd.Fields {
 		c := &sd.Fields[i]
 		if inLayer[c.RawName] || !c.Conditional || u.masks[c.RawName] {
+			continue
+		}
+		// Default for canonical-only optional fields is to drop them unless
+		// an explicit reject-if-present decision requires fail-closed encoding.
+		if !u.reject[c.RawName] {
 			continue
 		}
 		f.p("\tif v.%s.Has(%d) {\n\t\treturn fmt.Errorf(\"%%w: field %%q\", ErrAbsent, %q)\n\t}\n",
@@ -380,7 +419,20 @@ func (l *LayGen) emitGet(f *file, u *emitUnit) {
 		default:
 			l.emitGetValue(f, c, "\t\t", u.conv[c.RawName])
 		}
+		if c != nil && c.Conditional && c.ConditionalField != "" {
+			// Preserve present-empty conditional metadata explicitly; SetFlags
+			// derives bits from values and cannot distinguish zero/empty present
+			// values from absent fields. This also covers required layer fields
+			// projected onto a conditional canonical field.
+			f.p("\t\tv.%s.Set(%d)\n", c.ConditionalField, c.ConditionalIndex)
+		}
 		f.p("\t}\n")
+	}
+	for i := range sd.Fields {
+		c := &sd.Fields[i]
+		if val, ok := u.defaults[c.RawName]; ok && val != "" {
+			f.p("\tv.%s = %s\n", c.Name, val)
+		}
 	}
 	f.p("\treturn nil\n}\n\n")
 }
@@ -501,6 +553,10 @@ func (l *LayGen) emitSkipDef(f *file, idx int, d *layDef) {
 				flagVar(names, p.Name))
 			continue
 		}
+		if p.Type.GenericArg == nil && p.Type.Name == "true" {
+			// flags.N?true is a presence marker only; it has no wire payload.
+			continue
+		}
 		open := false
 		if p.Flag != nil {
 			f.p("\tif %s&(1<<%d) != 0 {\n", flagVar(names, p.Flag.Name), p.Flag.Index)
@@ -523,9 +579,13 @@ func (l *LayGen) emitSkipType(f *file, t tl.Type, ind string) {
 			f.p("%sn, err := b.VectorHeader()\n", ind)
 		}
 		f.p("%sif err != nil {\n%s\treturn err\n%s}\n", ind, ind, ind)
+		f.p("%sif n < 0 || n > len(b.Buf) {\n%s\treturn ErrLimit\n%s}\n", ind, ind, ind)
 		f.p("%sfor i := 0; i < n; i++ {\n", ind)
 		l.emitSkipType(f, *t.GenericArg, ind+"\t")
 		f.p("%s}\n", ind)
+		return
+	}
+	if t.GenericArg == nil && t.Name == "true" {
 		return
 	}
 	switch {

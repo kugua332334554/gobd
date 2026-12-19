@@ -2,6 +2,7 @@ package layerx
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	"github.com/gotd/td/bin"
@@ -85,22 +86,32 @@ func TestPrivRequests(t *testing.T) {
 			if a.Mark().Sym() != c.sym {
 				t.Fatalf("%s: sym %s", SymName(c.sym), SymName(a.Mark().Sym()))
 			}
-			if _, ok := a.Mark().Obj().(*PrivGetStatsURL); ok && c.sym == SymPrivGetStatsURL {
-				continue
+			if got := a.Mark().Obj(); !reflect.DeepEqual(got, c.obj) {
+				t.Fatalf("%s layer %d: decoded\n got %#v\nwant %#v", SymName(c.sym), l, got, c.obj)
 			}
 		}
 	}
 }
 
 func TestPrivGenerated(t *testing.T) {
-	var ok, skipped int
+	var ok, skipped, missing int
+	defer func() {
+		if missing != 0 {
+			t.Fatalf("newPriv missing %d private constructors", missing)
+		}
+		if ok+skipped != len(privByID) {
+			t.Fatalf("accounted %d of %d private constructors", ok+skipped, len(privByID))
+		}
+	}()
 	for id := range privByID {
 		s, _ := PrivSym(id)
 		if !IsPriv(s) {
+			missing++
 			continue
 		}
 		v := newPriv(s)
 		if v == nil {
+			missing++
 			continue
 		}
 		var b bin.Buffer
@@ -118,7 +129,23 @@ func TestPrivGenerated(t *testing.T) {
 		if got == nil {
 			t.Fatalf("%s: nil", SymName(s))
 		}
+		if typ, ok := got.(interface{ TypeID() uint32 }); ok {
+			if typ.TypeID() != id {
+				t.Fatalf("%s: decoded type id %08x != %08x", SymName(s), typ.TypeID(), id)
+			}
+		} else {
+			t.Fatalf("%s: decoded %T has no TypeID", SymName(s), got)
+		}
+		if gotID, ok := PrivSym(got.(interface{ TypeID() uint32 }).TypeID()); !ok || gotID != s {
+			t.Fatalf("%s: decoded id did not resolve back to sym", SymName(s))
+		}
 		ok++
+	}
+	if ok == 0 {
+		t.Fatal("no generated private constructor round-tripped")
+	}
+	if skipped == len(privByID) {
+		t.Fatal("all private constructors were skipped")
 	}
 	t.Logf("ok=%d skipped=%d", ok, skipped)
 }
@@ -134,5 +161,41 @@ func TestPrivSkipView(t *testing.T) {
 	}
 	if !got.Priv || got.Name != "audioEncrypted" {
 		t.Fatalf("odd view %+v", got)
+	}
+}
+
+func TestPrivCanonicalRoute(t *testing.T) {
+	tbl := NewTable()
+	var seen *Mark
+	if err := tbl.Add(SymContactsSearch, func(ctx context.Context, m *Mark) (Out, error) {
+		seen = m
+		req, ok := m.Obj().(*tg.ContactsSearchRequest)
+		if !ok || req.Q != "hello" || req.Limit != 7 {
+			return nil, ErrMismatch
+		}
+		return &tg.ContactsFound{}, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var b bin.Buffer
+	b.PutID(0x11f812d8)
+	b.PutString("hello")
+	b.PutInt32(7)
+	a, err := tbl.TakeOpt(L228, &b, Opts{})
+	if err != nil {
+		t.Fatalf("take private contacts.search: %v", err)
+	}
+	ca, ok, err := a.Canonical()
+	if err != nil || !ok {
+		t.Fatalf("canonical: ok=%v err=%v", ok, err)
+	}
+	if ca.Mark().Sym() != SymContactsSearch || ca.Mark().Client() != ClientDrKLOAndroid {
+		t.Fatalf("canonical mark = sym %s client %q", SymName(ca.Mark().Sym()), ca.Mark().Client())
+	}
+	if _, err := tbl.Serve(context.Background(), ca); err != nil {
+		t.Fatalf("serve canonical: %v", err)
+	}
+	if seen == nil || seen.Sym() != SymContactsSearch || seen.Client() != ClientDrKLOAndroid {
+		t.Fatalf("handler mark = %#v", seen)
 	}
 }

@@ -17,12 +17,23 @@ type Decision struct {
 	Field string `json:"field,omitempty"`
 	Conv  string `json:"conv,omitempty"`
 	Val   string `json:"val,omitempty"`
+	Note  string `json:"note,omitempty"`
+}
+
+// UpdateRule is one reviewed update-container projection rule.
+type UpdateRule struct {
+	Layers []Layer `json:"layers"`
+	Name   string  `json:"name"`
+	Do     string  `json:"do"`
+	Rule   string  `json:"rule"`
+	Note   string  `json:"note,omitempty"`
 }
 
 // Decide is decide.json.
 type Decide struct {
-	Ver   int        `json:"ver"`
-	Items []Decision `json:"items"`
+	Ver     int          `json:"ver"`
+	Items   []Decision   `json:"items"`
+	Updates []UpdateRule `json:"updates"`
 
 	byLayer map[Layer]map[string][]Decision
 }
@@ -36,11 +47,7 @@ func LoadDecide(path string) (*Decide, error) {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		if os.IsNotExist(err) {
-			d.build()
-			return d, nil
-		}
-		return nil, err
+		return nil, errors.Wrap(err, "decide.json")
 	}
 	if err := json.Unmarshal(data, d); err != nil {
 		return nil, errors.Wrap(err, "decide.json")
@@ -105,23 +112,92 @@ func (d *Decide) Conv(l Layer, key, field string) (string, bool) {
 	return "", false
 }
 
-// Mask reports silent drop.
+// Mask reports silent drop for a field the target layer cannot carry.
 func (d *Decide) Mask(l Layer, key, field string) bool {
 	for _, it := range d.At(l, key) {
-		if it.Do == "mask" && (it.Field == field || it.Field == "") {
+		if (it.Do == "mask" || it.Do == "drop" || it.Do == "default") &&
+			(it.Field == field || it.Field == "") {
 			return true
 		}
 	}
 	return false
 }
 
-// unknown reports unsupported action.
+// Default returns the explicit default for a field absent from the target
+// layer. An empty value means the canonical zero value is used.
+func (d *Decide) Default(l Layer, key, field string) (string, bool) {
+	for _, it := range d.At(l, key) {
+		if it.Do == "default" && (it.Field == field || it.Field == "") {
+			return it.Val, true
+		}
+	}
+	return "", false
+}
+
+// RejectIfPresent reports an explicit decision to fail encoding when a
+// canonical-only field is set.
+func (d *Decide) RejectIfPresent(l Layer, key, field string) bool {
+	for _, it := range d.At(l, key) {
+		if it.Do == "reject-if-present" && (it.Field == field || it.Field == "") {
+			return true
+		}
+	}
+	return false
+}
+
+// HasDecision reports whether any decision exists for a definition/field.
+func (d *Decide) HasDecision(l Layer, key, field string) bool {
+	for _, it := range d.At(l, key) {
+		if field == "" || it.Field == field || it.Field == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// KnownConv reports whether a conversion hook is registered.
+func KnownConv(name string) bool {
+	switch name {
+	case "TextStr":
+		return true
+	}
+	return false
+}
+
+// unknown reports unsupported action. Empty actions are allowed here so
+// template/merge skeleton files can be loaded for audit; normal generation
+// rejects them in ValidateReviewed.
 func (d *Decide) unknown() error {
 	for _, it := range d.Items {
 		switch it.Do {
-		case "keep", "fill", "mask", "hook", "skip":
+		case "", "keep", "fill", "mask", "drop", "default", "hook", "skip", "reject-if-present", "project", "reject", "allow", "adapt", "adapter":
 		default:
 			return fmt.Errorf("decide %s: unknown action %q", it.Key, it.Do)
+		}
+	}
+	for _, it := range d.Updates {
+		switch it.Do {
+		case "", "drop", "reject":
+		default:
+			return fmt.Errorf("decide update %s: unknown action %q", it.Name, it.Do)
+		}
+	}
+	return nil
+}
+
+// ValidateReviewed rejects unresolved template/merge skeleton entries.
+func (d *Decide) ValidateReviewed() error {
+	if d == nil {
+		return nil
+	}
+	for _, it := range d.Items {
+		if it.Do == "" {
+			return fmt.Errorf("policy: unresolved decision %s (empty action); complete policy template/merge before generation", it.Key)
+		}
+	}
+	for _, rule := range d.Updates {
+		if rule.Do == "" {
+			return fmt.Errorf("policy: unresolved update rule %s layer %v (empty action); complete policy template/merge before generation", rule.Name, rule.Layers)
 		}
 	}
 	return nil

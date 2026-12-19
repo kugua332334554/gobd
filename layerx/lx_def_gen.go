@@ -10,13 +10,17 @@ const (
 	L231 Layer = 231
 	L232 Layer = 232
 	L233 Layer = 233
+	L234 Layer = 234
+	L235 Layer = 235
+	L236 Layer = 236
+	L237 Layer = 237
 )
 
 // Canon is canonical layer.
-const Canon Layer = L233
+const Canon Layer = L237
 
 // layerList lists layers.
-var layerList = [...]Layer{L228, L229, L230, L231, L232, L233}
+var layerList = [...]Layer{L228, L229, L230, L231, L232, L233, L234, L235, L236, L237}
 
 // Layers returns supported layers.
 func Layers() []Layer { return layerList[:] }
@@ -35,6 +39,14 @@ func Known(l Layer) bool {
 	case L232:
 		return true
 	case L233:
+		return true
+	case L234:
+		return true
+	case L235:
+		return true
+	case L236:
+		return true
+	case L237:
 		return true
 	}
 	return false

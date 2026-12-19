@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "mode": "switch-tables",
+  "sparse": false,
+  "canon": 237,
+  "generated_bytes": 6275469,
+  "generated_lines": 257486,
+  "custom_units": 509,
+  "layers": [
+    {
+      "layer": 228,
+      "codecs": {
+        "body": 53,
+        "none": 277,
+        "relay": 401,
+        "same": 1988
+      },
+      "units": 454,
+      "methods": 808,
+      "boxed_results": 553,
+      "vector_results": 31,
+      "primitive_results": 217,
+      "vector_primitive_results": 7,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 229,
+      "codecs": {
+        "body": 39,
+        "none": 238,
+        "relay": 394,
+        "same": 2048
+      },
+      "units": 433,
+      "methods": 815,
+      "boxed_results": 558,
+      "vector_results": 31,
+      "primitive_results": 219,
+      "vector_primitive_results": 7,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 230,
+      "codecs": {
+        "body": 36,
+        "none": 153,
+        "relay": 260,
+        "same": 2270
+      },
+      "units": 296,
+      "methods": 852,
+      "boxed_results": 585,
+      "vector_results": 33,
+      "primitive_results": 226,
+      "vector_primitive_results": 8,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 231,
+      "codecs": {
+        "body": 34,
+        "none": 152,
+        "relay": 261,
+        "same": 2272
+      },
+      "units": 295,
+      "methods": 852,
+      "boxed_results": 585,
+      "vector_results": 33,
+      "primitive_results": 226,
+      "vector_primitive_results": 8,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 232,
+      "codecs": {
+        "body": 30,
+        "none": 128,
+        "relay": 263,
+        "same": 2298
+      },
+      "units": 293,
+      "methods": 861,
+      "boxed_results": 590,
+      "vector_results": 33,
+      "primitive_results": 230,
+      "vector_primitive_results": 8,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 233,
+      "codecs": {
+        "body": 27,
+        "none": 101,
+        "relay": 185,
+        "same": 2406
+      },
+      "units": 212,
+      "methods": 869,
+      "boxed_results": 594,
+      "vector_results": 33,
+      "primitive_results": 233,
+      "vector_primitive_results": 9,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 234,
+      "codecs": {
+        "body": 8,
+        "none": 72,
+        "relay": 159,
+        "same": 2480
+      },
+      "units": 167,
+      "methods": 880,
+      "boxed_results": 601,
+      "vector_results": 34,
+      "primitive_results": 236,
+      "vector_primitive_results": 9,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 235,
+      "codecs": {
+        "body": 5,
+        "none": 38,
+        "relay": 13,
+        "same": 2663
+      },
+      "units": 18,
+      "methods": 897,
+      "boxed_results": 610,
+      "vector_results": 35,
+      "primitive_results": 243,
+      "vector_primitive_results": 9,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 236,
+      "codecs": {
+        "body": 4,
+        "none": 28,
+        "relay": 10,
+        "same": 2677
+      },
+      "units": 14,
+      "methods": 901,
+      "boxed_results": 614,
+      "vector_results": 35,
+      "primitive_results": 243,
+      "vector_primitive_results": 9,
+      "unchecked_results": 0
+    },
+    {
+      "layer": 237,
+      "codecs": {
+        "none": 1,
+        "same": 2718
+      },
+      "units": 0,
+      "methods": 915,
+      "boxed_results": 627,
+      "vector_results": 35,
+      "primitive_results": 244,
+      "vector_primitive_results": 9,
+      "unchecked_results": 0
+    }
+  ],
+  "totals": {
+    "boxed_results": 5917,
+    "codecs": 27190,
+    "codecs_body": 236,
+    "codecs_none": 1188,
+    "codecs_relay": 1946,
+    "codecs_same": 23820,
+    "methods": 8650,
+    "primitive_results": 2317,
+    "unchecked_results": 0,
+    "units": 2182,
+    "vector_primitive_results": 83,
+    "vector_results": 333
+  }
+}

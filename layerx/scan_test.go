@@ -2,6 +2,7 @@ package layerx
 
 import (
 	"encoding/binary"
+	"errors"
 	"testing"
 
 	"github.com/gotd/td/bin"
@@ -39,21 +40,35 @@ func TestCheckTruncated(t *testing.T) {
 }
 
 func TestCheckVectorLimit(t *testing.T) {
-	id, ok := Ctor(L228, SymUser)
+	// A valid L228 User body is flags + flags2 + id:long.
+	var valid bin.Buffer
+	if err := Put(&valid, L228, &tg.User{ID: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := Check(&bin.Buffer{Buf: append([]byte(nil), valid.Buf...)}, L228, Lim{Vec: 4, Agg: 1 << 10, Depth: 8, Bytes: 1 << 20}); err != nil {
+		t.Fatalf("valid check: %v", err)
+	}
+	trailing := append(append([]byte(nil), valid.Buf...), 0, 0, 0, 0)
+	if err := Check(&bin.Buffer{Buf: trailing}, L228, Lim{}); !errors.Is(err, ErrLimit) {
+		t.Fatalf("trailing check err = %v, want ErrLimit", err)
+	}
+	if err := Check(nil, L228, Lim{}); !errors.Is(err, ErrNil) {
+		t.Fatalf("nil check err = %v, want ErrNil", err)
+	}
+	if err := Check(&bin.Buffer{Buf: valid.Buf}, Layer(1), Lim{}); !errors.Is(err, ErrLayer) {
+		t.Fatalf("unknown layer check err = %v, want ErrLayer", err)
+	}
+
+	// Enforce Lim.Vec on a real vector field (contacts.contacts contacts).
+	id, ok := Ctor(L228, SymContactsContacts)
 	if !ok {
-		t.Fatal("no user")
+		t.Fatal("no contacts.contacts")
 	}
 	var raw []byte
 	raw = binary.LittleEndian.AppendUint32(raw, id)
-	raw = binary.LittleEndian.AppendUint32(raw, 0)
-	// flags word, flags2 word, id
-	raw = binary.LittleEndian.AppendUint32(raw, 0)
-	raw = binary.LittleEndian.AppendUint32(raw, 0)
-	raw = binary.LittleEndian.AppendUint64(raw, 1)
-	b := &bin.Buffer{Buf: raw}
-	if err := Check(b, L228, Lim{Vec: 4, Agg: 1 << 10, Depth: 8, Bytes: 1 << 20}); err != nil {
-		// Valid tiny object must pass.
-		t.Fatalf("valid check: %v", err)
+	raw = binary.LittleEndian.AppendUint32(raw, 5) // vector length 5 > Lim.Vec 4
+	if err := Check(&bin.Buffer{Buf: raw}, L228, Lim{Vec: 4, Agg: 1 << 10, Depth: 8, Bytes: 1 << 20}); !errors.Is(err, ErrLimit) {
+		t.Fatalf("vector limit check err = %v, want ErrLimit", err)
 	}
 }
 
@@ -65,5 +80,19 @@ func TestCheckDepth(t *testing.T) {
 	}
 	if err := Check(&b, Canon, Lim{Depth: 1, Vec: 1 << 10, Agg: 1 << 10, Bytes: 1 << 20}); err != nil {
 		t.Fatalf("depth 1 should pass: %v", err)
+	}
+	var deep tg.PageBlockClass = &tg.PageBlockDivider{}
+	for i := 0; i < 8; i++ {
+		deep = &tg.PageBlockCollage{
+			Items:   []tg.PageBlockClass{deep},
+			Caption: tg.PageCaption{Text: &tg.TextEmpty{}, Credit: &tg.TextEmpty{}},
+		}
+	}
+	var deepBuf bin.Buffer
+	if err := Put(&deepBuf, Canon, deep); err != nil {
+		t.Fatal(err)
+	}
+	if err := Check(&deepBuf, Canon, Lim{Depth: 4, Vec: 1 << 10, Agg: 1 << 10, Bytes: 1 << 20}); !errors.Is(err, ErrLimit) {
+		t.Fatalf("deep check err = %v, want ErrLimit", err)
 	}
 }

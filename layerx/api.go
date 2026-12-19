@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/gotd/td/bin"
-	"github.com/gotd/td/tg"
 )
 
 // Layer is TL layer number.
@@ -31,7 +30,7 @@ type typeIDer interface {
 
 // putObj writes one object.
 func putObj(b *bin.Buffer, l Layer, v bin.Object) error {
-	if v == nil {
+	if isNilObject(v) {
 		return ErrNil
 	}
 	if !Known(l) {
@@ -48,45 +47,8 @@ func putObj(b *bin.Buffer, l Layer, v bin.Object) error {
 	if !SymValid(s) {
 		return fmt.Errorf("%w: id %08x", ErrNoPlan, uint32(t.TypeID()))
 	}
-	// bridge types without a generated plan, e.g. replyInlineMarkup.
-	if s == SymReplyInlineMarkup && !customAt(l, s) {
-		return putMarkupBridge(b, l, v)
-	}
-	// L228 reply keyboards: the button ctor changed shape in newer layers
-	// (type:ButtonType), so the generated encoder cannot downgrade it.
-	if s == SymReplyKeyboardMarkup && l == L228 {
-		return putKeyboardMarkup228(b, v)
-	}
-	// Containers carrying update trees: members that are absent from the
-	// target layer are dropped (or rejected) instead of failing the whole push.
-	if s == SymUpdates || s == SymUpdatesCombined || s == SymUpdateShort {
-		return putUpdatesProjected(b, l, s, v)
-	}
-	// Media and layout shapes introduced after a layer cannot be represented
-	// there; substitute the documented fallback.
-	if s == SymMessageMediaWidget && l < L233 {
-		return putMessageMediaUnsupported(b, l)
-	}
-	if s == SymChannelsToggleForum && l < L233 {
-		return putToggleForumProjected(b, l, v)
-	}
-	// Text payloads typed as TextWithEntities in canonical form are plain
-	// strings in the earliest layers.
-	if l <= L229 {
-		switch s {
-		case SymBotVerification:
-			if x, ok := v.(*tg.BotVerification); ok {
-				return putBotVerification229(b, l, x)
-			}
-		case SymBotVerifierSettings:
-			if x, ok := v.(*tg.BotVerifierSettings); ok {
-				return putBotVerifierSettings229(b, l, x)
-			}
-		case SymBotsSetCustomVerification:
-			if x, ok := v.(*tg.BotsSetCustomVerificationRequest); ok {
-				return putBotsSetCustomVerification229(b, l, x)
-			}
-		}
+	if handled, err := applyPutDecision(b, l, s, v); handled {
+		return err
 	}
 	return putAt(b, l, s, v)
 }
@@ -99,26 +61,14 @@ func getObj(b *bin.Buffer, l Layer) (bin.Object, error) {
 	}
 	s, ok := SymOf(l, id)
 	if !ok {
-		if s, ok = PrivSym(id); !ok {
-			return nil, fmt.Errorf("%w: id %08x layer %d", ErrNoPlan, id, l)
+		if s, ok = legacyWireSym(l, id); !ok {
+			if s, ok = PrivSym(id); !ok {
+				return nil, fmt.Errorf("%w: id %08x layer %d", ErrNoPlan, id, l)
+			}
 		}
 	}
-	// bridge types without a generated plan, e.g. replyInlineMarkup.
-	if s == SymReplyInlineMarkup && !customAt(l, s) {
-		return getMarkupBridge(b, l)
-	}
-	if s == SymReplyKeyboardMarkup && l == L228 {
-		return getKeyboardMarkup228(b)
-	}
-	if l <= L229 {
-		switch s {
-		case SymBotVerification:
-			return getBotVerification229(b)
-		case SymBotVerifierSettings:
-			return getBotVerifierSettings229(b)
-		case SymBotsSetCustomVerification:
-			return getBotsSetCustomVerification229(b, l)
-		}
+	if handled, v, err := applyGetDecision(b, l, id, s); handled {
+		return v, err
 	}
 	v, err := getAt(b, l, s)
 	if err != nil {
@@ -134,21 +84,64 @@ func getObj(b *bin.Buffer, l Layer) (bin.Object, error) {
 	return v, nil
 }
 
-// Put encodes v for layer.
-func Put(b *bin.Buffer, l Layer, v bin.Object) error {
+// Put encodes v for layer. On error the output buffer is rolled back to its
+// length before the call.
+func Put(b *bin.Buffer, l Layer, v bin.Object) (err error) {
+	if b == nil {
+		return ErrNil
+	}
+	start := len(b.Buf)
+	defer func() {
+		if recover() != nil {
+			err = ErrMismatch
+		}
+		if err != nil {
+			b.Buf = b.Buf[:start]
+		}
+	}()
 	return putObj(b, l, v)
 }
 
-// Get decodes one object for layer.
-func Get(b *bin.Buffer, l Layer) (bin.Object, error) {
+// Get decodes one object for layer. The input cursor advances only on success.
+func Get(b *bin.Buffer, l Layer) (v bin.Object, err error) {
+	if b == nil {
+		return nil, ErrNil
+	}
+	defer func() {
+		if recover() != nil {
+			v, err = nil, ErrMismatch
+		}
+	}()
 	if !Known(l) {
 		return nil, ErrLayer
 	}
-	return getObj(b, l)
+	cursor := bin.Buffer{Buf: b.Buf}
+	v, err = getObj(&cursor, l)
+	if err != nil {
+		return nil, err
+	}
+	b.Buf = cursor.Buf
+	return v, nil
 }
 
-// PutVec appends vector-encoded items.
-func PutVec(b *bin.Buffer, l Layer, items []bin.Object) error {
+// PutVec appends vector-encoded items. On error the output buffer is rolled
+// back to its length before the call.
+func PutVec(b *bin.Buffer, l Layer, items []bin.Object) (err error) {
+	if b == nil {
+		return ErrNil
+	}
+	if !Known(l) {
+		return ErrLayer
+	}
+	start := len(b.Buf)
+	defer func() {
+		if recover() != nil {
+			err = ErrMismatch
+		}
+		if err != nil {
+			b.Buf = b.Buf[:start]
+		}
+	}()
 	b.PutVectorHeader(len(items))
 	for _, v := range items {
 		if err := putObj(b, l, v); err != nil {
@@ -158,23 +151,36 @@ func PutVec(b *bin.Buffer, l Layer, items []bin.Object) error {
 	return nil
 }
 
-// GetVec decodes vector items.
-func GetVec(b *bin.Buffer, l Layer) ([]bin.Object, error) {
-	n, err := b.VectorHeader()
+// GetVec decodes vector items. The input cursor advances only on success.
+func GetVec(b *bin.Buffer, l Layer) (out []bin.Object, err error) {
+	if b == nil {
+		return nil, ErrNil
+	}
+	if !Known(l) {
+		return nil, ErrLayer
+	}
+	defer func() {
+		if recover() != nil {
+			out, err = nil, ErrMismatch
+		}
+	}()
+	cursor := bin.Buffer{Buf: b.Buf}
+	n, err := cursor.VectorHeader()
 	if err != nil {
 		return nil, err
 	}
 	if n < 0 {
 		return nil, ErrLimit
 	}
-	out := make([]bin.Object, 0, n%bin.PreallocateLimit)
+	out = make([]bin.Object, 0, n%bin.PreallocateLimit)
 	for i := 0; i < n; i++ {
-		v, err := getObj(b, l)
+		v, err := getObj(&cursor, l)
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, v)
 	}
+	b.Buf = cursor.Buf
 	return out, nil
 }
 
@@ -198,8 +204,10 @@ func skipPrim(b *bin.Buffer, name string) error {
 		_, err = b.String()
 	case "bytes":
 		_, err = b.Bytes()
-	case "Bool", "bool", "true", "false":
+	case "Bool", "bool":
 		_, err = b.Bool()
+	case "true", "false":
+		return fmt.Errorf("%w: skip %s", ErrNoPlan, name)
 	default:
 		return fmt.Errorf("%w: skip %s", ErrNoPlan, name)
 	}

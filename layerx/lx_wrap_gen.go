@@ -48,33 +48,39 @@ func wrapOf(s Sym) int {
 	return -1
 }
 
-// wrapSkip skips envelope prefix.
-func wrapSkip(i int, b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapRead reads one envelope prefix and its structured fields.
+func wrapRead(i int, b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	switch i {
 	case 0:
-		return wrapZ0(b, l)
+		return wrapReadZ0(b, l)
 	case 1:
-		return wrapZ1(b, l)
+		return wrapReadZ1(b, l)
 	case 2:
-		return wrapZ2(b, l)
+		return wrapReadZ2(b, l)
 	case 3:
-		return wrapZ3(b, l)
+		return wrapReadZ3(b, l)
 	case 4:
-		return wrapZ4(b, l)
+		return wrapReadZ4(b, l)
 	case 5:
-		return wrapZ5(b, l)
+		return wrapReadZ5(b, l)
 	case 6:
-		return wrapZ6(b, l)
+		return wrapReadZ6(b, l)
 	case 7:
-		return wrapZ7(b, l)
+		return wrapReadZ7(b, l)
 	case 8:
-		return wrapZ8(b, l)
+		return wrapReadZ8(b, l)
 	case 9:
-		return wrapZ9(b, l)
+		return wrapReadZ9(b, l)
 	case 10:
-		return wrapZ10(b, l)
+		return wrapReadZ10(b, l)
 	}
-	return 0, false, ErrNoPlan
+	return 0, false, nil, ErrNoPlan
+}
+
+// wrapSkip skips envelope prefix.
+func wrapSkip(i int, b *bin.Buffer, l Layer) (int, bool, error) {
+	lay, has, _, err := wrapRead(i, b, l)
+	return lay, has, err
 }
 
 // wrapName returns TL name.
@@ -106,160 +112,219 @@ func wrapName(i int) string {
 	return ""
 }
 
-// wrapZ0 解包裹
-func wrapZ0(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ0 解包裹
+func wrapReadZ0(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
+	fields := map[string]wrapFieldValue{}
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
 		if err != nil {
-			return 0, false, err
+			return 0, false, nil, err
 		}
 		fl0 = x
 	}
-	if err := skipPrim(b, "int"); err != nil {
-		return 0, false, err
+	v1, err := b.Int()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["api_id"] = wrapFieldValue{value: v1, present: true}
+	v2, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["device_model"] = wrapFieldValue{value: v2, present: true}
+	v3, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["system_version"] = wrapFieldValue{value: v3, present: true}
+	v4, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["app_version"] = wrapFieldValue{value: v4, present: true}
+	v5, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["system_lang_code"] = wrapFieldValue{value: v5, present: true}
+	v6, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields["lang_pack"] = wrapFieldValue{value: v6, present: true}
+	v7, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
+	fields["lang_code"] = wrapFieldValue{value: v7, present: true}
+	fields["proxy"] = wrapFieldValue{}
 	if fl0&(1<<0) != 0 {
-		if err := skipObj(b, l); err != nil {
-			return 0, false, err
+		v8, err := getObj(b, l)
+		if err != nil {
+			return 0, false, nil, err
 		}
+		fields["proxy"] = wrapFieldValue{value: v8, present: true}
 	}
+	fields["params"] = wrapFieldValue{}
 	if fl0&(1<<1) != 0 {
-		if err := skipObj(b, l); err != nil {
-			return 0, false, err
+		v9, err := getObj(b, l)
+		if err != nil {
+			return 0, false, nil, err
 		}
+		fields["params"] = wrapFieldValue{value: v9, present: true}
 	}
-	return got, has, nil
+	return got, has, fields, nil
 }
 
-// wrapZ1 解包裹
-func wrapZ1(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ1 解包裹
+func wrapReadZ1(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	if err := skipPrim(b, "long"); err != nil {
-		return 0, false, err
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.Long()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	return got, has, nil
+	fields["msg_id"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
 }
 
-// wrapZ2 解包裹
-func wrapZ2(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ2 解包裹
+func wrapReadZ2(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
+	fields := map[string]wrapFieldValue{}
 	n, err := b.VectorHeader()
 	if err != nil {
-		return 0, false, err
+		return 0, false, nil, err
 	}
+	if n < 0 || n > 1<<16 || n > len(b.Buf) {
+		return 0, false, nil, ErrLimit
+	}
+	v1 := make([]int64, 0, n%bin.PreallocateLimit)
 	for i := 0; i < n; i++ {
-		if err := skipPrim(b, "long"); err != nil {
-			return 0, false, err
+		x, err := b.Long()
+		if err != nil {
+			return 0, false, nil, err
 		}
+		v1 = append(v1, x)
 	}
-	return got, has, nil
+	fields["msg_ids"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
 }
 
-// wrapZ3 解包裹
-func wrapZ3(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ3 解包裹
+func wrapReadZ3(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
-	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
-	}
-	return got, has, nil
-}
-
-// wrapZ4 解包裹
-func wrapZ4(b *bin.Buffer, l Layer) (int, bool, error) {
-	var got int
-	var has bool
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
-	}
-	return got, has, nil
-}
-
-// wrapZ5 解包裹
-func wrapZ5(b *bin.Buffer, l Layer) (int, bool, error) {
-	var got int
-	var has bool
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
-	}
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
-	}
-	return got, has, nil
-}
-
-// wrapZ6 解包裹
-func wrapZ6(b *bin.Buffer, l Layer) (int, bool, error) {
-	var got int
-	var has bool
-	x, err := b.Int()
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.String()
 	if err != nil {
-		return 0, false, err
+		return 0, false, nil, err
 	}
-	got = x
-	has = true
-	return got, has, nil
+	fields["nonce"] = wrapFieldValue{value: v1, present: true}
+	v2, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
+	}
+	fields["secret"] = wrapFieldValue{value: v2, present: true}
+	return got, has, fields, nil
 }
 
-// wrapZ7 解包裹
-func wrapZ7(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ4 解包裹
+func wrapReadZ4(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	if err := skipObj(b, l); err != nil {
-		return 0, false, err
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	return got, has, nil
+	fields["connection_id"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
 }
 
-// wrapZ8 解包裹
-func wrapZ8(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ5 解包裹
+func wrapReadZ5(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	if err := skipPrim(b, "string"); err != nil {
-		return 0, false, err
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
 	}
-	return got, has, nil
+	fields["nonce"] = wrapFieldValue{value: v1, present: true}
+	v2, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
+	}
+	fields["token"] = wrapFieldValue{value: v2, present: true}
+	return got, has, fields, nil
 }
 
-// wrapZ9 解包裹
-func wrapZ9(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ6 解包裹
+func wrapReadZ6(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	if err := skipPrim(b, "long"); err != nil {
-		return 0, false, err
+	fields := map[string]wrapFieldValue{}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return 0, false, nil, err
+		}
+		got = x
+		has = true
+		fields["layer"] = wrapFieldValue{value: x, present: true}
 	}
-	return got, has, nil
+	return got, has, fields, nil
 }
 
-// wrapZ10 解包裹
-func wrapZ10(b *bin.Buffer, l Layer) (int, bool, error) {
+// wrapReadZ7 解包裹
+func wrapReadZ7(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
 	var got int
 	var has bool
-	return got, has, nil
+	fields := map[string]wrapFieldValue{}
+	v1, err := getObj(b, l)
+	if err != nil {
+		return 0, false, nil, err
+	}
+	fields["range"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
+}
+
+// wrapReadZ8 解包裹
+func wrapReadZ8(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
+	var got int
+	var has bool
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.String()
+	if err != nil {
+		return 0, false, nil, err
+	}
+	fields["token"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
+}
+
+// wrapReadZ9 解包裹
+func wrapReadZ9(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
+	var got int
+	var has bool
+	fields := map[string]wrapFieldValue{}
+	v1, err := b.Long()
+	if err != nil {
+		return 0, false, nil, err
+	}
+	fields["takeout_id"] = wrapFieldValue{value: v1, present: true}
+	return got, has, fields, nil
+}
+
+// wrapReadZ10 解包裹
+func wrapReadZ10(b *bin.Buffer, l Layer) (int, bool, map[string]wrapFieldValue, error) {
+	var got int
+	var has bool
+	fields := map[string]wrapFieldValue{}
+	return got, has, fields, nil
 }

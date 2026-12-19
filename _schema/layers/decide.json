@@ -9,37 +9,921 @@
       "key": "l228:botVerification",
       "do": "hook",
       "field": "description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
     },
     {
       "key": "l229:botVerification",
       "do": "hook",
       "field": "description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
     },
     {
       "key": "l228:botVerifierSettings",
       "do": "hook",
       "field": "custom_description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
     },
     {
       "key": "l229:botVerifierSettings",
       "do": "hook",
       "field": "custom_description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
     },
     {
       "key": "l228:bots.setCustomVerification",
       "do": "hook",
       "field": "custom_description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
     },
     {
       "key": "l229:bots.setCustomVerification",
       "do": "hook",
       "field": "custom_description",
-      "conv": "TextStr"
+      "conv": "TextStr",
+      "note": "Historical layers encode plain strings."
+    },
+    {
+      "key": "l228:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l229:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l230:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l231:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l232:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l233:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l234:channels.joinChannel",
+      "do": "drop",
+      "field": "for_news",
+      "note": "Feed routing hint is unavailable before layer 235."
+    },
+    {
+      "key": "l235:feed.feedMessages",
+      "do": "default",
+      "field": "settings",
+      "note": "Layer 237 added required settings; historical clients assume an empty filterless feed."
+    },
+    {
+      "key": "l235:feed.feedMessagesNotModified",
+      "do": "default",
+      "field": "settings",
+      "note": "Layer 237 added required settings; historical clients assume an empty filterless feed."
+    },
+    {
+      "key": "l236:feed.feedMessages",
+      "do": "default",
+      "field": "settings",
+      "note": "Layer 237 added required settings; historical clients assume an empty filterless feed."
+    },
+    {
+      "key": "l236:feed.feedMessagesNotModified",
+      "do": "default",
+      "field": "settings",
+      "note": "Layer 237 added required settings; historical clients assume an empty filterless feed."
+    },
+    {
+      "key": "l235:feed.getFeed",
+      "do": "drop",
+      "field": "settings",
+      "note": "Layer 237 optional feed settings are unavailable before layer 237."
+    },
+    {
+      "key": "l236:feed.getFeed",
+      "do": "drop",
+      "field": "settings",
+      "note": "Layer 237 optional feed settings are unavailable before layer 237."
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "rich_message",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=rich_message->; type=RichMessage->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "welcome_template",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=welcome_template->; type=true->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l229:username",
+      "do": "reject-if-present",
+      "field": "deletable",
+      "note": "kind=field-projection; layer=229; direction=canonical-to-profile; semantic=type:username; wire=0xb4073647->0xb4073647; field=deletable->; type=true->; source_shape=c9a16c95891084fad65d139cbb84b967c3cc549b5d5053577e98ff237935cff1; target_shape=c07ca7e327cf30c74fcedae751f13984272ec682b6693b089a1c60cccf72b9c1"
+    },
+    {
+      "key": "l228:ephemeral.sendMessage",
+      "do": "reject-if-present",
+      "field": "invert_media",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:ephemeral.sendMessage; wire=0xba8d5f35->0x68cbd09f; field=invert_media->; type=true->; source_shape=48585103e3dd307920e976d9849b77df147e4f2e91be50a73bf7edb5cf1821d7; target_shape=8734385fadd9d3297422642cfbad8c68874084e248c7e1d497dcd75a3e9d707a"
+    },
+    {
+      "key": "l229:username",
+      "do": "reject-if-present",
+      "field": "expired",
+      "note": "kind=field-projection; layer=229; direction=canonical-to-profile; semantic=type:username; wire=0xb4073647->0xb4073647; field=expired->; type=true->; source_shape=c9a16c95891084fad65d139cbb84b967c3cc549b5d5053577e98ff237935cff1; target_shape=c07ca7e327cf30c74fcedae751f13984272ec682b6693b089a1c60cccf72b9c1"
+    },
+    {
+      "key": "l228:bots.checkUsername",
+      "do": "reject-if-present",
+      "field": "additional",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:bots.checkUsername; wire=0xe3ac4c61->0x87f2219b; field=additional->; type=true->; source_shape=219ca7e4dd1586723911b92f86876abfbed289809164c187f7a3af08c1d68750; target_shape=665f84f40378694dfb657878ca110b53eff30fd0751b34310b0f7458ea66b7f6"
+    },
+    {
+      "key": "l228:replyInlineMarkup",
+      "do": "reject-if-present",
+      "field": "force_reply",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:replyInlineMarkup; wire=0xb2b15770->0x48a30254; field=force_reply->; type=true->; source_shape=b75286e447b59ba4eac3e1c81771c95bd32ae4e218bae9f7fb1d4933afcf7852; target_shape=cf9ebdc5ee66d31a3c908a44ca0c32f0ae7fbcf0996385035aac50f31b47a2f9"
+    },
+    {
+      "key": "l228:messageActionStarGiftUnique",
+      "do": "reject-if-present",
+      "field": "message",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:messageActionStarGiftUnique; wire=0x7e1c1187->0xe6c31522; field=message->; type=TextWithEntities->; source_shape=f6ab6ac4da445e3648d5b399d6226e44f5ec37fb7a8286c93999d1c55bb21b37; target_shape=9ae5fc8a92837b406a0685cce13a012e632a1c213de332f2632811b747eb61ea"
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "anchor_msg_id",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=anchor_msg_id->; type=int->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l228:messages.forwardMessages",
+      "do": "reject-if-present",
+      "field": "from_ephemeral",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:messages.forwardMessages; wire=0x13704a7c->0x13704a7c; field=from_ephemeral->; type=true->; source_shape=55539120ace3a576c93e5fa48aaabf2c79479c973a7e4b78c8d44ef5ab05453e; target_shape=615de77563ce878177f116413b1aa68c7ab90297ac78cc52fdec7f7885ba15f8"
+    },
+    {
+      "key": "l229:messages.acceptUrlAuth",
+      "do": "reject-if-present",
+      "field": "tonconnect_session",
+      "note": "kind=field-projection; layer=229; direction=canonical-to-profile; semantic=function:messages.acceptUrlAuth; wire=0x18dd4e92->0x67a3f0de; field=tonconnect_session->; type=InputTonConnectOauthSession->; source_shape=070dac76828a508a4bf358bfd264b5033075003e043d2bfacb308c43cad2ba66; target_shape=ccfc5477dbde535fed0be0b3e8577e0a3ecf7a06ede9df0b1d4c41c18e79491d"
+    },
+    {
+      "key": "l230:messages.acceptUrlAuth",
+      "do": "reject-if-present",
+      "field": "tonconnect_session",
+      "note": "kind=field-projection; layer=230; direction=canonical-to-profile; semantic=function:messages.acceptUrlAuth; wire=0x18dd4e92->0x67a3f0de; field=tonconnect_session->; type=InputTonConnectOauthSession->; source_shape=070dac76828a508a4bf358bfd264b5033075003e043d2bfacb308c43cad2ba66; target_shape=ccfc5477dbde535fed0be0b3e8577e0a3ecf7a06ede9df0b1d4c41c18e79491d"
+    },
+    {
+      "key": "l228:messageActionStarGiftUnique",
+      "do": "reject-if-present",
+      "field": "name_hidden",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:messageActionStarGiftUnique; wire=0x7e1c1187->0xe6c31522; field=name_hidden->; type=true->; source_shape=f6ab6ac4da445e3648d5b399d6226e44f5ec37fb7a8286c93999d1c55bb21b37; target_shape=9ae5fc8a92837b406a0685cce13a012e632a1c213de332f2632811b747eb61ea"
+    },
+    {
+      "key": "l228:replyKeyboardMarkup",
+      "do": "reject-if-present",
+      "field": "force_reply",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:replyKeyboardMarkup; wire=0x85dd99d1->0x85dd99d1; field=force_reply->; type=true->; source_shape=792c8535ea9eae8e052602ff9c0557edd0940d62116df60efa6b09f5fb62e903; target_shape=191c6cf4d11e56d0968b29a27e6bceb24b187869631b16a73bf6f1f5ed08d47c"
+    },
+    {
+      "key": "l229:auth.initFirebasePnvLogin",
+      "do": "reject-if-present",
+      "field": "except_ids",
+      "note": "kind=field-projection; layer=229; direction=canonical-to-profile; semantic=function:auth.initFirebasePnvLogin; wire=0x644f15c0->0x777df37a; field=except_ids->; type=Vector<long>->; source_shape=fa480b4d6685a236300d7e43d5a167eef44193bc1055c1bda6e51847da71bb9c; target_shape=bfec70718647bdbc9a4ea54f83d1bbf7fd02931b2cb6642c7a5aba8cd42ae3f2"
+    },
+    {
+      "key": "l228:inputInvoiceStarGiftResale",
+      "do": "reject-if-present",
+      "field": "show_name",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:inputInvoiceStarGiftResale; wire=0xe9b0c658->0xc39f5324; field=show_name->; type=true->; source_shape=7fb36f97ae0ad984fa5b106531693a610400f2e79cde59ddb7c15554f7ccd640; target_shape=0b0b5cbdcddd3eb9d13277b08f0240aac9edeef278912f593b04556d8e9f35fa"
+    },
+    {
+      "key": "l229:bots.checkUsername",
+      "do": "reject-if-present",
+      "field": "additional",
+      "note": "kind=field-projection; layer=229; direction=canonical-to-profile; semantic=function:bots.checkUsername; wire=0xe3ac4c61->0x87f2219b; field=additional->; type=true->; source_shape=219ca7e4dd1586723911b92f86876abfbed289809164c187f7a3af08c1d68750; target_shape=665f84f40378694dfb657878ca110b53eff30fd0751b34310b0f7458ea66b7f6"
+    },
+    {
+      "key": "l228:ephemeral.sendMessage",
+      "do": "reject-if-present",
+      "field": "anchor",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:ephemeral.sendMessage; wire=0xba8d5f35->0x68cbd09f; field=anchor->; type=true->; source_shape=48585103e3dd307920e976d9849b77df147e4f2e91be50a73bf7edb5cf1821d7; target_shape=8734385fadd9d3297422642cfbad8c68874084e248c7e1d497dcd75a3e9d707a"
+    },
+    {
+      "key": "l228:messages.acceptUrlAuth",
+      "do": "reject-if-present",
+      "field": "tonconnect_session",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:messages.acceptUrlAuth; wire=0x18dd4e92->0x67a3f0de; field=tonconnect_session->; type=InputTonConnectOauthSession->; source_shape=070dac76828a508a4bf358bfd264b5033075003e043d2bfacb308c43cad2ba66; target_shape=ccfc5477dbde535fed0be0b3e8577e0a3ecf7a06ede9df0b1d4c41c18e79491d"
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "chat_instance",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=chat_instance->; type=long->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l228:ephemeral.sendMessage",
+      "do": "reject-if-present",
+      "field": "noforwards",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:ephemeral.sendMessage; wire=0xba8d5f35->0x68cbd09f; field=noforwards->; type=true->; source_shape=48585103e3dd307920e976d9849b77df147e4f2e91be50a73bf7edb5cf1821d7; target_shape=8734385fadd9d3297422642cfbad8c68874084e248c7e1d497dcd75a3e9d707a"
+    },
+    {
+      "key": "l228:ephemeral.sendMessage",
+      "do": "reject-if-present",
+      "field": "welcome",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=function:ephemeral.sendMessage; wire=0xba8d5f35->0x68cbd09f; field=welcome->; type=true->; source_shape=48585103e3dd307920e976d9849b77df147e4f2e91be50a73bf7edb5cf1821d7; target_shape=8734385fadd9d3297422642cfbad8c68874084e248c7e1d497dcd75a3e9d707a"
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "invert_media",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=invert_media->; type=true->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l228:username",
+      "do": "reject-if-present",
+      "field": "deletable",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:username; wire=0xb4073647->0xb4073647; field=deletable->; type=true->; source_shape=c9a16c95891084fad65d139cbb84b967c3cc549b5d5053577e98ff237935cff1; target_shape=c07ca7e327cf30c74fcedae751f13984272ec682b6693b089a1c60cccf72b9c1"
+    },
+    {
+      "key": "l228:username",
+      "do": "reject-if-present",
+      "field": "expired",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:username; wire=0xb4073647->0xb4073647; field=expired->; type=true->; source_shape=c9a16c95891084fad65d139cbb84b967c3cc549b5d5053577e98ff237935cff1; target_shape=c07ca7e327cf30c74fcedae751f13984272ec682b6693b089a1c60cccf72b9c1"
+    },
+    {
+      "key": "l228:ephemeralMessage",
+      "do": "reject-if-present",
+      "field": "noforwards",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:ephemeralMessage; wire=0xdd27bee9->0xd9c6dc1a; field=noforwards->; type=true->; source_shape=ca8836f495a46cbc1d82582a1aed076064607accaddaae64fdc17962762e98e2; target_shape=c49a14b9ce1ed3e7e7b38e75f82624d6d942e108c572da524f6209bc5d4f56df"
+    },
+    {
+      "key": "l228:inputInvoiceStarGiftResale",
+      "do": "reject-if-present",
+      "field": "message",
+      "note": "kind=field-projection; layer=228; direction=canonical-to-profile; semantic=type:inputInvoiceStarGiftResale; wire=0xe9b0c658->0xc39f5324; field=message->; type=TextWithEntities->; source_shape=7fb36f97ae0ad984fa5b106531693a610400f2e79cde59ddb7c15554f7ccd640; target_shape=0b0b5cbdcddd3eb9d13277b08f0240aac9edeef278912f593b04556d8e9f35fa"
+    },
+    {
+      "key": "l228:channels.toggleForum",
+      "do": "default",
+      "field": "sidebar",
+      "note": "Layer 233 added required sidebar; legacy layers use false and the decision layer projects the old wire shape."
+    },
+    {
+      "key": "l229:channels.toggleForum",
+      "do": "default",
+      "field": "sidebar",
+      "note": "Layer 233 added required sidebar; legacy layers use false and the decision layer projects the old wire shape."
+    },
+    {
+      "key": "l230:channels.toggleForum",
+      "do": "default",
+      "field": "sidebar",
+      "note": "Layer 233 added required sidebar; legacy layers use false and the decision layer projects the old wire shape."
+    },
+    {
+      "key": "l231:channels.toggleForum",
+      "do": "default",
+      "field": "sidebar",
+      "note": "Layer 233 added required sidebar; legacy layers use false and the decision layer projects the old wire shape."
+    },
+    {
+      "key": "l232:channels.toggleForum",
+      "do": "default",
+      "field": "sidebar",
+      "note": "Layer 233 added required sidebar; legacy layers use false and the decision layer projects the old wire shape."
+    },
+    {
+      "key": "l228:keyboardButton",
+      "do": "default",
+      "field": "type",
+      "note": "Layer 229 introduced typed keyboardButton; the legacy reply keyboard bridge handles historical constructors.",
+      "val": "&tg.ButtonTypeDefault{}"
+    },
+    {
+      "key": "l228:messageReplyHeader",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l228:inputReplyToMessage",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l229:messageReplyHeader",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l229:inputReplyToMessage",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l230:messageReplyHeader",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l230:inputReplyToMessage",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l231:messageReplyHeader",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    },
+    {
+      "key": "l231:inputReplyToMessage",
+      "do": "drop",
+      "field": "quote_rich",
+      "note": "Layer 232 added quote_rich; older clients retain the flat quote_text/quote_entities fallback supplied by the server."
+    }
+  ],
+  "updates": [
+    {
+      "layers": [
+        228,
+        229
+      ],
+      "name": "updateSentWalletTransaction",
+      "do": "reject",
+      "rule": "wallet_update_fail_closed",
+      "note": "financial/session updates must not be silently dropped"
+    },
+    {
+      "layers": [
+        228,
+        229
+      ],
+      "name": "updateWalletGaslessInfo",
+      "do": "reject",
+      "rule": "wallet_update_fail_closed",
+      "note": "financial/session updates must not be silently dropped"
+    },
+    {
+      "layers": [
+        228,
+        229
+      ],
+      "name": "updateWalletState",
+      "do": "reject",
+      "rule": "wallet_update_fail_closed",
+      "note": "financial/session updates must not be silently dropped"
+    },
+    {
+      "layers": [
+        228,
+        229
+      ],
+      "name": "updateWalletTonConnectPendingDisconnect",
+      "do": "reject",
+      "rule": "wallet_update_fail_closed",
+      "note": "financial/session updates must not be silently dropped"
+    },
+    {
+      "layers": [
+        228,
+        229
+      ],
+      "name": "updateWalletTonConnectSession",
+      "do": "reject",
+      "rule": "wallet_update_fail_closed",
+      "note": "financial/session updates must not be silently dropped"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateBotWidgetCopyQuery",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateBotWidgetQuery",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateEditForumTopic",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateInlineBotWidgetQuery",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateMessageWidgetData",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "name": "updateTranscribedAudioFile",
+      "do": "drop",
+      "rule": "widget_update_projection",
+      "note": "widget/transcription updates are unavailable to older layers"
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateEphemeralBotCallbackQuery",
+      "do": "drop",
+      "rule": "ephemeral_update_projection",
+      "note": "ephemeral callback update is unavailable in layer 228"
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        228
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        229
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        230
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        231
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        232
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        233
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateBotProfileWidget",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateBotProfileWidgetData",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateBotProfileWidgetQuery",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateReadFeed",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        234
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        235
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        235
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        236
+      ],
+      "name": "updateForYouSettings",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+    },
+    {
+      "layers": [
+        236
+      ],
+      "name": "updateSimBindState",
+      "do": "drop",
+      "rule": "update_projection_unavailable",
+      "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
     }
   ]
 }

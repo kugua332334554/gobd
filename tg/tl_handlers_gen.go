@@ -1949,6 +1949,66 @@ func (u UpdateDispatcher) OnTranscribedAudioFile(handler TranscribedAudioFileHan
 	})
 }
 
+// BotProfileWidgetQueryHandler is a BotProfileWidgetQuery event handler.
+type BotProfileWidgetQueryHandler func(ctx context.Context, e Entities, update *UpdateBotProfileWidgetQuery) error
+
+// OnBotProfileWidgetQuery sets BotProfileWidgetQuery handler.
+func (u UpdateDispatcher) OnBotProfileWidgetQuery(handler BotProfileWidgetQueryHandler) {
+	u.state.set(UpdateBotProfileWidgetQueryTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateBotProfileWidgetQuery))
+	})
+}
+
+// BotProfileWidgetDataHandler is a BotProfileWidgetData event handler.
+type BotProfileWidgetDataHandler func(ctx context.Context, e Entities, update *UpdateBotProfileWidgetData) error
+
+// OnBotProfileWidgetData sets BotProfileWidgetData handler.
+func (u UpdateDispatcher) OnBotProfileWidgetData(handler BotProfileWidgetDataHandler) {
+	u.state.set(UpdateBotProfileWidgetDataTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateBotProfileWidgetData))
+	})
+}
+
+// BotProfileWidgetHandler is a BotProfileWidget event handler.
+type BotProfileWidgetHandler func(ctx context.Context, e Entities, update *UpdateBotProfileWidget) error
+
+// OnBotProfileWidget sets BotProfileWidget handler.
+func (u UpdateDispatcher) OnBotProfileWidget(handler BotProfileWidgetHandler) {
+	u.state.set(UpdateBotProfileWidgetTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateBotProfileWidget))
+	})
+}
+
+// ReadFeedHandler is a ReadFeed event handler.
+type ReadFeedHandler func(ctx context.Context, e Entities, update *UpdateReadFeed) error
+
+// OnReadFeed sets ReadFeed handler.
+func (u UpdateDispatcher) OnReadFeed(handler ReadFeedHandler) {
+	u.state.set(UpdateReadFeedTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateReadFeed))
+	})
+}
+
+// SimBindStateHandler is a SimBindState event handler.
+type SimBindStateHandler func(ctx context.Context, e Entities, update *UpdateSimBindState) error
+
+// OnSimBindState sets SimBindState handler.
+func (u UpdateDispatcher) OnSimBindState(handler SimBindStateHandler) {
+	u.state.set(UpdateSimBindStateTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateSimBindState))
+	})
+}
+
+// ForYouSettingsHandler is a ForYouSettings event handler.
+type ForYouSettingsHandler func(ctx context.Context, e Entities, update *UpdateForYouSettings) error
+
+// OnForYouSettings sets ForYouSettings handler.
+func (u UpdateDispatcher) OnForYouSettings(handler ForYouSettingsHandler) {
+	u.state.set(UpdateForYouSettingsTypeID, func(ctx context.Context, e Entities, update UpdateClass) error {
+		return handler(ctx, e, update.(*UpdateForYouSettings))
+	})
+}
+
 // OnFallback sets fallback handler, called for updates without handler.
 func (u UpdateDispatcher) OnFallback(handler Handler) {
 	u.state.setFallback(handler)

@@ -165,7 +165,7 @@ func TestTextPayloadAdaptersEarlyLayers(t *testing.T) {
 		verification := &tg.BotVerification{
 			BotID:       1,
 			Icon:        2,
-			Description: tg.TextWithEntities{Text: "hello", Entities: []tg.MessageEntityClass{bold}},
+			Description: tg.TextWithEntities{Text: "hello"},
 		}
 		got, ok := roundTripLayer(t, l, verification).(*tg.BotVerification)
 		if !ok {
@@ -176,6 +176,15 @@ func TestTextPayloadAdaptersEarlyLayers(t *testing.T) {
 		}
 		if len(got.Description.Entities) != 0 {
 			t.Fatalf("layer %d: entities survived a string-only layer", l)
+		}
+		richVerification := &tg.BotVerification{
+			BotID:       1,
+			Icon:        2,
+			Description: tg.TextWithEntities{Text: "hello", Entities: []tg.MessageEntityClass{bold}},
+		}
+		var vb bin.Buffer
+		if err := Put(&vb, l, richVerification); !errors.Is(err, ErrAbsent) {
+			t.Fatalf("layer %d: rich verification err = %v, want ErrAbsent", l, err)
 		}
 
 		settings := &tg.BotVerifierSettings{
@@ -192,6 +201,17 @@ func TestTextPayloadAdaptersEarlyLayers(t *testing.T) {
 		if !gotSettings.CanModifyCustomDescription || gotSettings.CustomDescription.Text != "custom" {
 			t.Fatalf("layer %d: settings = %#v", l, gotSettings)
 		}
+		richSettings := &tg.BotVerifierSettings{
+			CanModifyCustomDescription: true,
+			Icon:                       3,
+			Company:                    "acme",
+			CustomDescription:          tg.TextWithEntities{Text: "custom", Entities: []tg.MessageEntityClass{bold}},
+		}
+		richSettings.Flags.Set(0)
+		var sb bin.Buffer
+		if err := Put(&sb, l, richSettings); !errors.Is(err, ErrAbsent) {
+			t.Fatalf("layer %d: rich settings err = %v, want ErrAbsent", l, err)
+		}
 
 		req := &tg.BotsSetCustomVerificationRequest{
 			Enabled:           true,
@@ -205,6 +225,16 @@ func TestTextPayloadAdaptersEarlyLayers(t *testing.T) {
 		}
 		if !gotReq.Enabled || gotReq.CustomDescription.Text != "desc" {
 			t.Fatalf("layer %d: request = %#v", l, gotReq)
+		}
+		richReq := &tg.BotsSetCustomVerificationRequest{
+			Enabled:           true,
+			Peer:              &tg.InputPeerSelf{},
+			CustomDescription: tg.TextWithEntities{Text: "desc", Entities: []tg.MessageEntityClass{bold}},
+		}
+		richReq.Flags.Set(2)
+		var rb bin.Buffer
+		if err := Put(&rb, l, richReq); !errors.Is(err, ErrAbsent) {
+			t.Fatalf("layer %d: rich request err = %v, want ErrAbsent", l, err)
 		}
 	}
 }

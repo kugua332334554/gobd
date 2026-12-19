@@ -35,6 +35,43 @@ const (
 	ctor228KeyboardButtonCopy          uint32 = 0xbcc4af10
 )
 
+// isLegacyKeyboardButtonID reports whether id is one of the L228
+// KeyboardButton constructors (the canonical keyboardButton#7d170cff plus the
+// typed historical constructors that were folded into type:ButtonType).
+func isLegacyKeyboardButtonID(id uint32) bool {
+	switch id {
+	case ctor228KeyboardButton,
+		ctor228KeyboardButtonURL,
+		ctor228KeyboardButtonCallback,
+		ctor228KeyboardButtonRequestPhone,
+		ctor228KeyboardButtonRequestGeo,
+		ctor228KeyboardButtonSwitchInline,
+		ctor228KeyboardButtonGame,
+		ctor228KeyboardButtonBuy,
+		ctor228KeyboardButtonURLAuth,
+		ctor228InputKeyboardButtonURLAuth,
+		ctor228KeyboardButtonRequestPoll,
+		ctor228InputKeyboardButtonUser,
+		ctor228KeyboardButtonUserProfile,
+		ctor228KeyboardButtonWebView,
+		ctor228KeyboardButtonSimpleWebView,
+		ctor228KeyboardButtonRequestPeer,
+		ctor228InputKeyboardButtonReqPeer,
+		ctor228KeyboardButtonCopy:
+		return true
+	}
+	return false
+}
+
+// legacyWireSym maps layer-only union members that can be represented by a
+// canonical Go type to that canonical symbol.
+func legacyWireSym(l Layer, id uint32) (Sym, bool) {
+	if l == L228 && isLegacyKeyboardButtonID(id) {
+		return SymKeyboardButton, true
+	}
+	return 0, false
+}
+
 // styleBit is the flags bit of the optional style field.
 const styleBit = 10
 
@@ -49,6 +86,9 @@ func putKeyboardMarkup228(b *bin.Buffer, v bin.Object) error {
 	}
 	if m == nil {
 		return ErrNil
+	}
+	if m.ForceReply || m.Flags.Has(5) {
+		return fmt.Errorf("%w: field %q", ErrAbsent, "force_reply")
 	}
 	var flags bin.Fields
 	if m.Resize {
@@ -256,6 +296,13 @@ func getKeyboardButton228(b *bin.Buffer) (*tg.KeyboardButton, error) {
 	if err != nil {
 		return nil, err
 	}
+	return getKeyboardButton228Body(b, id)
+}
+
+// getKeyboardButton228Body decodes the body of one legacy reply keyboard
+// button after its constructor id has already been consumed.
+func getKeyboardButton228Body(b *bin.Buffer, id uint32) (*tg.KeyboardButton, error) {
+	var err error
 	var flags bin.Fields
 	if err := flags.Decode(b); err != nil {
 		return nil, fmt.Errorf("decode button flags: %w", err)
@@ -396,8 +443,10 @@ func getMarkupBridge(b *bin.Buffer, l Layer) (bin.Object, error) {
 
 // putMarkup228 encodes the legacy layout.
 func putMarkup228(b *bin.Buffer, m *tg.ReplyInlineMarkup) error {
+	if m.ForceReply || m.Flags.Has(5) {
+		return fmt.Errorf("%w: field %q", ErrAbsent, "force_reply")
+	}
 	b.PutID(ctor228ReplyInlineMarkup)
-	// force_reply has no L228 counterpart, dropped on downgrade.
 	b.PutVectorHeader(len(m.Rows))
 	for i := range m.Rows {
 		b.PutID(ctor228KeyboardButtonRow)

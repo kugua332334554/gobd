@@ -93,21 +93,6 @@ func skipQ0(b *bin.Buffer, l Layer) error {
 		}
 		fl0 = x
 	}
-	if fl0&(1<<0) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
-	}
-	if fl0&(1<<1) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
-	}
-	if fl0&(1<<2) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
-	}
 	if fl0&(1<<10) != 0 {
 		if err := skipObj(b, l); err != nil {
 			return err
@@ -137,11 +122,6 @@ func skipQ1(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		fl0 = x
-	}
-	if fl0&(1<<0) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
 	}
 	if fl0&(1<<10) != 0 {
 		if err := skipObj(b, l); err != nil {
@@ -227,11 +207,6 @@ func skipQ5(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		fl0 = x
-	}
-	if fl0&(1<<0) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
 	}
 	if fl0&(1<<10) != 0 {
 		if err := skipObj(b, l); err != nil {
@@ -424,11 +399,6 @@ func skipQ13(b *bin.Buffer, l Layer) error {
 		}
 		fl0 = x
 	}
-	if fl0&(1<<0) != 0 {
-		if err := skipPrim(b, "true"); err != nil {
-			return err
-		}
-	}
 	if fl0&(1<<10) != 0 {
 		if err := skipObj(b, l); err != nil {
 			return err
@@ -444,6 +414,9 @@ func skipQ13(b *bin.Buffer, l Layer) error {
 		n, err := b.VectorHeader()
 		if err != nil {
 			return err
+		}
+		if n < 0 || n > len(b.Buf) {
+			return ErrLimit
 		}
 		for i := 0; i < n; i++ {
 			if err := skipObj(b, l); err != nil {

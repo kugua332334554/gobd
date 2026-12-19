@@ -3,11 +3,14 @@
 package layerx
 
 import (
+	"fmt"
+
 	"github.com/gotd/td/bin"
 	"github.com/gotd/td/tg"
 )
 
 var (
+	_ = fmt.Sprintf
 	_ = bin.Buffer{}
 	_ = tg.User{}
 )
@@ -15,7 +18,7 @@ var (
 // PrivAliasChannelGetMessages is channels.getMessages.
 type PrivAliasChannelGetMessages struct {
 	Channel tg.InputChannelClass
-	Id []int
+	Id      []int
 }
 
 // TypeID returns client id.
@@ -61,13 +64,21 @@ func (p *PrivAliasChannelGetMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Channel = x.(tg.InputChannelClass)
+		typed, ok := x.(tg.InputChannelClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Channel = typed
 	}
 	{
 		n, err := b.VectorHeader()
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Id = p.Id[:0]
 		for i := 0; i < n; i++ {
 			x, err := b.Int()
 			if err != nil {
@@ -81,7 +92,7 @@ func (p *PrivAliasChannelGetMessages) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasContactsSearch is contacts.search.
 type PrivAliasContactsSearch struct {
-	Q string
+	Q     string
 	Limit int
 }
 
@@ -137,9 +148,9 @@ func (p *PrivAliasContactsSearch) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasCreateChat is messages.createChat.
 type PrivAliasCreateChat struct {
-	Flags bin.Fields
-	Users []tg.InputUserClass
-	Title string
+	Flags     bin.Fields
+	Users     []tg.InputUserClass
+	Title     string
 	TtlPeriod int
 }
 
@@ -196,18 +207,29 @@ func (p *PrivAliasCreateChat) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x00000001) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x00000001))
+		}
 	}
 	{
 		n, err := b.VectorHeader()
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Users = p.Users[:0]
 		for i := 0; i < n; i++ {
 			x, err := getObj(b, l)
 			if err != nil {
 				return err
 			}
-			p.Users = append(p.Users, x.(tg.InputUserClass))
+			typed, ok := x.(tg.InputUserClass)
+			if !ok {
+				return ErrMismatch
+			}
+			p.Users = append(p.Users, typed)
 		}
 	}
 	{
@@ -224,14 +246,15 @@ func (p *PrivAliasCreateChat) decodePriv(b *bin.Buffer, l Layer) error {
 		}
 		p.TtlPeriod = x
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
 // PrivAliasCreateTheme is account.createTheme.
 type PrivAliasCreateTheme struct {
-	Flags bin.Fields
-	Slug string
-	Title string
+	Flags    bin.Fields
+	Slug     string
+	Title    string
 	Document tg.InputDocumentClass
 	Settings tg.InputThemeSettings
 }
@@ -294,6 +317,9 @@ func (p *PrivAliasCreateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x0000000c) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x0000000c))
+		}
 	}
 	{
 		x, err := b.String()
@@ -314,7 +340,11 @@ func (p *PrivAliasCreateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Document = x.(tg.InputDocumentClass)
+		typed, ok := x.(tg.InputDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Document = typed
 	}
 	if flags&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -327,13 +357,14 @@ func (p *PrivAliasCreateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		}
 		p.Settings = *y
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
 // PrivAliasEditChatCreator is messages.editChatCreator.
 type PrivAliasEditChatCreator struct {
-	Channel tg.InputChannelClass
-	UserId tg.InputUserClass
+	Channel  tg.InputChannelClass
+	UserId   tg.InputUserClass
 	Password tg.InputCheckPasswordSRPClass
 }
 
@@ -382,28 +413,40 @@ func (p *PrivAliasEditChatCreator) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Channel = x.(tg.InputChannelClass)
+		typed, ok := x.(tg.InputChannelClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Channel = typed
 	}
 	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		p.UserId = x.(tg.InputUserClass)
+		typed, ok := x.(tg.InputUserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.UserId = typed
 	}
 	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		p.Password = x.(tg.InputCheckPasswordSRPClass)
+		typed, ok := x.(tg.InputCheckPasswordSRPClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Password = typed
 	}
 	return nil
 }
 
 // PrivAliasExportBotToken is bots.exportBotToken.
 type PrivAliasExportBotToken struct {
-	BotId int64
+	BotId  int64
 	Revoke bool
 }
 
@@ -459,26 +502,26 @@ func (p *PrivAliasExportBotToken) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasForwardMessages is messages.forwardMessages.
 type PrivAliasForwardMessages struct {
-	Flags bin.Fields
-	Silent bool
-	Background bool
-	WithMyScore bool
-	DropAuthor bool
-	DropMediaCaptions bool
-	Noforwards bool
-	FromPeer tg.InputPeerClass
-	Id []int
-	RandomId []int64
-	ToPeer tg.InputPeerClass
-	TopMsgId int
-	ReplyTo tg.InputReplyToClass
-	ScheduleDate int
+	Flags                bin.Fields
+	Silent               bool
+	Background           bool
+	WithMyScore          bool
+	DropAuthor           bool
+	DropMediaCaptions    bool
+	Noforwards           bool
+	FromPeer             tg.InputPeerClass
+	Id                   []int
+	RandomId             []int64
+	ToPeer               tg.InputPeerClass
+	TopMsgId             int
+	ReplyTo              tg.InputReplyToClass
+	ScheduleDate         int
 	ScheduleRepeatPeriod int
-	SendAs tg.InputPeerClass
-	QuickReplyShortcut tg.InputQuickReplyShortcutClass
-	VideoTimestamp int
-	AllowPaidStars int64
-	SuggestedPost tg.SuggestedPost
+	SendAs               tg.InputPeerClass
+	QuickReplyShortcut   tg.InputQuickReplyShortcutClass
+	VideoTimestamp       int
+	AllowPaidStars       int64
+	SuggestedPost        tg.SuggestedPost
 }
 
 // TypeID returns client id.
@@ -615,25 +658,36 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x01f27f60) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x01f27f60))
+		}
 	}
-		p.Silent = flags&(1<<5) != 0
-		p.Background = flags&(1<<6) != 0
-		p.WithMyScore = flags&(1<<8) != 0
-		p.DropAuthor = flags&(1<<11) != 0
-		p.DropMediaCaptions = flags&(1<<12) != 0
-		p.Noforwards = flags&(1<<14) != 0
+	p.Silent = flags&(1<<5) != 0
+	p.Background = flags&(1<<6) != 0
+	p.WithMyScore = flags&(1<<8) != 0
+	p.DropAuthor = flags&(1<<11) != 0
+	p.DropMediaCaptions = flags&(1<<12) != 0
+	p.Noforwards = flags&(1<<14) != 0
 	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		p.FromPeer = x.(tg.InputPeerClass)
+		typed, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.FromPeer = typed
 	}
 	{
 		n, err := b.VectorHeader()
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Id = p.Id[:0]
 		for i := 0; i < n; i++ {
 			x, err := b.Int()
 			if err != nil {
@@ -647,6 +701,10 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.RandomId = p.RandomId[:0]
 		for i := 0; i < n; i++ {
 			x, err := b.Long()
 			if err != nil {
@@ -660,7 +718,11 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.ToPeer = x.(tg.InputPeerClass)
+		typed, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.ToPeer = typed
 	}
 	if flags&(1<<9) != 0 {
 		x, err := b.Int()
@@ -674,7 +736,11 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.ReplyTo = x.(tg.InputReplyToClass)
+		typed, ok := x.(tg.InputReplyToClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.ReplyTo = typed
 	}
 	if flags&(1<<10) != 0 {
 		x, err := b.Int()
@@ -695,14 +761,22 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.SendAs = x.(tg.InputPeerClass)
+		typed, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.SendAs = typed
 	}
 	if flags&(1<<17) != 0 {
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		p.QuickReplyShortcut = x.(tg.InputQuickReplyShortcutClass)
+		typed, ok := x.(tg.InputQuickReplyShortcutClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.QuickReplyShortcut = typed
 	}
 	if flags&(1<<20) != 0 {
 		x, err := b.Int()
@@ -729,16 +803,17 @@ func (p *PrivAliasForwardMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		}
 		p.SuggestedPost = *y
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
 // PrivAliasGetDifference is updates.getDifference.
 type PrivAliasGetDifference struct {
-	Flags bin.Fields
-	Pts int
+	Flags         bin.Fields
+	Pts           int
 	PtsTotalLimit int
-	Date int
-	Qts int
+	Date          int
+	Qts           int
 }
 
 // TypeID returns client id.
@@ -790,6 +865,9 @@ func (p *PrivAliasGetDifference) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x00000001) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x00000001))
+		}
 	}
 	{
 		x, err := b.Int()
@@ -819,6 +897,7 @@ func (p *PrivAliasGetDifference) decodePriv(b *bin.Buffer, l Layer) error {
 		}
 		p.Qts = x
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
@@ -952,6 +1031,10 @@ func (p *PrivAliasGetMessages) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Id = p.Id[:0]
 		for i := 0; i < n; i++ {
 			x, err := b.Int()
 			if err != nil {
@@ -966,7 +1049,7 @@ func (p *PrivAliasGetMessages) decodePriv(b *bin.Buffer, l Layer) error {
 // PrivAliasGetStrings is langpack.getStrings.
 type PrivAliasGetStrings struct {
 	LangCode string
-	Keys []string
+	Keys     []string
 }
 
 // TypeID returns client id.
@@ -1017,6 +1100,10 @@ func (p *PrivAliasGetStrings) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Keys = p.Keys[:0]
 		for i := 0; i < n; i++ {
 			x, err := b.String()
 			if err != nil {
@@ -1030,8 +1117,8 @@ func (p *PrivAliasGetStrings) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasGetTheme is account.getTheme.
 type PrivAliasGetTheme struct {
-	Format string
-	Theme tg.InputThemeClass
+	Format     string
+	Theme      tg.InputThemeClass
 	DocumentId int64
 }
 
@@ -1083,7 +1170,11 @@ func (p *PrivAliasGetTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Theme = x.(tg.InputThemeClass)
+		typed, ok := x.(tg.InputThemeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Theme = typed
 	}
 	{
 		x, err := b.Long()
@@ -1144,10 +1235,10 @@ func (p *PrivAliasImportChatInvite) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasInstallTheme is account.installTheme.
 type PrivAliasInstallTheme struct {
-	Flags bin.Fields
-	Dark bool
+	Flags  bin.Fields
+	Dark   bool
 	Format string
-	Theme tg.InputThemeClass
+	Theme  tg.InputThemeClass
 }
 
 // TypeID returns client id.
@@ -1207,8 +1298,11 @@ func (p *PrivAliasInstallTheme) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x00000003) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x00000003))
+		}
 	}
-		p.Dark = flags&(1<<0) != 0
+	p.Dark = flags&(1<<0) != 0
 	if flags&(1<<1) != 0 {
 		x, err := b.String()
 		if err != nil {
@@ -1221,15 +1315,20 @@ func (p *PrivAliasInstallTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Theme = x.(tg.InputThemeClass)
+		typed, ok := x.(tg.InputThemeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Theme = typed
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
 // PrivAliasInviteToChannel is channels.inviteToChannel.
 type PrivAliasInviteToChannel struct {
 	Channel tg.InputChannelClass
-	Users []tg.InputUserClass
+	Users   []tg.InputUserClass
 }
 
 // TypeID returns client id.
@@ -1277,19 +1376,31 @@ func (p *PrivAliasInviteToChannel) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Channel = x.(tg.InputChannelClass)
+		typed, ok := x.(tg.InputChannelClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Channel = typed
 	}
 	{
 		n, err := b.VectorHeader()
 		if err != nil {
 			return err
 		}
+		if n < 0 || n > 1<<16 || n > len(b.Buf) {
+			return ErrLimit
+		}
+		p.Users = p.Users[:0]
 		for i := 0; i < n; i++ {
 			x, err := getObj(b, l)
 			if err != nil {
 				return err
 			}
-			p.Users = append(p.Users, x.(tg.InputUserClass))
+			typed, ok := x.(tg.InputUserClass)
+			if !ok {
+				return ErrMismatch
+			}
+			p.Users = append(p.Users, typed)
 		}
 	}
 	return nil
@@ -1339,7 +1450,11 @@ func (p *PrivAliasJoinChannel) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Channel = x.(tg.InputChannelClass)
+		typed, ok := x.(tg.InputChannelClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Channel = typed
 	}
 	return nil
 }
@@ -1347,7 +1462,7 @@ func (p *PrivAliasJoinChannel) decodePriv(b *bin.Buffer, l Layer) error {
 // PrivAliasRegisterDevice is account.registerDevice.
 type PrivAliasRegisterDevice struct {
 	TokenType int
-	Token string
+	Token     string
 }
 
 // TypeID returns client id.
@@ -1402,10 +1517,10 @@ func (p *PrivAliasRegisterDevice) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasSignUp is auth.signUp.
 type PrivAliasSignUp struct {
-	PhoneNumber string
+	PhoneNumber   string
 	PhoneCodeHash string
-	FirstName string
-	LastName string
+	FirstName     string
+	LastName      string
 }
 
 // TypeID returns client id.
@@ -1476,11 +1591,11 @@ func (p *PrivAliasSignUp) decodePriv(b *bin.Buffer, l Layer) error {
 
 // PrivAliasUpdateTheme is account.updateTheme.
 type PrivAliasUpdateTheme struct {
-	Flags bin.Fields
-	Format string
-	Theme tg.InputThemeClass
-	Slug string
-	Title string
+	Flags    bin.Fields
+	Format   string
+	Theme    tg.InputThemeClass
+	Slug     string
+	Title    string
 	Document tg.InputDocumentClass
 	Settings tg.InputThemeSettings
 }
@@ -1557,6 +1672,9 @@ func (p *PrivAliasUpdateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 			return err
 		}
 		flags = x
+		if x&^uint32(0x0000000f) != 0 {
+			return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, x&^uint32(0x0000000f))
+		}
 	}
 	{
 		x, err := b.String()
@@ -1570,7 +1688,11 @@ func (p *PrivAliasUpdateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Theme = x.(tg.InputThemeClass)
+		typed, ok := x.(tg.InputThemeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Theme = typed
 	}
 	if flags&(1<<0) != 0 {
 		x, err := b.String()
@@ -1591,7 +1713,11 @@ func (p *PrivAliasUpdateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Document = x.(tg.InputDocumentClass)
+		typed, ok := x.(tg.InputDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Document = typed
 	}
 	if flags&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -1604,12 +1730,13 @@ func (p *PrivAliasUpdateTheme) decodePriv(b *bin.Buffer, l Layer) error {
 		}
 		p.Settings = *y
 	}
+	p.Flags = bin.Fields(flags)
 	return nil
 }
 
 // PrivAliasUploadMedia is messages.uploadMedia.
 type PrivAliasUploadMedia struct {
-	Peer tg.InputPeerClass
+	Peer  tg.InputPeerClass
 	Media tg.InputMediaClass
 }
 
@@ -1655,20 +1782,28 @@ func (p *PrivAliasUploadMedia) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Peer = x.(tg.InputPeerClass)
+		typed, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Peer = typed
 	}
 	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		p.Media = x.(tg.InputMediaClass)
+		typed, ok := x.(tg.InputMediaClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Media = typed
 	}
 	return nil
 }
 
-// newPriv allocates a private type.
-func newPriv(s Sym) bin.Object {
+// newPrivGenerated allocates a generated alias private type.
+func newPrivGenerated(s Sym) bin.Object {
 	switch s {
 	case SymPrivAliasChannelGetMessages:
 		return new(PrivAliasChannelGetMessages)
@@ -1714,4 +1849,53 @@ func newPriv(s Sym) bin.Object {
 		return new(PrivAliasUploadMedia)
 	}
 	return nil
+}
+
+// privScanGen returns wire slots for generated private types.
+func privScanGen(s Sym) ([]scanField, bool) {
+	switch s {
+	case SymPrivAliasChannelGetMessages:
+		return []scanField{{2, 0, -1, 0, 0}, {3, 1, -1, 0, 0}}, true
+	case SymPrivAliasContactsSearch:
+		return []scanField{{0, 7, -1, 0, 0}, {0, 1, -1, 0, 0}}, true
+	case SymPrivAliasCreateChat:
+		return []scanField{{1, 0, -1, 0, 0}, {4, 0, -1, 0, 0}, {0, 7, -1, 0, 0}, {0, 1, 0, 0, 0}}, true
+	case SymPrivAliasCreateTheme:
+		return []scanField{{1, 0, -1, 0, 0}, {0, 7, -1, 0, 0}, {0, 7, -1, 0, 0}, {2, 0, 2, 0, 0}, {2, 0, 3, 0, 0}}, true
+	case SymPrivAliasEditChatCreator:
+		return []scanField{{2, 0, -1, 0, 0}, {2, 0, -1, 0, 0}, {2, 0, -1, 0, 0}}, true
+	case SymPrivAliasExportBotToken:
+		return []scanField{{0, 2, -1, 0, 0}, {0, 9, -1, 0, 0}}, true
+	case SymPrivAliasForwardMessages:
+		return []scanField{{1, 0, -1, 0, 0}, {2, 0, -1, 0, 0}, {3, 1, -1, 0, 0}, {3, 2, -1, 0, 0}, {2, 0, -1, 0, 0}, {0, 1, 9, 0, 0}, {2, 0, 22, 0, 0}, {0, 1, 10, 0, 0}, {0, 1, 24, 0, 0}, {2, 0, 13, 0, 0}, {2, 0, 17, 0, 0}, {0, 1, 20, 0, 0}, {0, 2, 21, 0, 0}, {2, 0, 23, 0, 0}}, true
+	case SymPrivAliasGetDifference:
+		return []scanField{{1, 0, -1, 0, 0}, {0, 1, -1, 0, 0}, {0, 1, 0, 0, 0}, {0, 1, -1, 0, 0}, {0, 1, -1, 0, 0}}, true
+	case SymPrivAliasGetLangPack:
+		return []scanField{{0, 7, -1, 0, 0}}, true
+	case SymPrivAliasGetLanguages:
+		return []scanField{}, true
+	case SymPrivAliasGetMessages:
+		return []scanField{{3, 1, -1, 0, 0}}, true
+	case SymPrivAliasGetStrings:
+		return []scanField{{0, 7, -1, 0, 0}, {3, 7, -1, 0, 0}}, true
+	case SymPrivAliasGetTheme:
+		return []scanField{{0, 7, -1, 0, 0}, {2, 0, -1, 0, 0}, {0, 2, -1, 0, 0}}, true
+	case SymPrivAliasImportChatInvite:
+		return []scanField{{0, 7, -1, 0, 0}}, true
+	case SymPrivAliasInstallTheme:
+		return []scanField{{1, 0, -1, 0, 0}, {0, 7, 1, 0, 0}, {2, 0, 1, 0, 0}}, true
+	case SymPrivAliasInviteToChannel:
+		return []scanField{{2, 0, -1, 0, 0}, {4, 0, -1, 0, 0}}, true
+	case SymPrivAliasJoinChannel:
+		return []scanField{{2, 0, -1, 0, 0}}, true
+	case SymPrivAliasRegisterDevice:
+		return []scanField{{0, 1, -1, 0, 0}, {0, 7, -1, 0, 0}}, true
+	case SymPrivAliasSignUp:
+		return []scanField{{0, 7, -1, 0, 0}, {0, 7, -1, 0, 0}, {0, 7, -1, 0, 0}, {0, 7, -1, 0, 0}}, true
+	case SymPrivAliasUpdateTheme:
+		return []scanField{{1, 0, -1, 0, 0}, {0, 7, -1, 0, 0}, {2, 0, -1, 0, 0}, {0, 7, 0, 0, 0}, {0, 7, 1, 0, 0}, {2, 0, 2, 0, 0}, {2, 0, 3, 0, 0}}, true
+	case SymPrivAliasUploadMedia:
+		return []scanField{{2, 0, -1, 0, 0}, {2, 0, -1, 0, 0}}, true
+	}
+	return nil, false
 }

@@ -1,67 +1,851 @@
 {
-  "canon": 233,
-  "units": 338,
-  "bytes": 2987844,
-  "lines": 133404,
+  "canon": 237,
+  "units": 509,
+  "bytes": 6275469,
+  "lines": 257486,
   "priv": 77,
   "privDecodable": 32,
   "layers": [
     {
       "n": 228,
       "count": {
-        "body": 30,
-        "none": 176,
-        "relay": 286,
-        "same": 2126
+        "body": 53,
+        "none": 277,
+        "relay": 401,
+        "same": 1988
       },
-      "units": 316
+      "units": 454
     },
     {
       "n": 229,
       "count": {
-        "body": 16,
-        "none": 136,
-        "relay": 260,
-        "same": 2206
+        "body": 39,
+        "none": 238,
+        "relay": 394,
+        "same": 2048
       },
-      "units": 276
+      "units": 433
     },
     {
       "n": 230,
       "count": {
-        "body": 11,
-        "none": 52,
+        "body": 36,
+        "none": 153,
         "relay": 260,
-        "same": 2295
+        "same": 2270
       },
-      "units": 271
+      "units": 296
     },
     {
       "n": 231,
       "count": {
-        "body": 9,
-        "none": 51,
+        "body": 34,
+        "none": 152,
         "relay": 261,
-        "same": 2297
+        "same": 2272
       },
-      "units": 270
+      "units": 295
     },
     {
       "n": 232,
       "count": {
-        "body": 3,
-        "none": 27,
-        "relay": 256,
-        "same": 2332
+        "body": 30,
+        "none": 128,
+        "relay": 263,
+        "same": 2298
       },
-      "units": 259
+      "units": 293
     },
     {
       "n": 233,
       "count": {
-        "same": 2618
+        "body": 27,
+        "none": 101,
+        "relay": 185,
+        "same": 2406
+      },
+      "units": 212
+    },
+    {
+      "n": 234,
+      "count": {
+        "body": 8,
+        "none": 72,
+        "relay": 159,
+        "same": 2480
+      },
+      "units": 167
+    },
+    {
+      "n": 235,
+      "count": {
+        "body": 5,
+        "none": 38,
+        "relay": 13,
+        "same": 2663
+      },
+      "units": 18
+    },
+    {
+      "n": 236,
+      "count": {
+        "body": 4,
+        "none": 28,
+        "relay": 10,
+        "same": 2677
+      },
+      "units": 14
+    },
+    {
+      "n": 237,
+      "count": {
+        "none": 1,
+        "same": 2718
       },
       "units": 0
     }
-  ]
+  ],
+  "policy": {
+    "actions": {
+      "default": 10,
+      "drop": 17,
+      "hook": 6,
+      "reject-if-present": 27,
+      "skip": 1
+    },
+    "defaults": {
+      "optional-drop": 296,
+      "unavailable": 1187
+    },
+    "update_rules": 58,
+    "update_obligations": 87,
+    "update_actions": {
+      "drop": 77,
+      "reject": 10
+    },
+    "update_records": [
+      {
+        "layer": 228,
+        "name": "updateSentWalletTransaction",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 229,
+        "name": "updateSentWalletTransaction",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 228,
+        "name": "updateWalletGaslessInfo",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 229,
+        "name": "updateWalletGaslessInfo",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 228,
+        "name": "updateWalletState",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 229,
+        "name": "updateWalletState",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 228,
+        "name": "updateWalletTonConnectPendingDisconnect",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 229,
+        "name": "updateWalletTonConnectPendingDisconnect",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 228,
+        "name": "updateWalletTonConnectSession",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 229,
+        "name": "updateWalletTonConnectSession",
+        "action": "reject",
+        "rule": "wallet_update_fail_closed",
+        "note": "financial/session updates must not be silently dropped"
+      },
+      {
+        "layer": 228,
+        "name": "updateBotWidgetCopyQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateBotWidgetCopyQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateBotWidgetCopyQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateBotWidgetCopyQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateBotWidgetCopyQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateEditForumTopic",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateEditForumTopic",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateEditForumTopic",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateEditForumTopic",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateEditForumTopic",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateInlineBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateInlineBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateInlineBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateInlineBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateInlineBotWidgetQuery",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateMessageWidgetData",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateMessageWidgetData",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateMessageWidgetData",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateMessageWidgetData",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateMessageWidgetData",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateTranscribedAudioFile",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 229,
+        "name": "updateTranscribedAudioFile",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 230,
+        "name": "updateTranscribedAudioFile",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 231,
+        "name": "updateTranscribedAudioFile",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 232,
+        "name": "updateTranscribedAudioFile",
+        "action": "drop",
+        "rule": "widget_update_projection",
+        "note": "widget/transcription updates are unavailable to older layers"
+      },
+      {
+        "layer": 228,
+        "name": "updateEphemeralBotCallbackQuery",
+        "action": "drop",
+        "rule": "ephemeral_update_projection",
+        "note": "ephemeral callback update is unavailable in layer 228"
+      },
+      {
+        "layer": 228,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 228,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 228,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 228,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 228,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 228,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 229,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 230,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 231,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 232,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 233,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateBotProfileWidget",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateBotProfileWidgetData",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateBotProfileWidgetQuery",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateReadFeed",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 234,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 235,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 235,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 236,
+        "name": "updateForYouSettings",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      },
+      {
+        "layer": 236,
+        "name": "updateSimBindState",
+        "action": "drop",
+        "rule": "update_projection_unavailable",
+        "note": "Update constructor is unavailable in the target layer; dropped from Updates containers."
+      }
+    ],
+    "layers": [
+      {
+        "n": 228,
+        "defaults": {
+          "optional-drop": 58,
+          "unavailable": 276
+        },
+        "decisions": {
+          "default": 2,
+          "drop": 3,
+          "hook": 3,
+          "reject-if-present": 21,
+          "skip": 1
+        }
+      },
+      {
+        "n": 229,
+        "defaults": {
+          "optional-drop": 47,
+          "unavailable": 238
+        },
+        "decisions": {
+          "default": 1,
+          "drop": 3,
+          "hook": 3,
+          "reject-if-present": 5
+        }
+      },
+      {
+        "n": 230,
+        "defaults": {
+          "optional-drop": 50,
+          "unavailable": 153
+        },
+        "decisions": {
+          "default": 1,
+          "drop": 3,
+          "reject-if-present": 1
+        }
+      },
+      {
+        "n": 231,
+        "defaults": {
+          "optional-drop": 47,
+          "unavailable": 152
+        },
+        "decisions": {
+          "default": 1,
+          "drop": 3
+        }
+      },
+      {
+        "n": 232,
+        "defaults": {
+          "optional-drop": 41,
+          "unavailable": 128
+        },
+        "decisions": {
+          "default": 1,
+          "drop": 1
+        }
+      },
+      {
+        "n": 233,
+        "defaults": {
+          "optional-drop": 39,
+          "unavailable": 101
+        },
+        "decisions": {
+          "drop": 1
+        }
+      },
+      {
+        "n": 234,
+        "defaults": {
+          "optional-drop": 11,
+          "unavailable": 72
+        },
+        "decisions": {
+          "drop": 1
+        }
+      },
+      {
+        "n": 235,
+        "defaults": {
+          "optional-drop": 2,
+          "unavailable": 38
+        },
+        "decisions": {
+          "default": 2,
+          "drop": 1
+        }
+      },
+      {
+        "n": 236,
+        "defaults": {
+          "optional-drop": 1,
+          "unavailable": 28
+        },
+        "decisions": {
+          "default": 2,
+          "drop": 1
+        }
+      },
+      {
+        "n": 237,
+        "defaults": {
+          "unavailable": 1
+        }
+      }
+    ],
+    "private_overlays": 32,
+    "private_adaptable": 21
+  }
 }

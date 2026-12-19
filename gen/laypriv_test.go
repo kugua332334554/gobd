@@ -34,6 +34,19 @@ func TestPrivTL(t *testing.T) {
 		byID[d.Definition.ID] = d.Definition
 	}
 	tab := u.Priv
+	// Canonical schemas gained fields after Layer 228; these aliases share a
+	// direct shape with priv.tl only where noted. Every other transformed
+	// alias is covered by validatePrivOverlays below.
+	shapeEvolved := map[string]bool{
+		"messages.uploadMedia":     true, // canonical added business_connection_id
+		"auth.signUp":              true, // canonical added no_joined_notifications
+		"contacts.search":          true, // canonical added broadcasts/bots flags
+		"messages.forwardMessages": true, // canonical added flag fields
+		"channels.joinChannel":     true, // canonical added for_news
+		"updates.getDifference":    true, // canonical added pts_limit/qts_limit
+		"account.installTheme":     true, // canonical split format/bit and added base_theme
+	}
+	compared := 0
 	for _, it := range tab.Named() {
 		var id uint64
 		if _, err := fmt.Sscanf(it.ID, "%x", &id); err != nil {
@@ -44,17 +57,34 @@ func TestPrivTL(t *testing.T) {
 			t.Errorf("%s %s missing in priv.tl", it.Name, it.ID)
 			continue
 		}
-		if it.Sym == "" {
+		key := it.Sym
+		if key == "" {
+			key = it.Canonical
+		}
+		if key == "" {
 			continue
 		}
-		can, ok := u.CanonDef(it.Sym)
+		can, ok := u.CanonDef(key)
 		if !ok {
-			t.Errorf("%s: unknown sym %s", it.Name, it.Sym)
+			t.Errorf("%s: unknown canonical %s", it.Name, key)
 			continue
 		}
+		if len(it.Fields) != 0 || len(it.Drops) != 0 || len(it.Defaults) != 0 {
+			continue
+		}
+		if shapeEvolved[key] {
+			continue
+		}
+		compared++
 		if got, want := shapeOfDef(&d), shapeOfDef(can); got != want {
 			t.Errorf("%s: shape\n got %s\nwant %s", it.Name, got, want)
 		}
+	}
+	if compared == 0 {
+		t.Fatal("no canonical alias shape comparisons ran")
+	}
+	if err := (&LayGen{U: u}).validatePrivOverlays(); err != nil {
+		t.Fatal(err)
 	}
 	if len(s.Definitions) != len(tab.Named()) {
 		t.Errorf("defs %d, want %d", len(s.Definitions), len(tab.Named()))

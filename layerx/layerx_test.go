@@ -1,6 +1,7 @@
 package layerx
 
 import (
+	"bytes"
 	"reflect"
 	"testing"
 
@@ -57,6 +58,7 @@ func TestZeroRoundTrip(t *testing.T) {
 				skipped++
 				continue
 			}
+			orig := append([]byte(nil), b.Buf...)
 			got, err := Get(&b, l)
 			if err != nil {
 				t.Errorf("layer %d %s: get: %v", l, SymName(s), err)
@@ -69,9 +71,16 @@ func TestZeroRoundTrip(t *testing.T) {
 				continue
 			}
 			if !reflect.DeepEqual(v, got) {
-				t.Errorf("layer %d %s: mismatch", l, SymName(s))
-				failed++
-				continue
+				// Some historical layers inject schema defaults (for example
+				// L228 keyboardButton.type defaults to ButtonTypeDefault).
+				// Zero values are still required to round-trip to identical wire
+				// bytes even when the decoded canonical value carries a default.
+				var again bin.Buffer
+				if err := Put(&again, l, got); err != nil || !bytes.Equal(orig, again.Buf) {
+					t.Errorf("layer %d %s: mismatch (re-put err=%v)", l, SymName(s), err)
+					failed++
+					continue
+				}
 			}
 			ok++
 			if failed > 10 {

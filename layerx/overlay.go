@@ -54,6 +54,9 @@ func (t *Table) symOf(l Layer, id uint32) (Sym, bool) {
 	if s, ok := SymOf(l, id); ok {
 		return s, true
 	}
+	if s, ok := legacyWireSym(l, id); ok {
+		return s, true
+	}
 	if s, ok := PrivSym(id); ok {
 		return s, true
 	}

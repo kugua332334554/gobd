@@ -120,12 +120,47 @@ func getZ0(b *bin.Buffer, l Layer, v *tg.AccountAuthorizationForm) error {
 			return err
 		}
 		v.PrivacyPolicyURL = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
 // getZ1 解码
-func getZ1(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
+func getZ1(b *bin.Buffer, l Layer, v *tg.AccountAuthorizations) error {
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AuthorizationTTLDays = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Authorizations = make([]tg.Authorization, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.Authorization)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Authorizations = append(v.Authorizations, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ2 解码
+func getZ2(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -228,8 +263,8 @@ func getZ1(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
 	return nil
 }
 
-// getZ2 解码
-func getZ2(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
+// getZ3 解码
+func getZ3(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -299,8 +334,8 @@ func getZ2(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
 	return nil
 }
 
-// getZ3 解码
-func getZ3(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
+// getZ4 解码
+func getZ4(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -388,12 +423,13 @@ func getZ3(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ4 解码
-func getZ4(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
+// getZ5 解码
+func getZ5(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -441,8 +477,47 @@ func getZ4(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
 	return nil
 }
 
-// getZ5 解码
-func getZ5(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
+// getZ6 解码
+func getZ6(b *bin.Buffer, l Layer, v *tg.AccountCreateBusinessChatLinkRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.InputBusinessChatLink)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Link = *y
+	}
+	return nil
+}
+
+// getZ7 解码
+func getZ7(b *bin.Buffer, l Layer, v *tg.AccountEditBusinessChatLinkRequest) error {
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Slug = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.InputBusinessChatLink)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Link = *y
+	}
+	return nil
+}
+
+// getZ8 解码
+func getZ8(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -464,8 +539,8 @@ func getZ5(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
 	return nil
 }
 
-// getZ6 解码
-func getZ6(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
+// getZ9 解码
+func getZ9(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -535,8 +610,8 @@ func getZ6(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
 	return nil
 }
 
-// getZ7 解码
-func getZ7(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
+// getZ10 解码
+func getZ10(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -551,8 +626,8 @@ func getZ7(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
 	return nil
 }
 
-// getZ8 解码
-func getZ8(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error {
+// getZ11 解码
+func getZ11(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -600,6 +675,7 @@ func getZ8(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -648,8 +724,8 @@ func getZ8(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error
 	return nil
 }
 
-// getZ9 解码
-func getZ9(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
+// getZ12 解码
+func getZ12(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -697,8 +773,124 @@ func getZ9(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
 	return nil
 }
 
-// getZ10 解码
-func getZ10(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
+// getZ13 解码
+func getZ13(b *bin.Buffer, l Layer, v *tg.AiComposeTone) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Creator = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AccessHash = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Slug = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Title = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.EmojiID = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Prompt = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.InstallsCount = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AuthorID = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.AiComposeToneExample)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ExampleEnglish = *y
+		v.Flags.Set(5)
+	}
+	return nil
+}
+
+// getZ14 解码
+func getZ14(b *bin.Buffer, l Layer, v *tg.AiComposeToneExample) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.From = *y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.To = *y
+	}
+	return nil
+}
+
+// getZ15 解码
+func getZ15(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -753,8 +945,8 @@ func getZ10(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
 	return nil
 }
 
-// getZ11 解码
-func getZ11(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
+// getZ16 解码
+func getZ16(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -809,8 +1001,8 @@ func getZ11(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
 	return nil
 }
 
-// getZ12 解码
-func getZ12(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
+// getZ17 解码
+func getZ17(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -847,8 +1039,8 @@ func getZ12(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
 	return nil
 }
 
-// getZ13 解码
-func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
+// getZ18 解码
+func getZ18(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -859,6 +1051,7 @@ func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.SetupPasswordRequired = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -866,6 +1059,7 @@ func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 			return err
 		}
 		v.OtherwiseReloginDays = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.Int()
@@ -873,6 +1067,7 @@ func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 			return err
 		}
 		v.TmpSessions = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Bytes()
@@ -880,6 +1075,7 @@ func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 			return err
 		}
 		v.FutureAuthToken = x
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -895,8 +1091,33 @@ func getZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 	return nil
 }
 
-// getZ14 解码
-func getZ14(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
+// getZ19 解码
+func getZ19(b *bin.Buffer, l Layer, v *tg.AuthAuthorizationSignUpRequired) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.HelpTermsOfService)
+		if !ok {
+			return ErrMismatch
+		}
+		v.TermsOfService = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ20 解码
+func getZ20(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -922,6 +1143,7 @@ func getZ14(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
 			return err
 		}
 		v.FromDCID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.Long()
@@ -929,12 +1151,13 @@ func getZ14(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
 			return err
 		}
 		v.FromAuthKeyID = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ15 解码
-func getZ15(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
+// getZ21 解码
+func getZ21(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -949,8 +1172,8 @@ func getZ15(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
 	return nil
 }
 
-// getZ16 解码
-func getZ16(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
+// getZ22 解码
+func getZ22(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -965,8 +1188,129 @@ func getZ16(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
 	return nil
 }
 
-// getZ17 解码
-func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
+// getZ23 解码
+func getZ23(b *bin.Buffer, l Layer, v *tg.Authorization) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Current = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.OfficialApp = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.PasswordPending = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.EncryptedRequestsDisabled = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.CallRequestsDisabled = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.Unconfirmed = true
+		v.Flags.Set(5)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Hash = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.DeviceModel = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Platform = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.SystemVersion = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.APIID = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.AppName = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.AppVersion = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.DateCreated = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.DateActive = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.IP = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Country = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Region = x
+	}
+	return nil
+}
+
+// getZ24 解码
+func getZ24(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -977,6 +1321,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 	}
 	if fl0&(1<<6) != 0 {
 		v.HasPreviewMedias = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.Long()
@@ -984,6 +1329,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return err
 		}
 		v.UserID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -991,6 +1337,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -1002,6 +1349,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return ErrMismatch
 		}
 		v.DescriptionPhoto = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -1013,6 +1361,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return ErrMismatch
 		}
 		v.DescriptionDocument = y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<2) != 0 {
 		{
@@ -1035,6 +1384,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 				v.Commands = append(v.Commands, *y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -1046,6 +1396,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return ErrMismatch
 		}
 		v.MenuButton = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.String()
@@ -1053,6 +1404,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return err
 		}
 		v.PrivacyPolicyURL = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -1064,6 +1416,7 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return ErrMismatch
 		}
 		v.AppSettings = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -1075,12 +1428,13 @@ func getZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 			return ErrMismatch
 		}
 		v.VerifierSettings = *y
+		v.Flags.Set(9)
 	}
 	return nil
 }
 
-// getZ18 解码
-func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
+// getZ25 解码
+func getZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1113,6 +1467,7 @@ func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -1124,6 +1479,7 @@ func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 			return ErrMismatch
 		}
 		v.Document = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -1131,6 +1487,7 @@ func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -1138,6 +1495,7 @@ func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(3)
 	}
 	{
 		x, err := getObj(b, l)
@@ -1153,8 +1511,8 @@ func getZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 	return nil
 }
 
-// getZ19 解码
-func getZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
+// getZ26 解码
+func getZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1165,6 +1523,7 @@ func getZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -1194,6 +1553,7 @@ func getZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -1205,12 +1565,13 @@ func getZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ20 解码
-func getZ20(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
+// getZ27 解码
+func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1257,12 +1618,13 @@ func getZ20(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ21 解码
-func getZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
+// getZ28 解码
+func getZ28(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1288,6 +1650,7 @@ func getZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 			return err
 		}
 		v.Heading = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -1295,6 +1658,7 @@ func getZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 			return err
 		}
 		v.Period = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Int()
@@ -1302,6 +1666,7 @@ func getZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 			return err
 		}
 		v.ProximityNotificationRadius = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -1313,12 +1678,13 @@ func getZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ22 解码
-func getZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
+// getZ29 解码
+func getZ29(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1329,9 +1695,11 @@ func getZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.ShippingAddressRequested = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Test = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -1357,6 +1725,7 @@ func getZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -1382,12 +1751,13 @@ func getZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ23 解码
-func getZ23(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
+// getZ30 解码
+func getZ30(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1452,12 +1822,13 @@ func getZ23(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ24 解码
-func getZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
+// getZ31 解码
+func getZ31(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1468,18 +1839,23 @@ func getZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.ForceLargeMedia = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.ForceSmallMedia = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Manual = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.Safe = true
+		v.Flags.Set(8)
 	}
 	{
 		x, err := b.String()
@@ -1509,6 +1885,7 @@ func getZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.String()
@@ -1527,12 +1904,13 @@ func getZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ25 解码
-func getZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
+// getZ32 解码
+func getZ32(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1551,6 +1929,7 @@ func getZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -1566,8 +1945,8 @@ func getZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
 	return nil
 }
 
-// getZ26 解码
-func getZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
+// getZ33 解码
+func getZ33(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1578,9 +1957,11 @@ func getZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -1610,6 +1991,7 @@ func getZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -1621,12 +2003,13 @@ func getZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ27 解码
-func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
+// getZ34 解码
+func getZ34(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1655,6 +2038,7 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -1662,6 +2046,7 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -1669,6 +2054,7 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 			return err
 		}
 		v.URL = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -1680,6 +2066,7 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 			return ErrMismatch
 		}
 		v.Thumb = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -1691,6 +2078,7 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 			return ErrMismatch
 		}
 		v.Content = y
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -1706,8 +2094,8 @@ func getZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 	return nil
 }
 
-// getZ28 解码
-func getZ28(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
+// getZ35 解码
+func getZ35(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -1729,8 +2117,8 @@ func getZ28(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
 	return nil
 }
 
-// getZ29 解码
-func getZ29(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
+// getZ36 解码
+func getZ36(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -1755,8 +2143,8 @@ func getZ29(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
 	return nil
 }
 
-// getZ30 解码
-func getZ30(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
+// getZ37 解码
+func getZ37(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1767,6 +2155,7 @@ func getZ30(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.CanModifyCustomDescription = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -1788,12 +2177,13 @@ func getZ30(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
 			return err
 		}
 		v.CustomDescription = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ31 解码
-func getZ31(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
+// getZ38 解码
+func getZ38(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1804,6 +2194,7 @@ func getZ31(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Restricted = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -1826,12 +2217,13 @@ func getZ31(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
 				v.AddUsers = append(v.AddUsers, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ32 解码
-func getZ32(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
+// getZ39 解码
+func getZ39(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -1864,8 +2256,8 @@ func getZ32(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
 	return nil
 }
 
-// getZ33 解码
-func getZ33(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
+// getZ40 解码
+func getZ40(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -1876,8 +2268,8 @@ func getZ33(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
 	return nil
 }
 
-// getZ34 解码
-func getZ34(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
+// getZ41 解码
+func getZ41(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -1921,8 +2313,8 @@ func getZ34(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
 	return nil
 }
 
-// getZ35 解码
-func getZ35(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
+// getZ42 解码
+func getZ42(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -1966,8 +2358,8 @@ func getZ35(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
 	return nil
 }
 
-// getZ36 解码
-func getZ36(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
+// getZ43 解码
+func getZ43(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -1982,6 +2374,7 @@ func getZ36(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -2008,8 +2401,8 @@ func getZ36(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
 	return nil
 }
 
-// getZ37 解码
-func getZ37(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
+// getZ44 解码
+func getZ44(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -2053,8 +2446,8 @@ func getZ37(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
 	return nil
 }
 
-// getZ38 解码
-func getZ38(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error {
+// getZ45 解码
+func getZ45(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2098,8 +2491,8 @@ func getZ38(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error
 	return nil
 }
 
-// getZ39 解码
-func getZ39(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error {
+// getZ46 解码
+func getZ46(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2125,8 +2518,8 @@ func getZ39(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error
 	return nil
 }
 
-// getZ40 解码
-func getZ40(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsRequest) error {
+// getZ47 解码
+func getZ47(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2141,8 +2534,8 @@ func getZ40(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsR
 	return nil
 }
 
-// getZ41 解码
-func getZ41(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsRequest) error {
+// getZ48 解码
+func getZ48(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2157,8 +2550,8 @@ func getZ41(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsReque
 	return nil
 }
 
-// getZ42 解码
-func getZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) error {
+// getZ49 解码
+func getZ49(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -2169,6 +2562,7 @@ func getZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) erro
 	}
 	if fl0&(1<<1) != 0 {
 		v.Enabled = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -2180,6 +2574,7 @@ func getZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) erro
 			return ErrMismatch
 		}
 		v.Bot = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -2198,12 +2593,78 @@ func getZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) erro
 			return err
 		}
 		v.CustomDescription = x
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ43 解码
-func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
+// getZ50 解码
+func getZ50(b *bin.Buffer, l Layer, v *tg.BusinessChatLink) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Link = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Title = x
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Views = x
+	}
+	return nil
+}
+
+// getZ51 解码
+func getZ51(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -2215,63 +2676,83 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Left = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Broadcast = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Verified = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.Megagroup = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Restricted = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		v.Signatures = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Min = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<19) != 0 {
 		v.Scam = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		v.HasLink = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<21) != 0 {
 		v.HasGeo = true
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<22) != 0 {
 		v.SlowmodeEnabled = true
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<23) != 0 {
 		v.CallActive = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<24) != 0 {
 		v.CallNotEmpty = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		v.Fake = true
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		v.Gigagroup = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.JoinToSend = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.JoinRequest = true
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		v.Forum = true
+		v.Flags.Set(30)
 	}
 	{
 		x, err := b.Uint32()
@@ -2282,27 +2763,35 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	}
 	if fl1&(1<<1) != 0 {
 		v.StoriesHidden = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.StoriesHiddenMin = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.StoriesUnavailable = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<12) != 0 {
 		v.SignatureProfiles = true
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<15) != 0 {
 		v.Autotranslation = true
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<16) != 0 {
 		v.BroadcastMessagesAllowed = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<17) != 0 {
 		v.Monoforum = true
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<19) != 0 {
 		v.ForumTabs = true
+		v.Flags2.Set(19)
 	}
 	{
 		x, err := b.Long()
@@ -2317,6 +2806,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.AccessHash = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.String()
@@ -2331,6 +2821,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.Username = x
+		v.Flags.Set(6)
 	}
 	{
 		x, err := getObj(b, l)
@@ -2371,6 +2862,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 				v.RestrictionReason = append(v.RestrictionReason, *y)
 			}
 		}
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -2382,6 +2874,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.AdminRights = *y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -2393,6 +2886,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.BannedRights = *y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -2404,6 +2898,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.DefaultBannedRights = *y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -2411,6 +2906,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.ParticipantsCount = x
+		v.Flags.Set(17)
 	}
 	if fl1&(1<<0) != 0 {
 		{
@@ -2433,6 +2929,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 				v.Usernames = append(v.Usernames, *y)
 			}
 		}
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -2444,6 +2941,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.StoriesMaxID = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -2455,6 +2953,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.Color = y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -2466,6 +2965,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.ProfileColor = y
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -2477,6 +2977,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.EmojiStatus = y
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := b.Int()
@@ -2484,6 +2985,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.Level = x
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<11) != 0 {
 		x, err := b.Int()
@@ -2491,6 +2993,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.SubscriptionUntilDate = x
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := b.Long()
@@ -2498,6 +3001,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.BotVerificationIcon = x
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<14) != 0 {
 		x, err := b.Long()
@@ -2505,6 +3009,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Long()
@@ -2512,6 +3017,7 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.LinkedMonoforumID = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<20) != 0 {
 		x, err := b.Long()
@@ -2519,12 +3025,13 @@ func getZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.LinkedCommunityID = x
+		v.Flags2.Set(20)
 	}
 	return nil
 }
 
-// getZ44 解码
-func getZ44(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
+// getZ52 解码
+func getZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -2560,8 +3067,8 @@ func getZ44(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
 	return nil
 }
 
-// getZ45 解码
-func getZ45(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic) error {
+// getZ53 解码
+func getZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2576,8 +3083,8 @@ func getZ45(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic)
 	return nil
 }
 
-// getZ46 解码
-func getZ46(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessage) error {
+// getZ54 解码
+func getZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2592,8 +3099,8 @@ func getZ46(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessag
 	return nil
 }
 
-// getZ47 解码
-func getZ47(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic) error {
+// getZ55 解码
+func getZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2608,8 +3115,8 @@ func getZ47(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic)
 	return nil
 }
 
-// getZ48 解码
-func getZ48(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage) error {
+// getZ56 解码
+func getZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2635,8 +3142,8 @@ func getZ48(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage)
 	return nil
 }
 
-// getZ49 解码
-func getZ49(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) error {
+// getZ57 解码
+func getZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2662,8 +3169,8 @@ func getZ49(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) e
 	return nil
 }
 
-// getZ50 解码
-func getZ50(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantInvite) error {
+// getZ58 解码
+func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantInvite) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2678,8 +3185,8 @@ func getZ50(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantI
 	return nil
 }
 
-// getZ51 解码
-func getZ51(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantSubExtend) error {
+// getZ59 解码
+func getZ59(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantSubExtend) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2705,8 +3212,8 @@ func getZ51(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantS
 	return nil
 }
 
-// getZ52 解码
-func getZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleAdmin) error {
+// getZ60 解码
+func getZ60(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleAdmin) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2732,8 +3239,8 @@ func getZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantT
 	return nil
 }
 
-// getZ53 解码
-func getZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleBan) error {
+// getZ61 解码
+func getZ61(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleBan) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2759,8 +3266,8 @@ func getZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantT
 	return nil
 }
 
-// getZ54 解码
-func getZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) error {
+// getZ62 解码
+func getZ62(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -2779,6 +3286,7 @@ func getZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) er
 			return ErrMismatch
 		}
 		v.PrevTopic = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -2790,12 +3298,13 @@ func getZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) er
 			return ErrMismatch
 		}
 		v.NewTopic = y
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ55 解码
-func getZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage) error {
+// getZ63 解码
+func getZ63(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2810,8 +3319,8 @@ func getZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage)
 	return nil
 }
 
-// getZ56 解码
-func getZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) error {
+// getZ64 解码
+func getZ64(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2826,8 +3335,8 @@ func getZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) er
 	return nil
 }
 
-// getZ57 解码
-func getZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned) error {
+// getZ65 解码
+func getZ65(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -2842,8 +3351,8 @@ func getZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned
 	return nil
 }
 
-// getZ58 解码
-func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// getZ66 解码
+func getZ66(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -2855,27 +3364,35 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.CanViewParticipants = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.CanSetUsername = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanSetStickers = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		v.HiddenPrehistory = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<16) != 0 {
 		v.CanSetLocation = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		v.CanViewStats = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<22) != 0 {
 		v.Blocked = true
+		v.Flags.Set(22)
 	}
 	{
 		x, err := b.Uint32()
@@ -2886,42 +3403,55 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl1&(1<<0) != 0 {
 		v.CanDeleteChannel = true
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<1) != 0 {
 		v.Antispam = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.ParticipantsHidden = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<5) != 0 {
 		v.StoriesPinnedAvailable = true
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		v.ViewForumAsMessages = true
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<11) != 0 {
 		v.RestrictedSponsored = true
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<12) != 0 {
 		v.CanViewRevenue = true
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		v.PaidMediaAllowed = true
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		v.CanViewStarsRevenue = true
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<16) != 0 {
 		v.PaidReactionsAvailable = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<19) != 0 {
 		v.StargiftsAvailable = true
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<20) != 0 {
 		v.PaidMessagesAvailable = true
+		v.Flags2.Set(20)
 	}
 	{
 		x, err := b.Long()
@@ -2943,6 +3473,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ParticipantsCount = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -2950,6 +3481,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AdminsCount = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -2957,6 +3489,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.KickedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -2964,6 +3497,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BannedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := b.Int()
@@ -2971,6 +3505,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.OnlineCount = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.Int()
@@ -3025,6 +3560,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.ExportedInvite = y
+		v.Flags.Set(23)
 	}
 	{
 		{
@@ -3054,6 +3590,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromChatID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -3061,6 +3598,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromMaxID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -3068,6 +3606,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -3079,6 +3618,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stickerset = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := b.Int()
@@ -3086,6 +3626,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AvailableMinID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -3093,6 +3634,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Long()
@@ -3100,6 +3642,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.LinkedChatID = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -3111,6 +3654,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Location = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -3118,6 +3662,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeSeconds = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Int()
@@ -3125,6 +3670,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeNextSendDate = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Int()
@@ -3132,6 +3678,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StatsDC = x
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Int()
@@ -3150,6 +3697,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Call = y
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -3157,6 +3705,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		{
@@ -3175,6 +3724,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.PendingSuggestions = append(v.PendingSuggestions, x)
 			}
 		}
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		x, err := getObj(b, l)
@@ -3186,6 +3736,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.GroupcallDefaultJoinAs = y
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		x, err := b.String()
@@ -3193,6 +3744,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ThemeEmoticon = x
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		x, err := b.Int()
@@ -3200,6 +3752,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.RequestsPending = x
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<28) != 0 {
 		{
@@ -3218,6 +3771,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.RecentRequesters = append(v.RecentRequesters, x)
 			}
 		}
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		x, err := getObj(b, l)
@@ -3229,6 +3783,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.DefaultSendAs = y
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		x, err := getObj(b, l)
@@ -3240,6 +3795,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.AvailableReactions = y
+		v.Flags.Set(30)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := b.Int()
@@ -3247,6 +3803,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ReactionsLimit = x
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -3258,6 +3815,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stories = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -3269,6 +3827,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Wallpaper = y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := b.Int()
@@ -3276,6 +3835,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsApplied = x
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := b.Int()
@@ -3283,6 +3843,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsUnrestrict = x
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := getObj(b, l)
@@ -3294,6 +3855,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Emojiset = *y
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -3305,6 +3867,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Int()
@@ -3312,6 +3875,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StargiftsCount = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := b.Long()
@@ -3319,6 +3883,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(21)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -3330,6 +3895,7 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.MainTab = y
+		v.Flags2.Set(22)
 	}
 	if fl1&(1<<23) != 0 {
 		x, err := b.Long()
@@ -3337,12 +3903,13 @@ func getZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.GuardBotID = x
+		v.Flags2.Set(23)
 	}
 	return nil
 }
 
-// getZ59 解码
-func getZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
+// getZ67 解码
+func getZ67(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3353,9 +3920,11 @@ func getZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.CanEdit = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Self = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -3370,6 +3939,7 @@ func getZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 			return err
 		}
 		v.InviterID = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -3402,12 +3972,13 @@ func getZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 			return err
 		}
 		v.Rank = x
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ60 解码
-func getZ60(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
+// getZ68 解码
+func getZ68(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3440,12 +4011,13 @@ func getZ60(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
 			return err
 		}
 		v.Rank = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ61 解码
-func getZ61(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
+// getZ69 解码
+func getZ69(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -3515,8 +4087,8 @@ func getZ61(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
 	return nil
 }
 
-// getZ62 解码
-func getZ62(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
+// getZ70 解码
+func getZ70(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -3575,8 +4147,8 @@ func getZ62(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
 	return nil
 }
 
-// getZ63 解码
-func getZ63(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
+// getZ71 解码
+func getZ71(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -3653,8 +4225,8 @@ func getZ63(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
 	return nil
 }
 
-// getZ64 解码
-func getZ64(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
+// getZ72 解码
+func getZ72(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3702,12 +4274,29 @@ func getZ64(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
 			return err
 		}
 		v.Rank = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ65 解码
-func getZ65(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
+// getZ73 解码
+func getZ73(b *bin.Buffer, l Layer, v *tg.ChannelsJoinChannelRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputChannelClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Channel = y
+	}
+	return nil
+}
+
+// getZ74 解码
+func getZ74(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -3777,8 +4366,8 @@ func getZ65(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
 	return nil
 }
 
-// getZ66 解码
-func getZ66(b *bin.Buffer, l Layer, v *tg.ChannelsToggleForumRequest) error {
+// getZ75 解码
+func getZ75(b *bin.Buffer, l Layer, v *tg.ChannelsToggleForumRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -3807,8 +4396,8 @@ func getZ66(b *bin.Buffer, l Layer, v *tg.ChannelsToggleForumRequest) error {
 	return nil
 }
 
-// getZ67 解码
-func getZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
+// getZ76 解码
+func getZ76(b *bin.Buffer, l Layer, v *tg.Chat) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3819,21 +4408,27 @@ func getZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Left = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Deactivated = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<23) != 0 {
 		v.CallActive = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<24) != 0 {
 		v.CallNotEmpty = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(25)
 	}
 	{
 		x, err := b.Long()
@@ -3891,6 +4486,7 @@ func getZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
 			return ErrMismatch
 		}
 		v.MigratedTo = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -3902,6 +4498,7 @@ func getZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
 			return ErrMismatch
 		}
 		v.AdminRights = *y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -3913,12 +4510,13 @@ func getZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
 			return ErrMismatch
 		}
 		v.DefaultBannedRights = *y
+		v.Flags.Set(18)
 	}
 	return nil
 }
 
-// getZ68 解码
-func getZ68(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
+// getZ77 解码
+func getZ77(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3929,63 +4527,81 @@ func getZ68(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.ChangeInfo = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.PostMessages = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.EditMessages = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.DeleteMessages = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.BanUsers = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.InviteUsers = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.PinMessages = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<9) != 0 {
 		v.AddAdmins = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		v.Anonymous = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		v.ManageCall = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Other = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		v.ManageTopics = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.PostStories = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		v.EditStories = true
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		v.DeleteStories = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		v.ManageDirectMessages = true
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		v.ManageRanks = true
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<19) != 0 {
 		v.ManageLinkedPeers = true
+		v.Flags.Set(19)
 	}
 	return nil
 }
 
-// getZ69 解码
-func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
+// getZ78 解码
+func getZ78(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -3996,12 +4612,15 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanSetUsername = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<19) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := b.Long()
@@ -4038,6 +4657,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.ChatPhoto = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -4060,6 +4680,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.ExportedInvite = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -4082,6 +4703,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 				v.BotInfo = append(v.BotInfo, *y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -4089,6 +4711,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -4096,6 +4719,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := getObj(b, l)
@@ -4107,6 +4731,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.Call = y
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Int()
@@ -4114,6 +4739,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -4125,6 +4751,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.GroupcallDefaultJoinAs = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.String()
@@ -4132,6 +4759,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.ThemeEmoticon = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -4139,6 +4767,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.RequestsPending = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<17) != 0 {
 		{
@@ -4157,6 +4786,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 				v.RecentRequesters = append(v.RecentRequesters, x)
 			}
 		}
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -4168,6 +4798,7 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.AvailableReactions = y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := b.Int()
@@ -4175,12 +4806,13 @@ func getZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.ReactionsLimit = x
+		v.Flags.Set(20)
 	}
 	return nil
 }
 
-// getZ70 解码
-func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
+// getZ79 解码
+func getZ79(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -4191,30 +4823,39 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Channel = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Broadcast = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Public = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Megagroup = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.RequestNeeded = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Verified = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.Scam = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Fake = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		v.CanRefulfillSubscription = true
+		v.Flags.Set(11)
 	}
 	{
 		x, err := b.String()
@@ -4229,6 +4870,7 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 			return err
 		}
 		v.About = x
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -4269,6 +4911,7 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 				v.Participants = append(v.Participants, y)
 			}
 		}
+		v.Flags.Set(4)
 	}
 	{
 		x, err := b.Int()
@@ -4287,6 +4930,7 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 			return ErrMismatch
 		}
 		v.SubscriptionPricing = *y
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Long()
@@ -4294,6 +4938,7 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 			return err
 		}
 		v.SubscriptionFormID = x
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -4305,12 +4950,13 @@ func getZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags.Set(13)
 	}
 	return nil
 }
 
-// getZ71 解码
-func getZ71(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
+// getZ80 解码
+func getZ80(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -4325,8 +4971,8 @@ func getZ71(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
 	return nil
 }
 
-// getZ72 解码
-func getZ72(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
+// getZ81 解码
+func getZ81(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -4348,8 +4994,46 @@ func getZ72(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
 	return nil
 }
 
-// getZ73 解码
-func getZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
+// getZ82 解码
+func getZ82(b *bin.Buffer, l Layer, v *tg.ChatThemeUniqueGift) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.ThemeSettings = make([]tg.ThemeSettings, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.ThemeSettings)
+				if !ok {
+					return ErrMismatch
+				}
+				v.ThemeSettings = append(v.ThemeSettings, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ83 解码
+func getZ83(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -4360,6 +5044,7 @@ func getZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.TitleNoanimate = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -4378,6 +5063,7 @@ func getZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 			return err
 		}
 		v.Emoticon = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -4448,8 +5134,8 @@ func getZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 	return nil
 }
 
-// getZ74 解码
-func getZ74(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error {
+// getZ84 解码
+func getZ84(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -4548,8 +5234,8 @@ func getZ74(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error 
 	return nil
 }
 
-// getZ75 解码
-func getZ75(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
+// getZ85 解码
+func getZ85(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -4619,8 +5305,35 @@ func getZ75(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
 	return nil
 }
 
-// getZ76 解码
-func getZ76(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
+// getZ86 解码
+func getZ86(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedChatlistInvite) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DialogFilterClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Filter = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.ExportedChatlistInvite)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Invite = *y
+	}
+	return nil
+}
+
+// getZ87 解码
+func getZ87(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -4690,8 +5403,8 @@ func getZ76(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
 	return nil
 }
 
-// getZ77 解码
-func getZ77(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) error {
+// getZ88 解码
+func getZ88(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -4775,8 +5488,8 @@ func getZ77(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) err
 	return nil
 }
 
-// getZ78 解码
-func getZ78(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
+// getZ89 解码
+func getZ89(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -4820,6 +5533,7 @@ func getZ78(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -4868,8 +5582,8 @@ func getZ78(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
 	return nil
 }
 
-// getZ79 解码
-func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
+// getZ90 解码
+func getZ90(b *bin.Buffer, l Layer, v *tg.Community) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -4881,12 +5595,15 @@ func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Left = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Min = true
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Uint32()
@@ -4897,6 +5614,7 @@ func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 	}
 	if fl1&(1<<20) != 0 {
 		v.CollapsedInDialogs = true
+		v.Flags2.Set(20)
 	}
 	{
 		x, err := b.Long()
@@ -4911,6 +5629,7 @@ func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 			return err
 		}
 		v.AccessHash = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.String()
@@ -4947,6 +5666,7 @@ func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 			return ErrMismatch
 		}
 		v.AdminRights = *y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -4958,12 +5678,515 @@ func getZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 			return ErrMismatch
 		}
 		v.DefaultBannedRights = *y
+		v.Flags.Set(18)
 	}
 	return nil
 }
 
-// getZ80 解码
-func getZ80(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
+// getZ91 解码
+func getZ91(b *bin.Buffer, l Layer, v *tg.CommunityFull) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.About = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PhotoClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ChatPhoto = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.LinkedPeers = make([]tg.CommunityPeer, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.CommunityPeer)
+				if !ok {
+					return ErrMismatch
+				}
+				v.LinkedPeers = append(v.LinkedPeers, *y)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AdminsCount = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.KickedCount = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PeerLinkRequestsPending = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ92 解码
+func getZ92(b *bin.Buffer, l Layer, v *tg.Config) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<3) != 0 {
+		v.DefaultP2PContacts = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.PreloadFeaturedStickers = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<6) != 0 {
+		v.RevokePmInbox = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<8) != 0 {
+		v.BlockedMode = true
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<14) != 0 {
+		v.ForceTryIpv6 = true
+		v.Flags.Set(14)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Expires = x
+	}
+	{
+		x, err := b.Bool()
+		if err != nil {
+			return err
+		}
+		v.TestMode = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ThisDC = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.DCOptions = make([]tg.DCOption, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.DCOption)
+				if !ok {
+					return ErrMismatch
+				}
+				v.DCOptions = append(v.DCOptions, *y)
+			}
+		}
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.DCTxtDomainName = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ChatSizeMax = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MegagroupSizeMax = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ForwardedCountMax = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OnlineUpdatePeriodMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OfflineBlurTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OfflineIdleTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OnlineCloudTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.NotifyCloudDelayMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.NotifyDefaultDelayMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PushChatPeriodMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PushChatLimit = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.EditTimeLimit = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.RevokeTimeLimit = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.RevokePmTimeLimit = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.RatingEDecay = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.StickersRecentLimit = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ChannelsReadMediaPeriod = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.TmpSessions = x
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CallReceiveTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CallRingTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CallConnectTimeoutMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CallPacketTimeoutMs = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.MeURLPrefix = x
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.AutoupdateURLPrefix = x
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.GifSearchUsername = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<10) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.VenueSearchUsername = x
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ImgSearchUsername = x
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.StaticMapsProvider = x
+		v.Flags.Set(12)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CaptionLengthMax = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MessageLengthMax = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.WebfileDCID = x
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.SuggestedLangCode = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.LangPackVersion = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.BaseLangPackVersion = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<15) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.ReactionClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ReactionsDefault = y
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<16) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.AutologinToken = x
+		v.Flags.Set(16)
+	}
+	return nil
+}
+
+// getZ93 解码
+func getZ93(b *bin.Buffer, l Layer, v *tg.ContactsAddContactRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.AddPhonePrivacyException = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputUserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ID = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.FirstName = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.LastName = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Phone = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Note = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ94 解码
+func getZ94(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5033,8 +6256,8 @@ func getZ80(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
 	return nil
 }
 
-// getZ81 解码
-func getZ81(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
+// getZ95 解码
+func getZ95(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -5111,8 +6334,8 @@ func getZ81(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
 	return nil
 }
 
-// getZ82 解码
-func getZ82(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
+// getZ96 解码
+func getZ96(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5160,8 +6383,8 @@ func getZ82(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
 	return nil
 }
 
-// getZ83 解码
-func getZ83(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
+// getZ97 解码
+func getZ97(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5216,8 +6439,8 @@ func getZ83(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
 	return nil
 }
 
-// getZ84 解码
-func getZ84(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
+// getZ98 解码
+func getZ98(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5309,8 +6532,35 @@ func getZ84(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
 	return nil
 }
 
-// getZ85 解码
-func getZ85(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
+// getZ99 解码
+func getZ99(b *bin.Buffer, l Layer, v *tg.ContactsImportContactsRequest) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Contacts = make([]tg.InputPhoneContact, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.InputPhoneContact)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Contacts = append(v.Contacts, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ100 解码
+func getZ100(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5398,8 +6648,8 @@ func getZ85(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
 	return nil
 }
 
-// getZ86 解码
-func getZ86(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
+// getZ101 解码
+func getZ101(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -5458,8 +6708,8 @@ func getZ86(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
 	return nil
 }
 
-// getZ87 解码
-func getZ87(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
+// getZ102 解码
+func getZ102(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5529,8 +6779,8 @@ func getZ87(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
 	return nil
 }
 
-// getZ88 解码
-func getZ88(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
+// getZ103 解码
+func getZ103(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -5600,8 +6850,35 @@ func getZ88(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
 	return nil
 }
 
-// getZ89 解码
-func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
+// getZ104 解码
+func getZ104(b *bin.Buffer, l Layer, v *tg.ContactsUpdateContactNoteRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputUserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ID = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Note = *y
+	}
+	return nil
+}
+
+// getZ105 解码
+func getZ105(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -5612,12 +6889,15 @@ func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.Pinned = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.UnreadMark = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.ViewForumAsMessages = true
+		v.Flags.Set(6)
 	}
 	{
 		x, err := getObj(b, l)
@@ -5696,6 +6976,7 @@ func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 			return err
 		}
 		v.Pts = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -5707,6 +6988,7 @@ func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 			return ErrMismatch
 		}
 		v.Draft = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -5714,6 +6996,7 @@ func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -5721,12 +7004,284 @@ func getZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(5)
 	}
 	return nil
 }
 
-// getZ90 解码
-func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
+// getZ106 解码
+func getZ106(b *bin.Buffer, l Layer, v *tg.DialogFilter) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Contacts = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.NonContacts = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Groups = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.Broadcasts = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.Bots = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<11) != 0 {
+		v.ExcludeMuted = true
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		v.ExcludeRead = true
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<13) != 0 {
+		v.ExcludeArchived = true
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<28) != 0 {
+		v.TitleNoanimate = true
+		v.Flags.Set(28)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = *y
+	}
+	if fl0&(1<<25) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Emoticon = x
+		v.Flags.Set(25)
+	}
+	if fl0&(1<<27) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Color = x
+		v.Flags.Set(27)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.PinnedPeers = make([]tg.InputPeerClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPeerClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.PinnedPeers = append(v.PinnedPeers, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.IncludePeers = make([]tg.InputPeerClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPeerClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.IncludePeers = append(v.IncludePeers, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.ExcludePeers = make([]tg.InputPeerClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPeerClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.ExcludePeers = append(v.ExcludePeers, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ107 解码
+func getZ107(b *bin.Buffer, l Layer, v *tg.DialogFilterChatlist) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<26) != 0 {
+		v.HasMyInvites = true
+		v.Flags.Set(26)
+	}
+	if fl0&(1<<28) != 0 {
+		v.TitleNoanimate = true
+		v.Flags.Set(28)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = *y
+	}
+	if fl0&(1<<25) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Emoticon = x
+		v.Flags.Set(25)
+	}
+	if fl0&(1<<27) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Color = x
+		v.Flags.Set(27)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.PinnedPeers = make([]tg.InputPeerClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPeerClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.PinnedPeers = append(v.PinnedPeers, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.IncludePeers = make([]tg.InputPeerClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPeerClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.IncludePeers = append(v.IncludePeers, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ108 解码
+func getZ108(b *bin.Buffer, l Layer, v *tg.DialogFilterSuggested) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DialogFilterClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Filter = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Description = x
+	}
+	return nil
+}
+
+// getZ109 解码
+func getZ109(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -5737,9 +7292,11 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<6) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -5751,6 +7308,7 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(4)
 	}
 	{
 		x, err := b.String()
@@ -5780,6 +7338,7 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -5791,6 +7350,7 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(5)
 	}
 	{
 		x, err := b.Int()
@@ -5805,6 +7365,7 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -5816,6 +7377,7 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -5827,12 +7389,34 @@ func getZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 			return ErrMismatch
 		}
 		v.RichMessage = *y
+		v.Flags.Set(9)
 	}
 	return nil
 }
 
-// getZ91 解码
-func getZ91(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
+// getZ110 解码
+func getZ110(b *bin.Buffer, l Layer, v *tg.DraftMessageEmpty) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ111 解码
+func getZ111(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -5843,6 +7427,7 @@ func getZ91(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -5865,8 +7450,8 @@ func getZ91(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
 	return nil
 }
 
-// getZ92 解码
-func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
+// getZ112 解码
+func getZ112(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -5885,6 +7470,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(8)
 	}
 	{
 		x, err := getObj(b, l)
@@ -5903,6 +7489,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return err
 		}
 		v.QueryID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -5932,6 +7519,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -5943,6 +7531,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -5954,6 +7543,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -5965,6 +7555,7 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(4)
 	}
 	{
 		x, err := b.Long()
@@ -5983,12 +7574,13 @@ func getZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(5)
 	}
 	return nil
 }
 
-// getZ93 解码
-func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
+// getZ113 解码
+func getZ113(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -5999,6 +7591,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Out = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -6028,6 +7621,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.PeerID = y
+		v.Flags.Set(9)
 	}
 	{
 		x, err := b.Long()
@@ -6042,6 +7636,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Int()
@@ -6078,6 +7673,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -6089,6 +7685,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -6100,6 +7697,7 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -6111,12 +7709,57 @@ func getZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(6)
 	}
 	return nil
 }
 
-// getZ94 解码
-func getZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
+// getZ114 解码
+func getZ114(b *bin.Buffer, l Layer, v *tg.FactCheck) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.NeedCheck = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Country = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = *y
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Hash = x
+	}
+	return nil
+}
+
+// getZ115 解码
+func getZ115(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6127,21 +7770,27 @@ func getZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.My = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Closed = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Pinned = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Short = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Hidden = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.TitleMissing = true
+		v.Flags.Set(7)
 	}
 	{
 		x, err := b.Int()
@@ -6188,6 +7837,7 @@ func getZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 			return err
 		}
 		v.IconEmojiID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -6270,12 +7920,13 @@ func getZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 			return ErrMismatch
 		}
 		v.Draft = y
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ95 解码
-func getZ95(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
+// getZ116 解码
+func getZ116(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -6301,8 +7952,253 @@ func getZ95(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
 	return nil
 }
 
-// getZ96 解码
-func getZ96(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
+// getZ117 解码
+func getZ117(b *bin.Buffer, l Layer, v *tg.GroupCallMessage) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<1) != 0 {
+		v.FromAdmin = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.FromID = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.PaidMessageStars = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ118 解码
+func getZ118(b *bin.Buffer, l Layer, v *tg.HelpAppUpdate) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.CanNotSkip = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Version = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Text = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Document = y
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.URL = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Sticker = y
+		v.Flags.Set(3)
+	}
+	return nil
+}
+
+// getZ119 解码
+func getZ119(b *bin.Buffer, l Layer, v *tg.HelpDeepLinkInfo) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.UpdateApp = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	if fl0&(1<<1) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ120 解码
+func getZ120(b *bin.Buffer, l Layer, v *tg.HelpEditUserInfoRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputUserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.UserID = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ121 解码
+func getZ121(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -6419,8 +8315,8 @@ func getZ96(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
 	return nil
 }
 
-// getZ97 解码
-func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
+// getZ122 解码
+func getZ122(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6431,6 +8327,7 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Proxy = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -6449,6 +8346,7 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -6456,6 +8354,7 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 			return err
 		}
 		v.PsaType = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -6463,6 +8362,7 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 			return err
 		}
 		v.PsaMessage = x
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -6510,6 +8410,7 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 			return ErrMismatch
 		}
 		v.CustomPendingSuggestion = *y
+		v.Flags.Set(4)
 	}
 	{
 		{
@@ -6558,8 +8459,8 @@ func getZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 	return nil
 }
 
-// getZ98 解码
-func getZ98(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
+// getZ123 解码
+func getZ123(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -6629,8 +8530,8 @@ func getZ98(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
 	return nil
 }
 
-// getZ99 解码
-func getZ99(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
+// getZ124 解码
+func getZ124(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -6652,8 +8553,144 @@ func getZ99(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
 	return nil
 }
 
-// getZ100 解码
-func getZ100(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
+// getZ125 解码
+func getZ125(b *bin.Buffer, l Layer, v *tg.HelpTermsOfService) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Popup = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.DataJSON)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ID = *y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Text = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MinAgeConfirm = x
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ126 解码
+func getZ126(b *bin.Buffer, l Layer, v *tg.HelpTermsOfServiceUpdate) error {
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Expires = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.HelpTermsOfService)
+		if !ok {
+			return ErrMismatch
+		}
+		v.TermsOfService = *y
+	}
+	return nil
+}
+
+// getZ127 解码
+func getZ127(b *bin.Buffer, l Layer, v *tg.HelpUserInfo) error {
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Author = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	return nil
+}
+
+// getZ128 解码
+func getZ128(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6672,12 +8709,13 @@ func getZ100(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ101 解码
-func getZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error {
+// getZ129 解码
+func getZ129(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6688,6 +8726,7 @@ func getZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -6717,6 +8756,7 @@ func getZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -6728,12 +8768,13 @@ func getZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ102 解码
-func getZ102(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) error {
+// getZ130 解码
+func getZ130(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6780,12 +8821,13 @@ func getZ102(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) er
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ103 解码
-func getZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error {
+// getZ131 解码
+func getZ131(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6811,6 +8853,7 @@ func getZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error 
 			return err
 		}
 		v.Heading = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -6818,6 +8861,7 @@ func getZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error 
 			return err
 		}
 		v.Period = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Int()
@@ -6825,6 +8869,7 @@ func getZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error 
 			return err
 		}
 		v.ProximityNotificationRadius = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -6836,12 +8881,13 @@ func getZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error 
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ104 解码
-func getZ104(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) error {
+// getZ132 解码
+func getZ132(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6874,6 +8920,7 @@ func getZ104(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) er
 			return ErrMismatch
 		}
 		v.Photo = *y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -6921,12 +8968,13 @@ func getZ104(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) er
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ105 解码
-func getZ105(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) error {
+// getZ133 解码
+func getZ133(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -6991,12 +9039,13 @@ func getZ105(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) erro
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ106 解码
-func getZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) error {
+// getZ134 解码
+func getZ134(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7007,15 +9056,19 @@ func getZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) er
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.ForceLargeMedia = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.ForceSmallMedia = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Optional = true
+		v.Flags.Set(6)
 	}
 	{
 		x, err := b.String()
@@ -7045,6 +9098,7 @@ func getZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) er
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.String()
@@ -7063,12 +9117,13 @@ func getZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) er
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ107 解码
-func getZ107(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) error {
+// getZ135 解码
+func getZ135(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7087,6 +9142,7 @@ func getZ107(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) err
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -7102,8 +9158,8 @@ func getZ107(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) err
 	return nil
 }
 
-// getZ108 解码
-func getZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
+// getZ136 解码
+func getZ136(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7114,9 +9170,11 @@ func getZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -7146,6 +9204,7 @@ func getZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -7157,12 +9216,13 @@ func getZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ109 解码
-func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
+// getZ137 解码
+func getZ137(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7191,6 +9251,7 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -7198,6 +9259,7 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -7205,6 +9267,7 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 			return err
 		}
 		v.URL = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -7216,6 +9279,7 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 			return ErrMismatch
 		}
 		v.Thumb = *y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -7227,6 +9291,7 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 			return ErrMismatch
 		}
 		v.Content = *y
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -7242,8 +9307,8 @@ func getZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 	return nil
 }
 
-// getZ110 解码
-func getZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
+// getZ138 解码
+func getZ138(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7272,6 +9337,7 @@ func getZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -7279,6 +9345,7 @@ func getZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -7305,8 +9372,8 @@ func getZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 	return nil
 }
 
-// getZ111 解码
-func getZ111(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
+// getZ139 解码
+func getZ139(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -7335,8 +9402,8 @@ func getZ111(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
 	return nil
 }
 
-// getZ112 解码
-func getZ112(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
+// getZ140 解码
+func getZ140(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -7376,8 +9443,255 @@ func getZ112(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
 	return nil
 }
 
-// getZ113 解码
-func getZ113(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
+// getZ141 解码
+func getZ141(b *bin.Buffer, l Layer, v *tg.InputBusinessChatLink) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Title = x
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ142 解码
+func getZ142(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumAuthCode) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	return nil
+}
+
+// getZ143 解码
+func getZ143(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumGiftCode) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PremiumGiftCodeOption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Option = *y
+	}
+	return nil
+}
+
+// getZ144 解码
+func getZ144(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumGiftStars) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputUserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.UserID = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Months = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ145 解码
+func getZ145(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGift) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.HideName = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<2) != 0 {
+		v.IncludeUpgrade = true
+		v.Flags.Set(2)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.GiftID = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ146 解码
+func getZ146(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftAuctionBid) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.HideName = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<2) != 0 {
+		v.UpdateBid = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+		v.Flags.Set(3)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.GiftID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BidAmount = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ147 解码
+func getZ147(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7388,6 +9702,7 @@ func getZ113(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Ton = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -7410,8 +9725,24 @@ func getZ113(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
 	return nil
 }
 
-// getZ114 解码
-func getZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
+// getZ148 解码
+func getZ148(b *bin.Buffer, l Layer, v *tg.InputInvoiceStars) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	return nil
+}
+
+// getZ149 解码
+func getZ149(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7444,6 +9775,7 @@ func getZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.Photo = *y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -7469,6 +9801,7 @@ func getZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 			return err
 		}
 		v.Provider = x
+		v.Flags.Set(3)
 	}
 	{
 		x, err := getObj(b, l)
@@ -7487,6 +9820,7 @@ func getZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 			return err
 		}
 		v.StartParam = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -7498,12 +9832,13 @@ func getZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.ExtendedMedia = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ115 解码
-func getZ115(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
+// getZ150 解码
+func getZ150(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7547,12 +9882,13 @@ func getZ115(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
 			return err
 		}
 		v.Payload = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ116 解码
-func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
+// getZ151 解码
+func getZ151(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7589,6 +9925,7 @@ func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 				v.CorrectAnswers = append(v.CorrectAnswers, x)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -7600,6 +9937,7 @@ func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 			return ErrMismatch
 		}
 		v.AttachedMedia = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -7607,6 +9945,7 @@ func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 			return err
 		}
 		v.Solution = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -7629,6 +9968,7 @@ func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 				v.SolutionEntities = append(v.SolutionEntities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -7640,12 +9980,177 @@ func getZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 			return ErrMismatch
 		}
 		v.SolutionMedia = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ117 解码
-func getZ117(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
+// getZ152 解码
+func getZ152(b *bin.Buffer, l Layer, v *tg.InputMediaTodo) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TodoList)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Todo = *y
+	}
+	return nil
+}
+
+// getZ153 解码
+func getZ153(b *bin.Buffer, l Layer, v *tg.InputMessageReadMetric) error {
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MsgID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ViewID = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.TimeInViewMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ActiveTimeInViewMs = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.HeightToViewportRatioPermille = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.SeenRangeRatioPermille = x
+	}
+	return nil
+}
+
+// getZ154 解码
+func getZ154(b *bin.Buffer, l Layer, v *tg.InputPageBlockMap) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputGeoPointClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Geo = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Zoom = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.W = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.H = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ155 解码
+func getZ155(b *bin.Buffer, l Layer, v *tg.InputPhoneContact) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ClientID = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Phone = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.FirstName = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.LastName = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Note = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ156 解码
+func getZ156(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7675,12 +10180,13 @@ func getZ117(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ118 解码
-func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
+// getZ157 解码
+func getZ157(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7702,6 +10208,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -7713,6 +10220,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyToPeerID = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -7720,6 +10228,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return err
 		}
 		v.QuoteText = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -7742,6 +10251,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 				v.QuoteEntities = append(v.QuoteEntities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -7749,6 +10259,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return err
 		}
 		v.QuoteOffset = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -7760,6 +10271,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return ErrMismatch
 		}
 		v.MonoforumPeerID = y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -7767,6 +10279,7 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return err
 		}
 		v.TodoItemID = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.Bytes()
@@ -7774,12 +10287,13 @@ func getZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 			return err
 		}
 		v.PollOption = x
+		v.Flags.Set(7)
 	}
 	return nil
 }
 
-// getZ119 解码
-func getZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
+// getZ158 解码
+func getZ158(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7790,9 +10304,11 @@ func getZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Rtl = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Noautolink = true
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -7837,6 +10353,7 @@ func getZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 				v.Photos = append(v.Photos, y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -7859,6 +10376,7 @@ func getZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 				v.Documents = append(v.Documents, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		{
@@ -7881,12 +10399,13 @@ func getZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 				v.Users = append(v.Users, y)
 			}
 		}
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ120 解码
-func getZ120(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
+// getZ159 解码
+func getZ159(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -7908,8 +10427,8 @@ func getZ120(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftActio
 	return nil
 }
 
-// getZ121 解码
-func getZ121(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
+// getZ160 解码
+func getZ160(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7964,12 +10483,86 @@ func getZ121(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ122 解码
-func getZ122(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
+// getZ161 解码
+func getZ161(b *bin.Buffer, l Layer, v *tg.InputStorePaymentPremiumGiftCode) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.InputUserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputUserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.BoostPeer = y
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Currency = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ162 解码
+func getZ162(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -7988,6 +10581,7 @@ func getZ122(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
 			return ErrMismatch
 		}
 		v.Style = *y
+		v.Flags.Set(10)
 	}
 	{
 		x, err := b.String()
@@ -7996,11 +10590,12 @@ func getZ122(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
 		}
 		v.Text = x
 	}
+	v.Type = &tg.ButtonTypeDefault{}
 	return nil
 }
 
-// getZ123 解码
-func getZ123(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
+// getZ163 解码
+func getZ163(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -8026,8 +10621,8 @@ func getZ123(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
 	return nil
 }
 
-// getZ124 解码
-func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
+// getZ164 解码
+func getZ164(b *bin.Buffer, l Layer, v *tg.Message) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -8039,36 +10634,47 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Out = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Mentioned = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MediaUnread = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Silent = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Post = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<18) != 0 {
 		v.FromScheduled = true
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<19) != 0 {
 		v.Legacy = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<21) != 0 {
 		v.EditHide = true
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<24) != 0 {
 		v.Pinned = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<26) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(27)
 	}
 	{
 		x, err := b.Uint32()
@@ -8079,15 +10685,19 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 	}
 	if fl1&(1<<1) != 0 {
 		v.Offline = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<4) != 0 {
 		v.VideoProcessingPending = true
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<8) != 0 {
 		v.PaidSuggestedPostStars = true
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		v.PaidSuggestedPostTon = true
+		v.Flags2.Set(9)
 	}
 	{
 		x, err := b.Int()
@@ -8106,6 +10716,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.FromID = y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<29) != 0 {
 		x, err := b.Int()
@@ -8113,6 +10724,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.FromBoostsApplied = x
+		v.Flags.Set(29)
 	}
 	if fl1&(1<<12) != 0 {
 		x, err := b.String()
@@ -8120,6 +10732,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.FromRank = x
+		v.Flags2.Set(12)
 	}
 	{
 		x, err := getObj(b, l)
@@ -8142,6 +10755,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.SavedPeerID = y
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -8153,6 +10767,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.FwdFrom = *y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Long()
@@ -8160,6 +10775,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.ViaBotID = x
+		v.Flags.Set(11)
 	}
 	if fl1&(1<<0) != 0 {
 		x, err := b.Long()
@@ -8167,6 +10783,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.ViaBusinessBotID = x
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<19) != 0 {
 		x, err := getObj(b, l)
@@ -8178,6 +10795,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.GuestchatViaFrom = y
+		v.Flags2.Set(19)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -8189,6 +10807,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.Int()
@@ -8214,6 +10833,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -8225,6 +10845,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -8247,6 +10868,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -8254,6 +10876,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.Views = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -8261,6 +10884,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.Forwards = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -8272,6 +10896,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.Replies = *y
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -8279,6 +10904,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.EditDate = x
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.String()
@@ -8286,6 +10912,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.PostAuthor = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Long()
@@ -8293,6 +10920,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.GroupedID = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := getObj(b, l)
@@ -8304,6 +10932,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.Reactions = *y
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<22) != 0 {
 		{
@@ -8326,6 +10955,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 				v.RestrictionReason = append(v.RestrictionReason, *y)
 			}
 		}
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := b.Int()
@@ -8333,6 +10963,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<30) != 0 {
 		x, err := b.Int()
@@ -8340,6 +10971,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.QuickReplyShortcutID = x
+		v.Flags.Set(30)
 	}
 	if fl1&(1<<2) != 0 {
 		x, err := b.Long()
@@ -8347,6 +10979,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.Effect = x
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -8358,6 +10991,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.Factcheck = *y
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<5) != 0 {
 		x, err := b.Int()
@@ -8365,6 +10999,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.ReportDeliveryUntilDate = x
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		x, err := b.Long()
@@ -8372,6 +11007,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.PaidMessageStars = x
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -8383,6 +11019,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := b.Int()
@@ -8390,6 +11027,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<11) != 0 {
 		x, err := b.String()
@@ -8397,6 +11035,7 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return err
 		}
 		v.SummaryFromLanguage = x
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -8408,12 +11047,166 @@ func getZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 			return ErrMismatch
 		}
 		v.RichMessage = *y
+		v.Flags2.Set(13)
 	}
 	return nil
 }
 
-// getZ125 解码
-func getZ125(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error {
+// getZ165 解码
+func getZ165(b *bin.Buffer, l Layer, v *tg.MessageActionGiftCode) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.ViaGiveaway = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<5) != 0 {
+		v.Unclaimed = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.BoostPeer = y
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Days = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Slug = x
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Currency = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.CryptoCurrency = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.CryptoAmount = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(4)
+	}
+	return nil
+}
+
+// getZ166 解码
+func getZ166(b *bin.Buffer, l Layer, v *tg.MessageActionGiftPremium) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Currency = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Days = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.CryptoCurrency = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.CryptoAmount = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ167 解码
+func getZ167(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -8428,8 +11221,8 @@ func getZ125(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error 
 	return nil
 }
 
-// getZ126 解码
-func getZ126(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error {
+// getZ168 解码
+func getZ168(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -8444,8 +11237,277 @@ func getZ126(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error 
 	return nil
 }
 
-// getZ127 解码
-func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
+// getZ169 解码
+func getZ169(b *bin.Buffer, l Layer, v *tg.MessageActionSetChatTheme) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.ChatThemeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Theme = y
+	}
+	return nil
+}
+
+// getZ170 解码
+func getZ170(b *bin.Buffer, l Layer, v *tg.MessageActionStarGift) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.NameHidden = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Saved = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.Converted = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<5) != 0 {
+		v.Upgraded = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<9) != 0 {
+		v.Refunded = true
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<10) != 0 {
+		v.CanUpgrade = true
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<13) != 0 {
+		v.PrepaidUpgrade = true
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<16) != 0 {
+		v.UpgradeSeparate = true
+		v.Flags.Set(16)
+	}
+	if fl0&(1<<17) != 0 {
+		v.AuctionAcquired = true
+		v.Flags.Set(17)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ConvertStars = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.UpgradeMsgID = x
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UpgradeStars = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.FromID = y
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.SavedID = x
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<14) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.PrepaidUpgradeHash = x
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<15) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GiftMsgID = x
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<18) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ToID = y
+		v.Flags.Set(18)
+	}
+	if fl0&(1<<19) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GiftNum = x
+		v.Flags.Set(19)
+	}
+	return nil
+}
+
+// getZ171 解码
+func getZ171(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftPurchaseOffer) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Accepted = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Declined = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarsAmountClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Price = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ExpiresAt = x
+	}
+	return nil
+}
+
+// getZ172 解码
+func getZ172(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftPurchaseOfferDeclined) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Expired = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarsAmountClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Price = y
+	}
+	return nil
+}
+
+// getZ173 解码
+func getZ173(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8456,27 +11518,35 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Upgrade = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Transferred = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Saved = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Refunded = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<11) != 0 {
 		v.PrepaidUpgrade = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Assigned = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.FromOffer = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<16) != 0 {
 		v.Craft = true
+		v.Flags.Set(16)
 	}
 	{
 		x, err := getObj(b, l)
@@ -8495,6 +11565,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.CanExportAt = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Long()
@@ -8502,6 +11573,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.TransferStars = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -8513,6 +11585,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return ErrMismatch
 		}
 		v.FromID = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -8524,6 +11597,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.Long()
@@ -8531,6 +11605,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.SavedID = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -8542,6 +11617,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return ErrMismatch
 		}
 		v.ResaleAmount = y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := b.Int()
@@ -8549,6 +11625,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.CanTransferAt = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -8556,6 +11633,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.CanResellAt = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Long()
@@ -8563,6 +11641,7 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.DropOriginalDetailsStars = x
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -8570,12 +11649,40 @@ func getZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 			return err
 		}
 		v.CanCraftAt = x
+		v.Flags.Set(15)
 	}
 	return nil
 }
 
-// getZ128 解码
-func getZ128(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
+// getZ174 解码
+func getZ174(b *bin.Buffer, l Layer, v *tg.MessageActionTodoAppendTasks) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.List = make([]tg.TodoItem, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TodoItem)
+				if !ok {
+					return ErrMismatch
+				}
+				v.List = append(v.List, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ175 解码
+func getZ175(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -8590,8 +11697,8 @@ func getZ128(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
 	return nil
 }
 
-// getZ129 解码
-func getZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
+// getZ176 解码
+func getZ176(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8602,9 +11709,11 @@ func getZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.ShippingAddressRequested = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Test = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -8630,6 +11739,7 @@ func getZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -8637,6 +11747,7 @@ func getZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 			return err
 		}
 		v.ReceiptMsgID = x
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.String()
@@ -8669,12 +11780,13 @@ func getZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 			return ErrMismatch
 		}
 		v.ExtendedMedia = y
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ130 解码
-func getZ130(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
+// getZ177 解码
+func getZ177(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -8707,8 +11819,8 @@ func getZ130(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
 	return nil
 }
 
-// getZ131 解码
-func getZ131(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
+// getZ178 解码
+func getZ178(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8749,12 +11861,13 @@ func getZ131(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
 			return ErrMismatch
 		}
 		v.AttachedMedia = y
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ132 解码
-func getZ132(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
+// getZ179 解码
+func getZ179(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8765,6 +11878,7 @@ func getZ132(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.ViaMention = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -8794,12 +11908,60 @@ func getZ132(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
 			return ErrMismatch
 		}
 		v.Story = y
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ133 解码
-func getZ133(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
+// getZ180 解码
+func getZ180(b *bin.Buffer, l Layer, v *tg.MessageMediaToDo) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TodoList)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Todo = *y
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Completions = make([]tg.TodoCompletion, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TodoCompletion)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Completions = append(v.Completions, *y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ181 解码
+func getZ181(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8810,15 +11972,19 @@ func getZ133(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.ForceLargeMedia = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.ForceSmallMedia = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Manual = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Safe = true
+		v.Flags.Set(4)
 	}
 	{
 		x, err := getObj(b, l)
@@ -8834,8 +12000,8 @@ func getZ133(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
 	return nil
 }
 
-// getZ134 解码
-func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
+// getZ182 解码
+func getZ182(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8846,15 +12012,19 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.ReplyToScheduled = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.ForumTopic = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Quote = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<13) != 0 {
 		v.ReplyToEphemeral = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -8862,6 +12032,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.ReplyToMsgID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -8873,6 +12044,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyToPeerID = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -8884,6 +12056,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyFrom = *y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -8895,6 +12068,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyMedia = y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -8902,6 +12076,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.ReplyToTopID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.String()
@@ -8909,6 +12084,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.QuoteText = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -8931,6 +12107,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 				v.QuoteEntities = append(v.QuoteEntities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -8938,6 +12115,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.QuoteOffset = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -8945,6 +12123,7 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.TodoItemID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Bytes()
@@ -8952,12 +12131,13 @@ func getZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.PollOption = x
+		v.Flags.Set(12)
 	}
 	return nil
 }
 
-// getZ135 解码
-func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
+// getZ183 解码
+func getZ183(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -8968,24 +12148,31 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Out = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Mentioned = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MediaUnread = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<9) != 0 {
 		v.ReactionsArePossible = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Silent = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Post = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<19) != 0 {
 		v.Legacy = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := b.Int()
@@ -9004,6 +12191,7 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 			return ErrMismatch
 		}
 		v.FromID = y
+		v.Flags.Set(8)
 	}
 	{
 		x, err := getObj(b, l)
@@ -9026,6 +12214,7 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 			return ErrMismatch
 		}
 		v.SavedPeerID = y
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -9037,6 +12226,7 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.Int()
@@ -9066,6 +12256,7 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 			return ErrMismatch
 		}
 		v.Reactions = *y
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := b.Int()
@@ -9073,12 +12264,13 @@ func getZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(25)
 	}
 	return nil
 }
 
-// getZ136 解码
-func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
+// getZ184 解码
+func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -9089,9 +12281,11 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.WriteAllowed = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		v.SharePhoneNumber = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -9103,6 +12297,7 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -9110,6 +12305,7 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 			return err
 		}
 		v.MsgID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -9117,6 +12313,7 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 			return err
 		}
 		v.ButtonID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -9124,6 +12321,7 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 			return err
 		}
 		v.URL = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.String()
@@ -9131,12 +12329,13 @@ func getZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 			return err
 		}
 		v.MatchCode = x
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ137 解码
-func getZ137(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
+// getZ185 解码
+func getZ185(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -9169,8 +12368,53 @@ func getZ137(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
 	return nil
 }
 
-// getZ138 解码
-func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
+// getZ186 解码
+func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesAppendTodoListRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MsgID = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.List = make([]tg.TodoItem, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TodoItem)
+				if !ok {
+					return ErrMismatch
+				}
+				v.List = append(v.List, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ187 解码
+func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -9181,6 +12425,7 @@ func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Gallery = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Long()
@@ -9195,6 +12440,7 @@ func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -9206,6 +12452,7 @@ func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 			return ErrMismatch
 		}
 		v.SwitchPm = *y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -9217,6 +12464,7 @@ func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 			return ErrMismatch
 		}
 		v.SwitchWebview = *y
+		v.Flags.Set(3)
 	}
 	{
 		{
@@ -9272,8 +12520,8 @@ func getZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 	return nil
 }
 
-// getZ139 解码
-func getZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
+// getZ188 解码
+func getZ188(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -9284,6 +12532,7 @@ func getZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Inexact = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Int()
@@ -9305,6 +12554,7 @@ func getZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 			return err
 		}
 		v.OffsetIDOffset = x
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -9397,8 +12647,8 @@ func getZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 	return nil
 }
 
-// getZ140 解码
-func getZ140(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error {
+// getZ189 解码
+func getZ189(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -9446,8 +12696,8 @@ func getZ140(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error 
 	return nil
 }
 
-// getZ141 解码
-func getZ141(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
+// getZ190 解码
+func getZ190(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -9506,8 +12756,8 @@ func getZ141(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
 	return nil
 }
 
-// getZ142 解码
-func getZ142(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
+// getZ191 解码
+func getZ191(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -9562,8 +12812,8 @@ func getZ142(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
 	return nil
 }
 
-// getZ143 解码
-func getZ143(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error {
+// getZ192 解码
+func getZ192(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -9578,8 +12828,8 @@ func getZ143(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error
 	return nil
 }
 
-// getZ144 解码
-func getZ144(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) error {
+// getZ193 解码
+func getZ193(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -9619,8 +12869,8 @@ func getZ144(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) 
 	return nil
 }
 
-// getZ145 解码
-func getZ145(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
+// getZ194 解码
+func getZ194(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -9646,8 +12896,8 @@ func getZ145(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
 	return nil
 }
 
-// getZ146 解码
-func getZ146(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
+// getZ195 解码
+func getZ195(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -9680,8 +12930,8 @@ func getZ146(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
 	return nil
 }
 
-// getZ147 解码
-func getZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIRequest) error {
+// getZ196 解码
+func getZ196(b *bin.Buffer, l Layer, v *tg.MessagesComposeMessageWithAIRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -9692,20 +12942,22 @@ func getZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIReque
 	}
 	if fl0&(1<<0) != 0 {
 		v.Proofread = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Emojify = true
+		v.Flags.Set(3)
 	}
-	if fl0&(1<<4) != 0 {
+	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		y, ok := x.(tg.InputRichMessageClass)
+		y, ok := x.(*tg.TextWithEntities)
 		if !ok {
 			return ErrMismatch
 		}
-		v.Text = y
+		v.Text = *y
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -9713,6 +12965,7 @@ func getZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIReque
 			return err
 		}
 		v.TranslateToLang = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -9724,12 +12977,102 @@ func getZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIReque
 			return ErrMismatch
 		}
 		v.Tone = y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ148 解码
-func getZ148(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) error {
+// getZ197 解码
+func getZ197(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Proofread = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<3) != 0 {
+		v.Emojify = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputRichMessageClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.TranslateToLang = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputAiComposeToneClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Tone = y
+		v.Flags.Set(2)
+	}
+	return nil
+}
+
+// getZ198 解码
+func getZ198(b *bin.Buffer, l Layer, v *tg.MessagesComposedMessageWithAI) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ResultText = *y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.DiffText = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ199 解码
+func getZ199(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -9744,8 +13087,47 @@ func getZ148(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) er
 	return nil
 }
 
-// getZ149 解码
-func getZ149(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
+// getZ200 解码
+func getZ200(b *bin.Buffer, l Layer, v *tg.MessagesDialogFilters) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.TagsEnabled = true
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Filters = make([]tg.DialogFilterClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.DialogFilterClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Filters = append(v.Filters, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ201 解码
+func getZ201(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -9837,8 +13219,8 @@ func getZ149(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
 	return nil
 }
 
-// getZ150 解码
-func getZ150(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
+// getZ202 解码
+func getZ202(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -9937,8 +13319,8 @@ func getZ150(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
 	return nil
 }
 
-// getZ151 解码
-func getZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
+// getZ203 解码
+func getZ203(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -9975,6 +13357,7 @@ func getZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 			return err
 		}
 		v.MaxID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -9982,6 +13365,7 @@ func getZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 			return err
 		}
 		v.ReadInboxMaxID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -9989,6 +13373,7 @@ func getZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 			return err
 		}
 		v.ReadOutboxMaxID = x
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.Int()
@@ -10044,8 +13429,42 @@ func getZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 	return nil
 }
 
-// getZ152 解码
-func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) error {
+// getZ204 解码
+func getZ204(b *bin.Buffer, l Layer, v *tg.MessagesEditFactCheckRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MsgID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = *y
+	}
+	return nil
+}
+
+// getZ205 解码
+func getZ205(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -10056,9 +13475,11 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 	}
 	if fl0&(1<<1) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<16) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(16)
 	}
 	{
 		x, err := getObj(b, l)
@@ -10077,6 +13498,7 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 			return err
 		}
 		v.Message = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -10088,6 +13510,7 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -10099,6 +13522,7 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -10121,6 +13545,7 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -10132,12 +13557,13 @@ func getZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ153 解码
-func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
+// getZ206 解码
+func getZ206(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -10148,9 +13574,11 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<16) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(16)
 	}
 	{
 		x, err := getObj(b, l)
@@ -10176,6 +13604,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return err
 		}
 		v.Message = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -10187,6 +13616,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -10198,6 +13628,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -10220,6 +13651,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -10227,6 +13659,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Int()
@@ -10234,6 +13667,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -10241,6 +13675,7 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return err
 		}
 		v.QuickReplyShortcutID = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -10252,12 +13687,13 @@ func getZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ154 解码
-func getZ154(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
+// getZ207 解码
+func getZ207(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -10294,8 +13730,8 @@ func getZ154(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
 	return nil
 }
 
-// getZ155 解码
-func getZ155(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) error {
+// getZ208 解码
+func getZ208(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -10343,8 +13779,8 @@ func getZ155(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) e
 	return nil
 }
 
-// getZ156 解码
-func getZ156(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
+// getZ209 解码
+func getZ209(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -10399,8 +13835,8 @@ func getZ156(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
 	return nil
 }
 
-// getZ157 解码
-func getZ157(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
+// getZ210 解码
+func getZ210(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -10411,6 +13847,7 @@ func getZ157(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.OrderByCreateDate = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -10517,8 +13954,8 @@ func getZ157(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
 	return nil
 }
 
-// getZ158 解码
-func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
+// getZ211 解码
+func getZ211(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -10529,24 +13966,31 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<8) != 0 {
 		v.WithMyScore = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<11) != 0 {
 		v.DropAuthor = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.DropMediaCaptions = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<19) != 0 {
 		v.AllowPaidFloodskip = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := getObj(b, l)
@@ -10612,6 +14056,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -10623,6 +14068,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -10630,6 +14076,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -10637,6 +14084,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -10648,6 +14096,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -10659,6 +14108,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Long()
@@ -10666,6 +14116,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := b.Int()
@@ -10673,6 +14124,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.VideoTimestamp = x
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -10680,6 +14132,7 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -10691,12 +14144,116 @@ func getZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ159 解码
-func getZ159(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
+// getZ212 解码
+func getZ212(b *bin.Buffer, l Layer, v *tg.MessagesGetForumTopicsRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Q = x
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OffsetDate = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OffsetID = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OffsetTopic = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Limit = x
+	}
+	return nil
+}
+
+// getZ213 解码
+func getZ213(b *bin.Buffer, l Layer, v *tg.MessagesGetWebPagePreviewRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	if fl0&(1<<3) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(3)
+	}
+	return nil
+}
+
+// getZ214 解码
+func getZ214(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -10744,8 +14301,8 @@ func getZ159(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
 	return nil
 }
 
-// getZ160 解码
-func getZ160(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
+// getZ215 解码
+func getZ215(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -10811,8 +14368,8 @@ func getZ160(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
 	return nil
 }
 
-// getZ161 解码
-func getZ161(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
+// getZ216 解码
+func getZ216(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -10849,8 +14406,8 @@ func getZ161(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
 	return nil
 }
 
-// getZ162 解码
-func getZ162(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
+// getZ217 解码
+func getZ217(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -10938,12 +14495,13 @@ func getZ162(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ163 解码
-func getZ163(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
+// getZ218 解码
+func getZ218(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -11013,8 +14571,8 @@ func getZ163(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
 	return nil
 }
 
-// getZ164 解码
-func getZ164(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
+// getZ219 解码
+func getZ219(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -11106,8 +14664,8 @@ func getZ164(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
 	return nil
 }
 
-// getZ165 解码
-func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
+// getZ220 解码
+func getZ220(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -11118,6 +14676,7 @@ func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Inexact = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Int()
@@ -11132,6 +14691,7 @@ func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 			return err
 		}
 		v.NextRate = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -11139,6 +14699,7 @@ func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 			return err
 		}
 		v.OffsetIDOffset = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -11150,6 +14711,7 @@ func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 			return ErrMismatch
 		}
 		v.SearchFlood = *y
+		v.Flags.Set(3)
 	}
 	{
 		{
@@ -11242,8 +14804,8 @@ func getZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 	return nil
 }
 
-// getZ166 解码
-func getZ166(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
+// getZ221 解码
+func getZ221(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -11346,8 +14908,8 @@ func getZ166(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
 	return nil
 }
 
-// getZ167 解码
-func getZ167(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
+// getZ222 解码
+func getZ222(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -11406,8 +14968,8 @@ func getZ167(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
 	return nil
 }
 
-// getZ168 解码
-func getZ168(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error {
+// getZ223 解码
+func getZ223(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -11480,8 +15042,8 @@ func getZ168(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error 
 	return nil
 }
 
-// getZ169 解码
-func getZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error {
+// getZ224 解码
+func getZ224(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -11492,6 +15054,7 @@ func getZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error 
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -11532,6 +15095,7 @@ func getZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error 
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -11543,12 +15107,13 @@ func getZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error 
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	return nil
 }
 
-// getZ170 解码
-func getZ170(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
+// getZ225 解码
+func getZ225(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -11640,8 +15205,46 @@ func getZ170(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
 	return nil
 }
 
-// getZ171 解码
-func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error {
+// getZ226 解码
+func getZ226(b *bin.Buffer, l Layer, v *tg.MessagesReportReadMetricsRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Metrics = make([]tg.InputMessageReadMetric, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.InputMessageReadMetric)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Metrics = append(v.Metrics, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ227 解码
+func getZ227(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -11652,15 +15255,19 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 	}
 	if fl0&(1<<4) != 0 {
 		v.FromBotMenu = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Compact = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.Fullscreen = true
+		v.Flags.Set(8)
 	}
 	{
 		x, err := getObj(b, l)
@@ -11690,6 +15297,7 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 			return err
 		}
 		v.URL = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -11697,6 +15305,7 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 			return err
 		}
 		v.StartParam = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -11708,6 +15317,7 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 			return ErrMismatch
 		}
 		v.ThemeParams = *y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.String()
@@ -11726,6 +15336,7 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -11737,12 +15348,13 @@ func getZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	return nil
 }
 
-// getZ172 解码
-func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
+// getZ228 解码
+func getZ228(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -11753,9 +15365,11 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<6) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -11767,6 +15381,7 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(4)
 	}
 	{
 		x, err := getObj(b, l)
@@ -11807,6 +15422,7 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -11818,6 +15434,7 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.Long()
@@ -11825,6 +15442,7 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -11836,6 +15454,7 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -11847,12 +15466,13 @@ func getZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(9)
 	}
 	return nil
 }
 
-// getZ173 解码
-func getZ173(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequest) error {
+// getZ229 解码
+func getZ229(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -11904,12 +15524,13 @@ func getZ173(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequ
 				v.PeerTypes = append(v.PeerTypes, y)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ174 解码
-func getZ174(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
+// getZ230 解码
+func getZ230(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -12001,8 +15622,8 @@ func getZ174(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
 	return nil
 }
 
-// getZ175 解码
-func getZ175(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
+// getZ231 解码
+func getZ231(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -12101,8 +15722,8 @@ func getZ175(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
 	return nil
 }
 
-// getZ176 解码
-func getZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error {
+// getZ232 解码
+func getZ232(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12113,6 +15734,7 @@ func getZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error 
 	}
 	if fl0&(1<<0) != 0 {
 		v.Inexact = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -12141,6 +15763,7 @@ func getZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error 
 			return err
 		}
 		v.OffsetIDOffset = x
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -12233,8 +15856,8 @@ func getZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error 
 	return nil
 }
 
-// getZ177 解码
-func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) error {
+// getZ233 解码
+func getZ233(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12245,15 +15868,19 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.ClearDraft = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<11) != 0 {
 		v.HideVia = true
+		v.Flags.Set(11)
 	}
 	{
 		x, err := getObj(b, l)
@@ -12276,6 +15903,7 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Long()
@@ -12304,6 +15932,7 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -12315,6 +15944,7 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -12326,6 +15956,7 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -12333,12 +15964,13 @@ func getZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	return nil
 }
 
-// getZ178 解码
-func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
+// getZ234 解码
+func getZ234(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12349,24 +15981,31 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.ClearDraft = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		v.UpdateStickersetsOrder = true
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.AllowPaidFloodskip = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := getObj(b, l)
@@ -12389,6 +16028,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -12425,6 +16065,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -12447,6 +16088,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -12454,6 +16096,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -12461,6 +16104,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -12472,6 +16116,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -12483,6 +16128,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Long()
@@ -12490,6 +16136,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -12497,6 +16144,7 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -12508,12 +16156,13 @@ func getZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(22)
 	}
 	return nil
 }
 
-// getZ179 解码
-func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
+// getZ235 解码
+func getZ235(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12524,27 +16173,35 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.NoWebpage = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.ClearDraft = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		v.UpdateStickersetsOrder = true
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.AllowPaidFloodskip = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := getObj(b, l)
@@ -12567,6 +16224,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -12592,6 +16250,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -12614,6 +16273,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -12621,6 +16281,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -12628,6 +16289,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -12639,6 +16301,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -12650,6 +16313,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Long()
@@ -12657,6 +16321,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -12664,6 +16329,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -12675,6 +16341,7 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -12686,12 +16353,13 @@ func getZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ180 解码
-func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error {
+// getZ236 解码
+func getZ236(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12702,24 +16370,31 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.ClearDraft = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		v.UpdateStickersetsOrder = true
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.AllowPaidFloodskip = true
+		v.Flags.Set(19)
 	}
 	{
 		x, err := getObj(b, l)
@@ -12742,6 +16417,7 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -12771,6 +16447,7 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -12782,6 +16459,7 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -12793,6 +16471,7 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Long()
@@ -12800,6 +16479,7 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -12807,12 +16487,13 @@ func getZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	return nil
 }
 
-// getZ181 解码
-func getZ181(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationRequest) error {
+// getZ237 解码
+func getZ237(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -12845,8 +16526,8 @@ func getZ181(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationReq
 	return nil
 }
 
-// getZ182 解码
-func getZ182(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageRequest) error {
+// getZ238 解码
+func getZ238(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageRequest) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -12868,8 +16549,8 @@ func getZ182(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageReque
 	return nil
 }
 
-// getZ183 解码
-func getZ183(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest) error {
+// getZ239 解码
+func getZ239(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -12891,8 +16572,8 @@ func getZ183(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest)
 	return nil
 }
 
-// getZ184 解码
-func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) error {
+// getZ240 解码
+func getZ240(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -12903,9 +16584,11 @@ func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) e
 	}
 	if fl0&(1<<0) != 0 {
 		v.Gallery = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Private = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -12949,6 +16632,7 @@ func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) e
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -12960,6 +16644,7 @@ func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) e
 			return ErrMismatch
 		}
 		v.SwitchPm = *y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -12971,12 +16656,13 @@ func getZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) e
 			return ErrMismatch
 		}
 		v.SwitchWebview = *y
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ185 解码
-func getZ185(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
+// getZ241 解码
+func getZ241(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13002,6 +16688,7 @@ func getZ185(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -13017,8 +16704,8 @@ func getZ185(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
 	return nil
 }
 
-// getZ186 解码
-func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
+// getZ242 解码
+func getZ242(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13033,6 +16720,7 @@ func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 			return err
 		}
 		v.PostsBetween = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -13040,6 +16728,7 @@ func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 			return err
 		}
 		v.StartDelay = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -13047,6 +16736,7 @@ func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 			return err
 		}
 		v.BetweenDelay = x
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -13117,8 +16807,35 @@ func getZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 	return nil
 }
 
-// getZ187 解码
-func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) error {
+// getZ243 解码
+func getZ243(b *bin.Buffer, l Layer, v *tg.MessagesTranslateResult) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Result = make([]tg.TextWithEntities, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TextWithEntities)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Result = append(v.Result, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ244 解码
+func getZ244(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13137,6 +16854,7 @@ func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) 
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<0) != 0 {
 		{
@@ -13155,6 +16873,7 @@ func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) 
 				v.ID = append(v.ID, x)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -13177,6 +16896,7 @@ func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) 
 				v.Text = append(v.Text, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.String()
@@ -13191,12 +16911,95 @@ func getZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) 
 			return err
 		}
 		v.Tone = x
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ188 解码
-func getZ188(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error {
+// getZ245 解码
+func getZ245(b *bin.Buffer, l Layer, v *tg.MessagesTranslateTextRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.ID = make([]int, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := b.Int()
+				if err != nil {
+					return err
+				}
+				v.ID = append(v.ID, x)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Text = make([]tg.TextWithEntities, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TextWithEntities)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Text = append(v.Text, *y)
+			}
+		}
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ToLang = x
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Tone = x
+		v.Flags.Set(2)
+	}
+	return nil
+}
+
+// getZ246 解码
+func getZ246(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -13222,8 +17025,40 @@ func getZ188(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error 
 	return nil
 }
 
-// getZ189 解码
-func getZ189(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) error {
+// getZ247 解码
+func getZ247(b *bin.Buffer, l Layer, v *tg.MessagesUpdateDialogFilterRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DialogFilterClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Filter = y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ248 解码
+func getZ248(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13263,8 +17098,8 @@ func getZ189(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) e
 	return nil
 }
 
-// getZ190 解码
-func getZ190(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
+// getZ249 解码
+func getZ249(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13279,6 +17114,7 @@ func getZ190(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
 			return err
 		}
 		v.BusinessConnectionID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -13305,8 +17141,8 @@ func getZ190(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
 	return nil
 }
 
-// getZ191 解码
-func getZ191(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
+// getZ250 解码
+func getZ250(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13394,12 +17230,13 @@ func getZ191(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ192 解码
-func getZ192(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
+// getZ251 解码
+func getZ251(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13458,8 +17295,8 @@ func getZ192(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
 	return nil
 }
 
-// getZ193 解码
-func getZ193(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
+// getZ252 解码
+func getZ252(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13518,8 +17355,8 @@ func getZ193(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
 	return nil
 }
 
-// getZ194 解码
-func getZ194(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
+// getZ253 解码
+func getZ253(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13530,9 +17367,11 @@ func getZ194(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.UnreadMark = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.NopaidMessagesException = true
+		v.Flags.Set(4)
 	}
 	{
 		x, err := getObj(b, l)
@@ -13590,12 +17429,13 @@ func getZ194(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
 			return ErrMismatch
 		}
 		v.Draft = y
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ195 解码
-func getZ195(b *bin.Buffer, l Layer, v *tg.Page) error {
+// getZ254 解码
+func getZ254(b *bin.Buffer, l Layer, v *tg.Page) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13606,12 +17446,15 @@ func getZ195(b *bin.Buffer, l Layer, v *tg.Page) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Part = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Rtl = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.V2 = true
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.String()
@@ -13692,12 +17535,59 @@ func getZ195(b *bin.Buffer, l Layer, v *tg.Page) error {
 			return err
 		}
 		v.Views = x
+		v.Flags.Set(3)
 	}
 	return nil
 }
 
-// getZ196 解码
-func getZ196(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
+// getZ255 解码
+func getZ255(b *bin.Buffer, l Layer, v *tg.PageBlockAudio) error {
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AudioID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ256 解码
+func getZ256(b *bin.Buffer, l Layer, v *tg.PageBlockAuthorDate) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Author = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PublishedDate = x
+	}
+	return nil
+}
+
+// getZ257 解码
+func getZ257(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13723,8 +17613,8 @@ func getZ196(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
 	return nil
 }
 
-// getZ197 解码
-func getZ197(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
+// getZ258 解码
+func getZ258(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -13761,8 +17651,8 @@ func getZ197(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
 	return nil
 }
 
-// getZ198 解码
-func getZ198(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
+// getZ259 解码
+func getZ259(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13777,8 +17667,8 @@ func getZ198(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
 	return nil
 }
 
-// getZ199 解码
-func getZ199(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
+// getZ260 解码
+func getZ260(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -13815,8 +17705,8 @@ func getZ199(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
 	return nil
 }
 
-// getZ200 解码
-func getZ200(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
+// getZ261 解码
+func getZ261(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -13831,8 +17721,8 @@ func getZ200(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
 	return nil
 }
 
-// getZ201 解码
-func getZ201(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
+// getZ262 解码
+func getZ262(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13843,6 +17733,7 @@ func getZ201(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Open = true
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -13880,8 +17771,80 @@ func getZ201(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
 	return nil
 }
 
-// getZ202 解码
-func getZ202(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
+// getZ263 解码
+func getZ263(b *bin.Buffer, l Layer, v *tg.PageBlockEmbed) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.FullWidth = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<3) != 0 {
+		v.AllowScrolling = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.URL = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.HTML = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.PosterPhotoID = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.W = x
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.H = x
+		v.Flags.Set(5)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ264 解码
+func getZ264(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -13953,8 +17916,152 @@ func getZ202(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
 	return nil
 }
 
-// getZ203 解码
-func getZ203(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
+// getZ265 解码
+func getZ265(b *bin.Buffer, l Layer, v *tg.PageBlockFooter) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ266 解码
+func getZ266(b *bin.Buffer, l Layer, v *tg.PageBlockHeader) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ267 解码
+func getZ267(b *bin.Buffer, l Layer, v *tg.PageBlockHeading1) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ268 解码
+func getZ268(b *bin.Buffer, l Layer, v *tg.PageBlockHeading2) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ269 解码
+func getZ269(b *bin.Buffer, l Layer, v *tg.PageBlockHeading3) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ270 解码
+func getZ270(b *bin.Buffer, l Layer, v *tg.PageBlockHeading4) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ271 解码
+func getZ271(b *bin.Buffer, l Layer, v *tg.PageBlockHeading5) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ272 解码
+func getZ272(b *bin.Buffer, l Layer, v *tg.PageBlockHeading6) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ273 解码
+func getZ273(b *bin.Buffer, l Layer, v *tg.PageBlockKicker) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ274 解码
+func getZ274(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -13980,8 +18087,56 @@ func getZ203(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
 	return nil
 }
 
-// getZ204 解码
-func getZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
+// getZ275 解码
+func getZ275(b *bin.Buffer, l Layer, v *tg.PageBlockMap) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.GeoPointClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Geo = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Zoom = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.W = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.H = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ276 解码
+func getZ276(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -13992,6 +18147,7 @@ func getZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.Reversed = true
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -14021,6 +18177,7 @@ func getZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 			return err
 		}
 		v.Start = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -14028,12 +18185,168 @@ func getZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 			return err
 		}
 		v.Type = x
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ205 解码
-func getZ205(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
+// getZ277 解码
+func getZ277(b *bin.Buffer, l Layer, v *tg.PageBlockParagraph) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ278 解码
+func getZ278(b *bin.Buffer, l Layer, v *tg.PageBlockPhoto) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<1) != 0 {
+		v.Spoiler = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.PhotoID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.URL = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.WebpageID = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ279 解码
+func getZ279(b *bin.Buffer, l Layer, v *tg.PageBlockPreformatted) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Language = x
+	}
+	return nil
+}
+
+// getZ280 解码
+func getZ280(b *bin.Buffer, l Layer, v *tg.PageBlockPullquote) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = y
+	}
+	return nil
+}
+
+// getZ281 解码
+func getZ281(b *bin.Buffer, l Layer, v *tg.PageBlockRelatedArticles) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Articles = make([]tg.PageRelatedArticle, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.PageRelatedArticle)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Articles = append(v.Articles, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ282 解码
+func getZ282(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -14070,8 +18383,40 @@ func getZ205(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
 	return nil
 }
 
-// getZ206 解码
-func getZ206(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
+// getZ283 解码
+func getZ283(b *bin.Buffer, l Layer, v *tg.PageBlockSubheader) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ284 解码
+func getZ284(b *bin.Buffer, l Layer, v *tg.PageBlockSubtitle) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ285 解码
+func getZ285(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14082,9 +18427,11 @@ func getZ206(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Bordered = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Striped = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -14122,8 +18469,110 @@ func getZ206(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
 	return nil
 }
 
-// getZ207 解码
-func getZ207(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
+// getZ286 解码
+func getZ286(b *bin.Buffer, l Layer, v *tg.PageBlockThinking) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ287 解码
+func getZ287(b *bin.Buffer, l Layer, v *tg.PageBlockTitle) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ288 解码
+func getZ288(b *bin.Buffer, l Layer, v *tg.PageBlockVideo) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Autoplay = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Loop = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Spoiler = true
+		v.Flags.Set(2)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.VideoID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ289 解码
+func getZ289(b *bin.Buffer, l Layer, v *tg.PageCaption) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Credit = y
+	}
+	return nil
+}
+
+// getZ290 解码
+func getZ290(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14134,9 +18583,11 @@ func getZ207(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Checkbox = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Checked = true
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -14163,8 +18614,8 @@ func getZ207(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
 	return nil
 }
 
-// getZ208 解码
-func getZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
+// getZ291 解码
+func getZ291(b *bin.Buffer, l Layer, v *tg.PageListItemText) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14175,9 +18626,43 @@ func getZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Checkbox = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Checked = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ292 解码
+func getZ292(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Checkbox = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Checked = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -14185,6 +18670,7 @@ func getZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 			return err
 		}
 		v.Num = x
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -14214,6 +18700,7 @@ func getZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 			return err
 		}
 		v.Value = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.String()
@@ -14221,12 +18708,239 @@ func getZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 			return err
 		}
 		v.Type = x
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ209 解码
-func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
+// getZ293 解码
+func getZ293(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemText) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Checkbox = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Checked = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Num = x
+		v.Flags.Set(2)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Value = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Type = x
+		v.Flags.Set(4)
+	}
+	return nil
+}
+
+// getZ294 解码
+func getZ294(b *bin.Buffer, l Layer, v *tg.PageTableCell) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Header = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<3) != 0 {
+		v.AlignCenter = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.AlignRight = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.ValignMiddle = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<6) != 0 {
+		v.ValignBottom = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Colspan = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Rowspan = x
+		v.Flags.Set(2)
+	}
+	return nil
+}
+
+// getZ295 解码
+func getZ295(b *bin.Buffer, l Layer, v *tg.PageTableRow) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Cells = make([]tg.PageTableCell, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.PageTableCell)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Cells = append(v.Cells, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ296 解码
+func getZ296(b *bin.Buffer, l Layer, v *tg.PaymentsAssignAppStoreTransactionRequest) error {
+	{
+		x, err := b.Bytes()
+		if err != nil {
+			return err
+		}
+		v.Receipt = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	return nil
+}
+
+// getZ297 解码
+func getZ297(b *bin.Buffer, l Layer, v *tg.PaymentsAssignPlayMarketTransactionRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.DataJSON)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Receipt = *y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	return nil
+}
+
+// getZ298 解码
+func getZ298(b *bin.Buffer, l Layer, v *tg.PaymentsCanPurchaseStoreRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
+	}
+	return nil
+}
+
+// getZ299 解码
+func getZ299(b *bin.Buffer, l Layer, v *tg.PaymentsCheckCanSendGiftResultFail) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Reason = *y
+	}
+	return nil
+}
+
+// getZ300 解码
+func getZ300(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14237,6 +18951,7 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.ViaGiveaway = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -14248,6 +18963,7 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 			return ErrMismatch
 		}
 		v.FromID = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Int()
@@ -14255,6 +18971,7 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 			return err
 		}
 		v.GiveawayMsgID = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.Long()
@@ -14262,6 +18979,7 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 			return err
 		}
 		v.ToID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -14283,6 +19001,7 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 			return err
 		}
 		v.UsedDate = x
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -14331,8 +19050,8 @@ func getZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 	return nil
 }
 
-// getZ210 解码
-func getZ210(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
+// getZ301 解码
+func getZ301(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -14387,8 +19106,8 @@ func getZ210(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
 	return nil
 }
 
-// getZ211 解码
-func getZ211(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
+// getZ302 解码
+func getZ302(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -14403,8 +19122,8 @@ func getZ211(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
 	return nil
 }
 
-// getZ212 解码
-func getZ212(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error {
+// getZ303 解码
+func getZ303(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14434,33 +19153,128 @@ func getZ212(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error 
 			return ErrMismatch
 		}
 		v.ThemeParams = *y
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ213 解码
-func getZ213(b *bin.Buffer, l Layer, v *tg.PaymentsGetStarGiftWithdrawalURLRequest) error {
+// getZ304 解码
+func getZ304(b *bin.Buffer, l Layer, v *tg.PaymentsGetResaleStarGiftsRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<1) != 0 {
+		v.SortByPrice = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.SortByNum = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<4) != 0 {
+		v.ForCraft = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.StarsOnly = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AttributesHash = x
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.GiftID = x
+	}
+	if fl0&(1<<3) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Attributes = make([]tg.StarGiftAttributeIDClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.StarGiftAttributeIDClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Attributes = append(v.Attributes, y)
+			}
+		}
+		v.Flags.Set(3)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Offset = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Limit = x
+	}
+	return nil
+}
+
+// getZ305 解码
+func getZ305(b *bin.Buffer, l Layer, v *tg.PaymentsLaunchPrepaidGiveawayRequest) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
 			return err
 		}
-		y, ok := x.(tg.InputSavedStarGiftClass)
+		y, ok := x.(tg.InputPeerClass)
 		if !ok {
 			return ErrMismatch
 		}
-		v.Stargift = y
+		v.Peer = y
 	}
 	{
-		if err := skipObj(b, l); err != nil {
+		x, err := b.Long()
+		if err != nil {
 			return err
 		}
+		v.GiveawayID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputStorePaymentPurposeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Purpose = y
 	}
 	return nil
 }
 
-// getZ214 解码
-func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
+// getZ306 解码
+func getZ306(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14471,9 +19285,11 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.CanSaveCredentials = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.PasswordMissing = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.Long()
@@ -14513,6 +19329,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -14545,6 +19362,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 			return err
 		}
 		v.NativeProvider = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -14556,6 +19374,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 			return ErrMismatch
 		}
 		v.NativeParams = *y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<6) != 0 {
 		{
@@ -14578,6 +19397,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 				v.AdditionalMethods = append(v.AdditionalMethods, *y)
 			}
 		}
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -14589,6 +19409,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 			return ErrMismatch
 		}
 		v.SavedInfo = *y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -14611,6 +19432,7 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 				v.SavedCredentials = append(v.SavedCredentials, *y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -14637,8 +19459,8 @@ func getZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 	return nil
 }
 
-// getZ215 解码
-func getZ215(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
+// getZ307 解码
+func getZ307(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14685,6 +19507,7 @@ func getZ215(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(5)
 	}
 	{
 		x, err := getObj(b, l)
@@ -14722,8 +19545,8 @@ func getZ215(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
 	return nil
 }
 
-// getZ216 解码
-func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
+// getZ308 解码
+func getZ308(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14777,6 +19600,7 @@ func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -14799,6 +19623,7 @@ func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 			return ErrMismatch
 		}
 		v.Info = *y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -14810,6 +19635,7 @@ func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 			return ErrMismatch
 		}
 		v.Shipping = *y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Long()
@@ -14817,6 +19643,7 @@ func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 			return err
 		}
 		v.TipAmount = x
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.String()
@@ -14864,8 +19691,8 @@ func getZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 	return nil
 }
 
-// getZ217 解码
-func getZ217(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
+// getZ309 解码
+func getZ309(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -14912,6 +19739,7 @@ func getZ217(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -14970,8 +19798,8 @@ func getZ217(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
 	return nil
 }
 
-// getZ218 解码
-func getZ218(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
+// getZ310 解码
+func getZ310(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -14986,8 +19814,8 @@ func getZ218(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
 	return nil
 }
 
-// getZ219 解码
-func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
+// getZ311 解码
+func getZ311(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15031,6 +19859,7 @@ func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -15053,6 +19882,7 @@ func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 				v.Attributes = append(v.Attributes, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Long()
@@ -15060,6 +19890,7 @@ func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 			return err
 		}
 		v.AttributesHash = x
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -15104,6 +19935,7 @@ func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 				v.Counters = append(v.Counters, *y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	{
 		{
@@ -15130,8 +19962,8 @@ func getZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 	return nil
 }
 
-// getZ220 解码
-func getZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
+// getZ312 解码
+func getZ312(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15153,6 +19985,7 @@ func getZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 			return err
 		}
 		v.ChatNotificationsEnabled = x
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -15182,6 +20015,7 @@ func getZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -15230,8 +20064,8 @@ func getZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 	return nil
 }
 
-// getZ221 解码
-func getZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error {
+// getZ313 解码
+func getZ313(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15264,6 +20098,7 @@ func getZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error
 			return err
 		}
 		v.RequestedInfoID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -15271,6 +20106,7 @@ func getZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error
 			return err
 		}
 		v.ShippingOptionID = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -15289,12 +20125,13 @@ func getZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error
 			return err
 		}
 		v.TipAmount = x
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ222 解码
-func getZ222(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
+// getZ314 解码
+func getZ314(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -15316,8 +20153,8 @@ func getZ222(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
 	return nil
 }
 
-// getZ223 解码
-func getZ223(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error {
+// getZ315 解码
+func getZ315(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -15387,8 +20224,8 @@ func getZ223(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error
 	return nil
 }
 
-// getZ224 解码
-func getZ224(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts) error {
+// getZ316 解码
+func getZ316(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -15458,8 +20295,8 @@ func getZ224(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts)
 	return nil
 }
 
-// getZ225 解码
-func getZ225(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
+// getZ317 解码
+func getZ317(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -15547,8 +20384,106 @@ func getZ225(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
 	return nil
 }
 
-// getZ226 解码
-func getZ226(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
+// getZ318 解码
+func getZ318(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftUpgradeAttributes) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Attributes = make([]tg.StarGiftAttributeClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.StarGiftAttributeClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Attributes = append(v.Attributes, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ319 解码
+func getZ319(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftUpgradePreview) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.SampleAttributes = make([]tg.StarGiftAttributeClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.StarGiftAttributeClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.SampleAttributes = append(v.SampleAttributes, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Prices = make([]tg.StarGiftUpgradePrice, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.StarGiftUpgradePrice)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Prices = append(v.Prices, *y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NextPrices = make([]tg.StarGiftUpgradePrice, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.StarGiftUpgradePrice)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NextPrices = append(v.NextPrices, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ320 解码
+func getZ320(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -15625,8 +20560,8 @@ func getZ226(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
 	return nil
 }
 
-// getZ227 解码
-func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
+// getZ321 解码
+func getZ321(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15667,6 +20602,7 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 				v.Subscriptions = append(v.Subscriptions, *y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -15674,6 +20610,7 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 			return err
 		}
 		v.SubscriptionsNextOffset = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Long()
@@ -15681,6 +20618,7 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 			return err
 		}
 		v.SubscriptionsMissingBalance = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -15703,6 +20641,7 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 				v.History = append(v.History, *y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.String()
@@ -15710,6 +20649,7 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -15758,8 +20698,8 @@ func getZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 	return nil
 }
 
-// getZ228 解码
-func getZ228(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
+// getZ322 解码
+func getZ322(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15825,12 +20765,13 @@ func getZ228(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ229 解码
-func getZ229(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
+// getZ323 解码
+func getZ323(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -15889,8 +20830,8 @@ func getZ229(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
 	return nil
 }
 
-// getZ230 解码
-func getZ230(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest) error {
+// getZ324 解码
+func getZ324(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15901,6 +20842,7 @@ func getZ230(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest)
 	}
 	if fl0&(1<<0) != 0 {
 		v.Save = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -15927,8 +20869,145 @@ func getZ230(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest)
 	return nil
 }
 
-// getZ231 解码
-func getZ231(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
+// getZ325 解码
+func getZ325(b *bin.Buffer, l Layer, v *tg.PeerSettings) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.ReportSpam = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.AddContact = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.BlockContact = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.ShareContact = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.NeedContactsException = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.ReportGeo = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<7) != 0 {
+		v.Autoarchived = true
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		v.InviteMembers = true
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<10) != 0 {
+		v.RequestChatBroadcast = true
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<11) != 0 {
+		v.BusinessBotPaused = true
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		v.BusinessBotCanReply = true
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GeoDistance = x
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.RequestChatTitle = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.RequestChatDate = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BusinessBotID = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.BusinessBotManageURL = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<14) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ChargePaidMessageStars = x
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<15) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.RegistrationMonth = x
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<16) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.PhoneCountry = x
+		v.Flags.Set(16)
+	}
+	if fl0&(1<<17) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.NameChangeDate = x
+		v.Flags.Set(17)
+	}
+	if fl0&(1<<18) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PhotoChangeDate = x
+		v.Flags.Set(18)
+	}
+	return nil
+}
+
+// getZ326 解码
+func getZ326(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -15954,6 +21033,7 @@ func getZ231(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
 			return err
 		}
 		v.MaxReadID = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -15980,8 +21060,49 @@ func getZ231(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
 	return nil
 }
 
-// getZ232 解码
-func getZ232(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
+// getZ327 解码
+func getZ327(b *bin.Buffer, l Layer, v *tg.PendingSuggestion) error {
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Suggestion = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = *y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Description = *y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.URL = x
+	}
+	return nil
+}
+
+// getZ328 解码
+func getZ328(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -16069,8 +21190,8 @@ func getZ232(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
 	return nil
 }
 
-// getZ233 解码
-func getZ233(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
+// getZ329 解码
+func getZ329(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -16147,8 +21268,8 @@ func getZ233(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
 	return nil
 }
 
-// getZ234 解码
-func getZ234(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
+// getZ330 解码
+func getZ330(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -16239,8 +21360,8 @@ func getZ234(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
 	return nil
 }
 
-// getZ235 解码
-func getZ235(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
+// getZ331 解码
+func getZ331(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -16310,8 +21431,8 @@ func getZ235(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
 	return nil
 }
 
-// getZ236 解码
-func getZ236(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
+// getZ332 解码
+func getZ332(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -16348,8 +21469,70 @@ func getZ236(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
 	return nil
 }
 
-// getZ237 解码
-func getZ237(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
+// getZ333 解码
+func getZ333(b *bin.Buffer, l Layer, v *tg.PhoneSendGroupCallMessageRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputGroupCallClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Call = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.RandomID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AllowPaidStars = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.SendAs = y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ334 解码
+func getZ334(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -16386,8 +21569,8 @@ func getZ237(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
 	return nil
 }
 
-// getZ238 解码
-func getZ238(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
+// getZ335 解码
+func getZ335(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -16435,8 +21618,8 @@ func getZ238(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
 	return nil
 }
 
-// getZ239 解码
-func getZ239(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
+// getZ336 解码
+func getZ336(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -16491,8 +21674,8 @@ func getZ239(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
 	return nil
 }
 
-// getZ240 解码
-func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
+// getZ337 解码
+func getZ337(b *bin.Buffer, l Layer, v *tg.Poll) error {
 	var fl0 uint32
 	{
 		x, err := b.Long()
@@ -16510,33 +21693,43 @@ func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Closed = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.PublicVoters = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.MultipleChoice = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.Quiz = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.OpenAnswers = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.RevotingDisabled = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.ShuffleAnswers = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		v.HideResultsUntilClose = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		v.Creator = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		v.SubscribersOnly = true
+		v.Flags.Set(11)
 	}
 	{
 		x, err := getObj(b, l)
@@ -16577,6 +21770,7 @@ func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 			return err
 		}
 		v.ClosePeriod = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -16584,6 +21778,7 @@ func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 			return err
 		}
 		v.CloseDate = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<12) != 0 {
 		{
@@ -16602,6 +21797,7 @@ func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 				v.CountriesISO2 = append(v.CountriesISO2, x)
 			}
 		}
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Long()
@@ -16613,8 +21809,8 @@ func getZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 	return nil
 }
 
-// getZ241 解码
-func getZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
+// getZ338 解码
+func getZ338(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -16651,6 +21847,7 @@ func getZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -16662,6 +21859,7 @@ func getZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 			return ErrMismatch
 		}
 		v.AddedBy = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -16669,12 +21867,13 @@ func getZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 			return err
 		}
 		v.Date = x
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ242 解码
-func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
+// getZ339 解码
+func getZ339(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -16685,12 +21884,15 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Min = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<6) != 0 {
 		v.HasUnreadVotes = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanViewStats = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -16713,6 +21915,7 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 				v.Results = append(v.Results, *y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -16720,6 +21923,7 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 			return err
 		}
 		v.TotalVoters = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -16742,6 +21946,7 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 				v.RecentVoters = append(v.RecentVoters, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.String()
@@ -16749,6 +21954,7 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 			return err
 		}
 		v.Solution = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<4) != 0 {
 		{
@@ -16771,6 +21977,7 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 				v.SolutionEntities = append(v.SolutionEntities, y)
 			}
 		}
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -16782,12 +21989,13 @@ func getZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 			return ErrMismatch
 		}
 		v.SolutionMedia = y
+		v.Flags.Set(5)
 	}
 	return nil
 }
 
-// getZ243 解码
-func getZ243(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
+// getZ340 解码
+func getZ340(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -16831,6 +22039,7 @@ func getZ243(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -16857,8 +22066,8 @@ func getZ243(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
 	return nil
 }
 
-// getZ244 解码
-func getZ244(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
+// getZ341 解码
+func getZ341(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -16928,8 +22137,8 @@ func getZ244(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
 	return nil
 }
 
-// getZ245 解码
-func getZ245(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
+// getZ342 解码
+func getZ342(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -16944,8 +22153,8 @@ func getZ245(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
 	return nil
 }
 
-// getZ246 解码
-func getZ246(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
+// getZ343 解码
+func getZ343(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -16971,8 +22180,8 @@ func getZ246(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
 	return nil
 }
 
-// getZ247 解码
-func getZ247(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
+// getZ344 解码
+func getZ344(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
 	{
 		x, err := b.String()
 		if err != nil {
@@ -16994,8 +22203,8 @@ func getZ247(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
 	return nil
 }
 
-// getZ248 解码
-func getZ248(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
+// getZ345 解码
+func getZ345(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17006,15 +22215,19 @@ func getZ248(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Resize = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.SingleUse = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Selective = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Persistent = true
+		v.Flags.Set(4)
 	}
 	{
 		{
@@ -17044,12 +22257,13 @@ func getZ248(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
 			return err
 		}
 		v.Placeholder = x
+		v.Flags.Set(3)
 	}
 	return nil
 }
 
-// getZ249 解码
-func getZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
+// getZ346 解码
+func getZ346(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17060,6 +22274,7 @@ func getZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Bool()
@@ -17067,6 +22282,7 @@ func getZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 			return err
 		}
 		v.HasUsername = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -17078,6 +22294,7 @@ func getZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 			return ErrMismatch
 		}
 		v.UserAdminRights = *y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -17089,12 +22306,13 @@ func getZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 			return ErrMismatch
 		}
 		v.BotAdminRights = *y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ250 解码
-func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
+// getZ347 解码
+func getZ347(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17105,9 +22323,11 @@ func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<5) != 0 {
 		v.BotParticipant = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.Bool()
@@ -17115,6 +22335,7 @@ func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 			return err
 		}
 		v.HasUsername = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Bool()
@@ -17122,6 +22343,7 @@ func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 			return err
 		}
 		v.Forum = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -17133,6 +22355,7 @@ func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 			return ErrMismatch
 		}
 		v.UserAdminRights = *y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -17144,12 +22367,13 @@ func getZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 			return ErrMismatch
 		}
 		v.BotAdminRights = *y
+		v.Flags.Set(2)
 	}
 	return nil
 }
 
-// getZ251 解码
-func getZ251(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
+// getZ348 解码
+func getZ348(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17160,9 +22384,11 @@ func getZ251(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Rtl = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Part = true
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -17233,8 +22459,202 @@ func getZ251(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
 	return nil
 }
 
-// getZ252 解码
-func getZ252(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
+// getZ349 解码
+func getZ349(b *bin.Buffer, l Layer, v *tg.SavedStarGift) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.NameHidden = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<5) != 0 {
+		v.Unsaved = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<9) != 0 {
+		v.Refunded = true
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<10) != 0 {
+		v.CanUpgrade = true
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<12) != 0 {
+		v.PinnedToTop = true
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<17) != 0 {
+		v.UpgradeSeparate = true
+		v.Flags.Set(17)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.FromID = y
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MsgID = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.SavedID = x
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ConvertStars = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UpgradeStars = x
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanExportAt = x
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.TransferStars = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanTransferAt = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<14) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanResellAt = x
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<15) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.CollectionID = make([]int, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := b.Int()
+				if err != nil {
+					return err
+				}
+				v.CollectionID = append(v.CollectionID, x)
+			}
+		}
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<16) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.PrepaidUpgradeHash = x
+		v.Flags.Set(16)
+	}
+	if fl0&(1<<18) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.DropOriginalDetailsStars = x
+		v.Flags.Set(18)
+	}
+	if fl0&(1<<19) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GiftNum = x
+		v.Flags.Set(19)
+	}
+	if fl0&(1<<20) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanCraftAt = x
+		v.Flags.Set(20)
+	}
+	return nil
+}
+
+// getZ350 解码
+func getZ350(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -17256,8 +22676,8 @@ func getZ252(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) er
 	return nil
 }
 
-// getZ253 解码
-func getZ253(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
+// getZ351 解码
+func getZ351(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -17279,8 +22699,8 @@ func getZ253(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
 	return nil
 }
 
-// getZ254 解码
-func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
+// getZ352 解码
+func getZ352(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17291,9 +22711,11 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 	}
 	if fl0&(1<<5) != 0 {
 		v.Recommended = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<12) != 0 {
 		v.CanReport = true
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Bytes()
@@ -17344,6 +22766,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -17355,6 +22778,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -17366,6 +22790,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -17377,6 +22802,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return ErrMismatch
 		}
 		v.Color = y
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.String()
@@ -17391,6 +22817,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return err
 		}
 		v.SponsorInfo = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := b.String()
@@ -17398,6 +22825,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return err
 		}
 		v.AdditionalInfo = x
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -17405,6 +22833,7 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return err
 		}
 		v.MinDisplayDuration = x
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -17412,12 +22841,650 @@ func getZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 			return err
 		}
 		v.MaxDisplayDuration = x
+		v.Flags.Set(15)
 	}
 	return nil
 }
 
-// getZ255 解码
-func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
+// getZ353 解码
+func getZ353(b *bin.Buffer, l Layer, v *tg.StarGift) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Limited = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.SoldOut = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Birthday = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<7) != 0 {
+		v.RequirePremium = true
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		v.LimitedPerUser = true
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<10) != 0 {
+		v.PeerColorAvailable = true
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<11) != 0 {
+		v.Auction = true
+		v.Flags.Set(11)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Sticker = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Stars = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AvailabilityRemains = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AvailabilityTotal = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.AvailabilityResale = x
+		v.Flags.Set(4)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ConvertStars = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.FirstSaleDate = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.LastSaleDate = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UpgradeStars = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ResellMinStars = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Title = x
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ReleasedBy = y
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PerUserTotal = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PerUserRemains = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.LockedUntilDate = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.AuctionSlug = x
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GiftsPerRound = x
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AuctionStartDate = x
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.UpgradeVariants = x
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.StarGiftBackground)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Background = *y
+		v.Flags.Set(13)
+	}
+	return nil
+}
+
+// getZ354 解码
+func getZ354(b *bin.Buffer, l Layer, v *tg.StarGiftActiveAuctionState) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftAuctionStateClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.State = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.StarGiftAuctionUserState)
+		if !ok {
+			return ErrMismatch
+		}
+		v.UserState = *y
+	}
+	return nil
+}
+
+// getZ355 解码
+func getZ355(b *bin.Buffer, l Layer, v *tg.StarGiftAttributeOriginalDetails) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.SenderID = y
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.RecipientID = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ356 解码
+func getZ356(b *bin.Buffer, l Layer, v *tg.StarGiftAuctionAcquiredGift) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.NameHidden = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BidAmount = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Round = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Pos = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GiftNum = x
+		v.Flags.Set(2)
+	}
+	return nil
+}
+
+// getZ357 解码
+func getZ357(b *bin.Buffer, l Layer, v *tg.StarGiftUnique) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<6) != 0 {
+		v.RequirePremium = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		v.ResaleTonOnly = true
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<9) != 0 {
+		v.ThemeAvailable = true
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<14) != 0 {
+		v.Burned = true
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<15) != 0 {
+		v.Crafted = true
+		v.Flags.Set(15)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.GiftID = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Title = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Slug = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Num = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.OwnerID = y
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.OwnerName = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.OwnerAddress = x
+		v.Flags.Set(2)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Attributes = make([]tg.StarGiftAttributeClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.StarGiftAttributeClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Attributes = append(v.Attributes, y)
+			}
+		}
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AvailabilityIssued = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AvailabilityTotal = x
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.GiftAddress = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.ResellAmount = make([]tg.StarsAmountClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.StarsAmountClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.ResellAmount = append(v.ResellAmount, y)
+			}
+		}
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ReleasedBy = y
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ValueAmount = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ValueCurrency = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ValueUsdAmount = x
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<10) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ThemePeer = y
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<11) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerColorClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.PeerColor = y
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.HostID = y
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.OfferMinStars = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<16) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CraftChancePermille = x
+		v.Flags.Set(16)
+	}
+	return nil
+}
+
+// getZ358 解码
+func getZ358(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17428,45 +23495,59 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.Refund = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Pending = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Failed = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<10) != 0 {
 		v.Gift = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		v.Reaction = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<18) != 0 {
 		v.StargiftUpgrade = true
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<21) != 0 {
 		v.BusinessTransfer = true
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<22) != 0 {
 		v.StargiftResale = true
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<24) != 0 {
 		v.PostsSearch = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		v.StargiftPrepaidUpgrade = true
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		v.StargiftDropOriginalDetails = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.PhonegroupMessage = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.StargiftAuctionBid = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.Offer = true
+		v.Flags.Set(29)
 	}
 	{
 		x, err := b.String()
@@ -17510,6 +23591,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -17517,6 +23599,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -17528,6 +23611,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -17535,6 +23619,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.TransactionDate = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.String()
@@ -17542,6 +23627,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.TransactionURL = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.Bytes()
@@ -17549,6 +23635,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.BotPayload = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := b.Int()
@@ -17556,6 +23643,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.MsgID = x
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		{
@@ -17578,6 +23666,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 				v.ExtendedMedia = append(v.ExtendedMedia, y)
 			}
 		}
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Int()
@@ -17585,6 +23674,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.SubscriptionPeriod = x
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := b.Int()
@@ -17592,6 +23682,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.GiveawayPostID = x
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -17603,6 +23694,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return ErrMismatch
 		}
 		v.Stargift = y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := b.Int()
@@ -17610,6 +23702,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.FloodskipNumber = x
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.Int()
@@ -17617,6 +23710,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.StarrefCommissionPermille = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -17628,6 +23722,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return ErrMismatch
 		}
 		v.StarrefPeer = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -17639,6 +23734,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return ErrMismatch
 		}
 		v.StarrefAmount = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<19) != 0 {
 		x, err := b.Int()
@@ -17646,6 +23742,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.PaidMessages = x
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := b.Int()
@@ -17653,6 +23750,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.PremiumGiftMonths = x
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := b.Int()
@@ -17660,6 +23758,7 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.AdsProceedsFromDate = x
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := b.Int()
@@ -17667,12 +23766,13 @@ func getZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 			return err
 		}
 		v.AdsProceedsToDate = x
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ256 解码
-func getZ256(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
+// getZ359 解码
+func getZ359(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -17907,8 +24007,8 @@ func getZ256(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
 	return nil
 }
 
-// getZ257 解码
-func getZ257(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
+// getZ360 解码
+func getZ360(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -17952,6 +24052,7 @@ func getZ257(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -18000,8 +24101,8 @@ func getZ257(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
 	return nil
 }
 
-// getZ258 解码
-func getZ258(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
+// getZ361 解码
+func getZ361(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18012,6 +24113,7 @@ func getZ258(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.HasMore = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -18107,8 +24209,8 @@ func getZ258(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
 	return nil
 }
 
-// getZ259 解码
-func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
+// getZ362 解码
+func getZ362(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18145,6 +24247,7 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -18167,6 +24270,7 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 				v.MediaAreas = append(v.MediaAreas, y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -18174,6 +24278,7 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 			return err
 		}
 		v.Caption = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -18196,6 +24301,7 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		{
@@ -18218,6 +24324,7 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 				v.PrivacyRules = append(v.PrivacyRules, y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -18229,12 +24336,13 @@ func getZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 			return ErrMismatch
 		}
 		v.Music = y
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ260 解码
-func getZ260(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
+// getZ363 解码
+func getZ363(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18278,6 +24386,7 @@ func getZ260(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -18326,8 +24435,8 @@ func getZ260(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
 	return nil
 }
 
-// getZ261 解码
-func getZ261(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
+// getZ364 解码
+func getZ364(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -18386,8 +24495,8 @@ func getZ261(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
 	return nil
 }
 
-// getZ262 解码
-func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
+// getZ365 解码
+func getZ365(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18398,12 +24507,15 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.Pinned = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<7) != 0 {
 		v.FwdModified = true
+		v.Flags.Set(7)
 	}
 	{
 		x, err := getObj(b, l)
@@ -18448,6 +24560,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 				v.MediaAreas = append(v.MediaAreas, y)
 			}
 		}
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := b.String()
@@ -18455,6 +24568,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 			return err
 		}
 		v.Caption = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -18477,6 +24591,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -18513,6 +24628,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 			return err
 		}
 		v.Period = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -18524,6 +24640,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 			return ErrMismatch
 		}
 		v.FwdFromID = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -18531,6 +24648,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 			return err
 		}
 		v.FwdFromStory = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<8) != 0 {
 		{
@@ -18549,6 +24667,7 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 				v.Albums = append(v.Albums, x)
 			}
 		}
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -18560,12 +24679,125 @@ func getZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 			return ErrMismatch
 		}
 		v.Music = y
+		v.Flags.Set(9)
 	}
 	return nil
 }
 
-// getZ263 解码
-func getZ263(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
+// getZ366 解码
+func getZ366(b *bin.Buffer, l Layer, v *tg.StoriesStartLiveRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<2) != 0 {
+		v.Pinned = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<4) != 0 {
+		v.Noforwards = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.RtmpStream = true
+		v.Flags.Set(5)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Caption = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(1)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.PrivacyRules = make([]tg.InputPrivacyRuleClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.InputPrivacyRuleClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.PrivacyRules = append(v.PrivacyRules, y)
+			}
+		}
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.RandomID = x
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := b.Bool()
+		if err != nil {
+			return err
+		}
+		v.MessagesEnabled = x
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.SendPaidMessagesStars = x
+		v.Flags.Set(7)
+	}
+	return nil
+}
+
+// getZ367 解码
+func getZ367(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18620,6 +24852,7 @@ func getZ263(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
 				v.PinnedToTop = append(v.PinnedToTop, x)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -18668,8 +24901,8 @@ func getZ263(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
 	return nil
 }
 
-// getZ264 解码
-func getZ264(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
+// getZ368 解码
+func getZ368(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18757,12 +24990,13 @@ func getZ264(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ265 解码
-func getZ265(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
+// getZ369 解码
+func getZ369(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -18810,8 +25044,8 @@ func getZ265(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
 	return nil
 }
 
-// getZ266 解码
-func getZ266(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
+// getZ370 解码
+func getZ370(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18920,12 +25154,13 @@ func getZ266(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ267 解码
-func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
+// getZ371 解码
+func getZ371(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -18936,30 +25171,39 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 	}
 	if fl0&(1<<5) != 0 {
 		v.Pinned = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Public = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.CloseFriends = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Min = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		v.Edited = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Contacts = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		v.SelectedContacts = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<16) != 0 {
 		v.Out = true
+		v.Flags.Set(16)
 	}
 	{
 		x, err := b.Int()
@@ -18985,6 +25229,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return ErrMismatch
 		}
 		v.FromID = y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -18996,6 +25241,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return ErrMismatch
 		}
 		v.FwdFrom = *y
+		v.Flags.Set(17)
 	}
 	{
 		x, err := b.Int()
@@ -19010,6 +25256,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return err
 		}
 		v.Caption = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -19032,6 +25279,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19065,6 +25313,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 				v.MediaAreas = append(v.MediaAreas, y)
 			}
 		}
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<2) != 0 {
 		{
@@ -19087,6 +25336,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 				v.Privacy = append(v.Privacy, y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -19098,6 +25348,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return ErrMismatch
 		}
 		v.Views = *y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -19109,6 +25360,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return ErrMismatch
 		}
 		v.SentReaction = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<19) != 0 {
 		{
@@ -19127,6 +25379,7 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 				v.Albums = append(v.Albums, x)
 			}
 		}
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := getObj(b, l)
@@ -19138,12 +25391,13 @@ func getZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 			return ErrMismatch
 		}
 		v.Music = y
+		v.Flags.Set(20)
 	}
 	return nil
 }
 
-// getZ268 解码
-func getZ268(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
+// getZ372 解码
+func getZ372(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19158,8 +25412,8 @@ func getZ268(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
 	return nil
 }
 
-// getZ269 解码
-func getZ269(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
+// getZ373 解码
+func getZ373(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19185,8 +25439,8 @@ func getZ269(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
 	return nil
 }
 
-// getZ270 解码
-func getZ270(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
+// getZ374 解码
+func getZ374(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19197,9 +25451,11 @@ func getZ270(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Blocked = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.BlockedMyStoriesFrom = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19215,8 +25471,8 @@ func getZ270(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
 	return nil
 }
 
-// getZ271 解码
-func getZ271(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
+// getZ375 解码
+func getZ375(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19227,9 +25483,11 @@ func getZ271(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Blocked = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.BlockedMyStoriesFrom = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19256,8 +25514,622 @@ func getZ271(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
 	return nil
 }
 
-// getZ272 解码
-func getZ272(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
+// getZ376 解码
+func getZ376(b *bin.Buffer, l Layer, v *tg.TextAnchor) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Name = x
+	}
+	return nil
+}
+
+// getZ377 解码
+func getZ377(b *bin.Buffer, l Layer, v *tg.TextAutoEmail) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ378 解码
+func getZ378(b *bin.Buffer, l Layer, v *tg.TextAutoPhone) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ379 解码
+func getZ379(b *bin.Buffer, l Layer, v *tg.TextAutoURL) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ380 解码
+func getZ380(b *bin.Buffer, l Layer, v *tg.TextBankCard) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ381 解码
+func getZ381(b *bin.Buffer, l Layer, v *tg.TextBold) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ382 解码
+func getZ382(b *bin.Buffer, l Layer, v *tg.TextBotCommand) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ383 解码
+func getZ383(b *bin.Buffer, l Layer, v *tg.TextCashtag) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ384 解码
+func getZ384(b *bin.Buffer, l Layer, v *tg.TextConcat) error {
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Texts = make([]tg.RichTextClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.RichTextClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Texts = append(v.Texts, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ385 解码
+func getZ385(b *bin.Buffer, l Layer, v *tg.TextDate) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Relative = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.ShortTime = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.LongTime = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.ShortDate = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.LongDate = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.DayOfWeek = true
+		v.Flags.Set(5)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	return nil
+}
+
+// getZ386 解码
+func getZ386(b *bin.Buffer, l Layer, v *tg.TextDiff) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.OldText = y
+	}
+	return nil
+}
+
+// getZ387 解码
+func getZ387(b *bin.Buffer, l Layer, v *tg.TextEmail) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Email = x
+	}
+	return nil
+}
+
+// getZ388 解码
+func getZ388(b *bin.Buffer, l Layer, v *tg.TextFixed) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ389 解码
+func getZ389(b *bin.Buffer, l Layer, v *tg.TextHashtag) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ390 解码
+func getZ390(b *bin.Buffer, l Layer, v *tg.TextItalic) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ391 解码
+func getZ391(b *bin.Buffer, l Layer, v *tg.TextMarked) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ392 解码
+func getZ392(b *bin.Buffer, l Layer, v *tg.TextMention) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ393 解码
+func getZ393(b *bin.Buffer, l Layer, v *tg.TextMentionName) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UserID = x
+	}
+	return nil
+}
+
+// getZ394 解码
+func getZ394(b *bin.Buffer, l Layer, v *tg.TextPhone) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Phone = x
+	}
+	return nil
+}
+
+// getZ395 解码
+func getZ395(b *bin.Buffer, l Layer, v *tg.TextSpoiler) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ396 解码
+func getZ396(b *bin.Buffer, l Layer, v *tg.TextStrike) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ397 解码
+func getZ397(b *bin.Buffer, l Layer, v *tg.TextSubscript) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ398 解码
+func getZ398(b *bin.Buffer, l Layer, v *tg.TextSuperscript) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ399 解码
+func getZ399(b *bin.Buffer, l Layer, v *tg.TextUnderline) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	return nil
+}
+
+// getZ400 解码
+func getZ400(b *bin.Buffer, l Layer, v *tg.TextURL) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.URL = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.WebpageID = x
+	}
+	return nil
+}
+
+// getZ401 解码
+func getZ401(b *bin.Buffer, l Layer, v *tg.TextWithEntities) error {
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Text = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ402 解码
+func getZ402(b *bin.Buffer, l Layer, v *tg.TodoItem) error {
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = *y
+	}
+	return nil
+}
+
+// getZ403 解码
+func getZ403(b *bin.Buffer, l Layer, v *tg.TodoList) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.OthersCanAppend = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.OthersCanComplete = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = *y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.List = make([]tg.TodoItem, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.TodoItem)
+				if !ok {
+					return ErrMismatch
+				}
+				v.List = append(v.List, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ404 解码
+func getZ404(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19294,6 +26166,7 @@ func getZ272(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyToMessage = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -19305,8 +26178,8 @@ func getZ272(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
 	return nil
 }
 
-// getZ273 解码
-func getZ273(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
+// getZ405 解码
+func getZ405(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19354,6 +26227,7 @@ func getZ273(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
 				v.ReferenceMessages = append(v.ReferenceMessages, y)
 			}
 		}
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -19365,8 +26239,8 @@ func getZ273(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
 	return nil
 }
 
-// getZ274 解码
-func getZ274(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
+// getZ406 解码
+func getZ406(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19403,6 +26277,7 @@ func getZ274(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyToMessage = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -19414,8 +26289,8 @@ func getZ274(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
 	return nil
 }
 
-// getZ275 解码
-func getZ275(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error {
+// getZ407 解码
+func getZ407(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19466,6 +26341,7 @@ func getZ275(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error
 			return ErrMismatch
 		}
 		v.ReplyToMessage = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.Long()
@@ -19480,12 +26356,13 @@ func getZ275(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error
 			return err
 		}
 		v.Data = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ276 解码
-func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
+// getZ408 解码
+func getZ408(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19496,6 +26373,7 @@ func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.ViaChatlist = true
+		v.Flags.Set(3)
 	}
 	{
 		x, err := b.Long()
@@ -19535,6 +26413,7 @@ func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 			return ErrMismatch
 		}
 		v.PrevParticipant = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -19546,6 +26425,7 @@ func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 			return ErrMismatch
 		}
 		v.NewParticipant = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -19557,6 +26437,7 @@ func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 			return ErrMismatch
 		}
 		v.Invite = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.Int()
@@ -19568,8 +26449,36 @@ func getZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 	return nil
 }
 
-// getZ277 解码
-func getZ277(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
+// getZ409 解码
+func getZ409(b *bin.Buffer, l Layer, v *tg.UpdateChannelTooLong) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ChannelID = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Pts = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ410 解码
+func getZ410(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19591,6 +26500,7 @@ func getZ277(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19617,8 +26527,8 @@ func getZ277(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
 	return nil
 }
 
-// getZ278 解码
-func getZ278(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
+// getZ411 解码
+func getZ411(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -19654,8 +26564,8 @@ func getZ278(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
 	return nil
 }
 
-// getZ279 解码
-func getZ279(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
+// getZ412 解码
+func getZ412(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -19688,8 +26598,40 @@ func getZ279(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
 	return nil
 }
 
-// getZ280 解码
-func getZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
+// getZ413 解码
+func getZ413(b *bin.Buffer, l Layer, v *tg.UpdateDialogFilter) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DialogFilterClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Filter = y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ414 解码
+func getZ414(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19715,6 +26657,7 @@ func getZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -19726,6 +26669,7 @@ func getZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 			return ErrMismatch
 		}
 		v.SavedPeerID = y
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19741,8 +26685,8 @@ func getZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 	return nil
 }
 
-// getZ281 解码
-func getZ281(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
+// getZ415 解码
+func getZ415(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19771,8 +26715,8 @@ func getZ281(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
 	return nil
 }
 
-// getZ282 解码
-func getZ282(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
+// getZ416 解码
+func getZ416(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19787,8 +26731,8 @@ func getZ282(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
 	return nil
 }
 
-// getZ283 解码
-func getZ283(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
+// getZ417 解码
+func getZ417(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19817,8 +26761,35 @@ func getZ283(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
 	return nil
 }
 
-// getZ284 解码
-func getZ284(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
+// getZ418 解码
+func getZ418(b *bin.Buffer, l Layer, v *tg.UpdateGroupCallMessage) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputGroupCallClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Call = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.GroupCallMessage)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+	}
+	return nil
+}
+
+// getZ419 解码
+func getZ419(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19862,8 +26833,8 @@ func getZ284(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
 	return nil
 }
 
-// getZ285 解码
-func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
+// getZ420 解码
+func getZ420(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -19882,6 +26853,7 @@ func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -19889,6 +26861,7 @@ func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 			return err
 		}
 		v.MsgID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -19896,6 +26869,7 @@ func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(2)
 	}
 	{
 		x, err := b.Long()
@@ -19914,6 +26888,7 @@ func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 			return ErrMismatch
 		}
 		v.Poll = *y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -19929,8 +26904,8 @@ func getZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 	return nil
 }
 
-// getZ286 解码
-func getZ286(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
+// getZ421 解码
+func getZ421(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19959,8 +26934,8 @@ func getZ286(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
 	return nil
 }
 
-// getZ287 解码
-func getZ287(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
+// getZ422 解码
+func getZ422(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -19975,8 +26950,8 @@ func getZ287(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
 	return nil
 }
 
-// getZ288 解码
-func getZ288(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
+// getZ423 解码
+func getZ423(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20005,8 +26980,8 @@ func getZ288(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
 	return nil
 }
 
-// getZ289 解码
-func getZ289(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
+// getZ424 解码
+func getZ424(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20021,8 +26996,35 @@ func getZ289(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
 	return nil
 }
 
-// getZ290 解码
-func getZ290(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
+// getZ425 解码
+func getZ425(b *bin.Buffer, l Layer, v *tg.UpdatePeerSettings) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PeerSettings)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Settings = *y
+	}
+	return nil
+}
+
+// getZ426 解码
+func getZ426(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20037,8 +27039,8 @@ func getZ290(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
 	return nil
 }
 
-// getZ291 解码
-func getZ291(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
+// getZ427 解码
+func getZ427(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20053,8 +27055,8 @@ func getZ291(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
 	return nil
 }
 
-// getZ292 解码
-func getZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
+// getZ428 解码
+func getZ428(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20065,9 +27067,11 @@ func getZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Popup = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -20075,6 +27079,7 @@ func getZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 			return err
 		}
 		v.InboxDate = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.String()
@@ -20126,8 +27131,8 @@ func getZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 	return nil
 }
 
-// getZ293 解码
-func getZ293(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
+// getZ429 解码
+func getZ429(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20149,8 +27154,8 @@ func getZ293(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
 	return nil
 }
 
-// getZ294 解码
-func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
+// getZ430 解码
+func getZ430(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20161,15 +27166,19 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Out = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Mentioned = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MediaUnread = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Silent = true
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.Int()
@@ -20230,6 +27239,7 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 			return ErrMismatch
 		}
 		v.FwdFrom = *y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Long()
@@ -20237,6 +27247,7 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 			return err
 		}
 		v.ViaBotID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -20248,6 +27259,7 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -20270,6 +27282,7 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := b.Int()
@@ -20277,12 +27290,13 @@ func getZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(25)
 	}
 	return nil
 }
 
-// getZ295 解码
-func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
+// getZ431 解码
+func getZ431(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20293,15 +27307,19 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Out = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<4) != 0 {
 		v.Mentioned = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MediaUnread = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Silent = true
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.Int()
@@ -20355,6 +27373,7 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 			return ErrMismatch
 		}
 		v.FwdFrom = *y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Long()
@@ -20362,6 +27381,7 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 			return err
 		}
 		v.ViaBotID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -20373,6 +27393,7 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -20395,6 +27416,7 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := b.Int()
@@ -20402,12 +27424,13 @@ func getZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(25)
 	}
 	return nil
 }
 
-// getZ296 解码
-func getZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
+// getZ432 解码
+func getZ432(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20418,6 +27441,7 @@ func getZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 	}
 	if fl0&(1<<1) != 0 {
 		v.Out = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Int()
@@ -20457,6 +27481,7 @@ func getZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -20479,6 +27504,7 @@ func getZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := b.Int()
@@ -20486,12 +27512,13 @@ func getZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(25)
 	}
 	return nil
 }
 
-// getZ297 解码
-func getZ297(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
+// getZ433 解码
+func getZ433(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20517,8 +27544,8 @@ func getZ297(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
 	return nil
 }
 
-// getZ298 解码
-func getZ298(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
+// getZ434 解码
+func getZ434(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -20565,8 +27592,8 @@ func getZ298(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
 	return nil
 }
 
-// getZ299 解码
-func getZ299(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
+// getZ435 解码
+func getZ435(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20588,6 +27615,7 @@ func getZ299(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := getObj(b, l)
@@ -20603,8 +27631,8 @@ func getZ299(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
 	return nil
 }
 
-// getZ300 解码
-func getZ300(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
+// getZ436 解码
+func getZ436(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -20633,8 +27661,8 @@ func getZ300(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
 	return nil
 }
 
-// getZ301 解码
-func getZ301(b *bin.Buffer, l Layer, v *tg.Updates) error {
+// getZ437 解码
+func getZ437(b *bin.Buffer, l Layer, v *tg.Updates) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -20718,8 +27746,8 @@ func getZ301(b *bin.Buffer, l Layer, v *tg.Updates) error {
 	return nil
 }
 
-// getZ302 解码
-func getZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
+// getZ438 解码
+func getZ438(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20730,6 +27758,7 @@ func getZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Final = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -20744,6 +27773,7 @@ func getZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 			return err
 		}
 		v.Timeout = x
+		v.Flags.Set(1)
 	}
 	{
 		{
@@ -20836,8 +27866,8 @@ func getZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 	return nil
 }
 
-// getZ303 解码
-func getZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
+// getZ439 解码
+func getZ439(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -20848,6 +27878,7 @@ func getZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) erro
 	}
 	if fl0&(1<<0) != 0 {
 		v.Final = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -20855,6 +27886,7 @@ func getZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) erro
 			return err
 		}
 		v.Timeout = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -20936,8 +27968,8 @@ func getZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) erro
 	return nil
 }
 
-// getZ304 解码
-func getZ304(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
+// getZ440 解码
+func getZ440(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -21062,8 +28094,8 @@ func getZ304(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
 	return nil
 }
 
-// getZ305 解码
-func getZ305(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
+// getZ441 解码
+func getZ441(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -21188,8 +28220,8 @@ func getZ305(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
 	return nil
 }
 
-// getZ306 解码
-func getZ306(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
+// getZ442 解码
+func getZ442(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -21280,8 +28312,8 @@ func getZ306(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
 	return nil
 }
 
-// getZ307 解码
-func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
+// getZ443 解码
+func getZ443(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -21292,15 +28324,19 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.RequestWriteAccess = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.RequestPhoneNumber = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MatchCodesFirst = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.IsApp = true
+		v.Flags.Set(6)
 	}
 	{
 		x, err := getObj(b, l)
@@ -21326,6 +28362,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Browser = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -21333,6 +28370,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Platform = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -21340,6 +28378,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.IP = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -21347,6 +28386,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Region = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -21365,6 +28405,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 				v.MatchCodes = append(v.MatchCodes, x)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Long()
@@ -21372,6 +28413,7 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.UserIDHint = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.String()
@@ -21379,12 +28421,13 @@ func getZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.VerifiedAppName = x
+		v.Flags.Set(7)
 	}
 	return nil
 }
 
-// getZ308 解码
-func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
+// getZ444 解码
+func getZ444(b *bin.Buffer, l Layer, v *tg.User) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -21396,57 +28439,75 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 	}
 	if fl0&(1<<10) != 0 {
 		v.Self = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		v.Contact = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.MutualContact = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		v.Deleted = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Bot = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		v.BotChatHistory = true
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		v.BotNochats = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		v.Verified = true
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		v.Restricted = true
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<20) != 0 {
 		v.Min = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<21) != 0 {
 		v.BotInlineGeo = true
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<23) != 0 {
 		v.Support = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<24) != 0 {
 		v.Scam = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		v.ApplyMinPhoto = true
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		v.Fake = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.BotAttachMenu = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.Premium = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.AttachMenuEnabled = true
+		v.Flags.Set(29)
 	}
 	{
 		x, err := b.Uint32()
@@ -21457,39 +28518,51 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 	}
 	if fl1&(1<<1) != 0 {
 		v.BotCanEdit = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.CloseFriend = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.StoriesHidden = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<4) != 0 {
 		v.StoriesUnavailable = true
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<10) != 0 {
 		v.ContactRequirePremium = true
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<11) != 0 {
 		v.BotBusiness = true
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<13) != 0 {
 		v.BotHasMainApp = true
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<16) != 0 {
 		v.BotForumView = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<17) != 0 {
 		v.BotForumCanManageTopics = true
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		v.BotCanManageBots = true
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<19) != 0 {
 		v.BotGuestchat = true
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<20) != 0 {
 		v.BotGuard = true
+		v.Flags2.Set(20)
 	}
 	{
 		x, err := b.Long()
@@ -21504,6 +28577,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.AccessHash = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -21511,6 +28585,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.FirstName = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -21518,6 +28593,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.LastName = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -21525,6 +28601,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.Username = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.String()
@@ -21532,6 +28609,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.Phone = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -21543,6 +28621,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -21554,6 +28633,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.Status = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Int()
@@ -21561,6 +28641,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.BotInfoVersion = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<18) != 0 {
 		{
@@ -21583,6 +28664,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 				v.RestrictionReason = append(v.RestrictionReason, *y)
 			}
 		}
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<19) != 0 {
 		x, err := b.String()
@@ -21590,6 +28672,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.BotInlinePlaceholder = x
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := b.String()
@@ -21597,6 +28680,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.LangCode = x
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<30) != 0 {
 		x, err := getObj(b, l)
@@ -21608,6 +28692,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.EmojiStatus = y
+		v.Flags.Set(30)
 	}
 	if fl1&(1<<0) != 0 {
 		{
@@ -21630,6 +28715,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 				v.Usernames = append(v.Usernames, *y)
 			}
 		}
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -21641,6 +28727,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.StoriesMaxID = *y
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -21652,6 +28739,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.Color = y
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -21663,6 +28751,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return ErrMismatch
 		}
 		v.ProfileColor = y
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<12) != 0 {
 		x, err := b.Int()
@@ -21670,6 +28759,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.BotActiveUsers = x
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		x, err := b.Long()
@@ -21677,6 +28767,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.BotVerificationIcon = x
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		x, err := b.Long()
@@ -21684,6 +28775,7 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := b.Long()
@@ -21691,12 +28783,13 @@ func getZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 			return err
 		}
 		v.LinkedCommunityID = x
+		v.Flags2.Set(21)
 	}
 	return nil
 }
 
-// getZ309 解码
-func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
+// getZ445 解码
+func getZ445(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -21708,42 +28801,55 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Blocked = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<4) != 0 {
 		v.PhoneCallsAvailable = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.PhoneCallsPrivate = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanPinMessage = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<12) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		v.VideoCallsAvailable = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<20) != 0 {
 		v.VoiceMessagesForbidden = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<23) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<26) != 0 {
 		v.StoriesPinnedAvailable = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.BlockedMyStoriesFrom = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.WallpaperOverridden = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.ContactRequirePremium = true
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		v.ReadDatesPrivate = true
+		v.Flags.Set(30)
 	}
 	{
 		x, err := b.Uint32()
@@ -21754,24 +28860,31 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	}
 	if fl1&(1<<7) != 0 {
 		v.SponsoredEnabled = true
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<9) != 0 {
 		v.CanViewRevenue = true
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		v.BotCanManageEmojiStatus = true
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<16) != 0 {
 		v.DisplayGiftsButton = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<23) != 0 {
 		v.NoforwardsMyEnabled = true
+		v.Flags2.Set(23)
 	}
 	if fl1&(1<<24) != 0 {
 		v.NoforwardsPeerEnabled = true
+		v.Flags2.Set(24)
 	}
 	if fl1&(1<<26) != 0 {
 		v.UnofficialSecurityRisk = true
+		v.Flags2.Set(26)
 	}
 	{
 		x, err := b.Long()
@@ -21786,6 +28899,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.About = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -21808,6 +28922,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.PersonalPhoto = y
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -21819,6 +28934,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.ProfilePhoto = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -21830,6 +28946,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.FallbackPhoto = y
+		v.Flags.Set(22)
 	}
 	{
 		x, err := getObj(b, l)
@@ -21852,6 +28969,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotInfo = *y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -21859,6 +28977,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(6)
 	}
 	{
 		x, err := b.Int()
@@ -21873,6 +28992,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Int()
@@ -21880,6 +29000,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -21891,6 +29012,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Theme = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.String()
@@ -21898,6 +29020,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PrivateForwardName = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -21909,6 +29032,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotGroupAdminRights = *y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -21920,6 +29044,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotBroadcastAdminRights = *y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := getObj(b, l)
@@ -21931,6 +29056,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Wallpaper = y
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := getObj(b, l)
@@ -21942,6 +29068,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Stories = *y
+		v.Flags.Set(25)
 	}
 	if fl1&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -21953,6 +29080,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessWorkHours = *y
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -21964,6 +29092,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessLocation = *y
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -21975,6 +29104,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessGreetingMessage = *y
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -21986,6 +29116,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessAwayMessage = *y
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -21997,6 +29128,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessIntro = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -22008,6 +29140,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Birthday = *y
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		x, err := b.Long()
@@ -22015,6 +29148,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PersonalChannelID = x
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<6) != 0 {
 		x, err := b.Int()
@@ -22022,6 +29156,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PersonalChannelMessage = x
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := b.Int()
@@ -22029,6 +29164,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.StargiftsCount = x
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<11) != 0 {
 		x, err := getObj(b, l)
@@ -22040,6 +29176,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarrefProgram = *y
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<12) != 0 {
 		x, err := getObj(b, l)
@@ -22051,6 +29188,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		x, err := b.Long()
@@ -22058,6 +29196,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -22069,6 +29208,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.DisallowedGifts = *y
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -22080,6 +29220,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarsRating = *y
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -22091,6 +29232,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarsMyPendingRating = *y
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Int()
@@ -22098,6 +29240,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.StarsMyPendingRatingDate = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<20) != 0 {
 		x, err := getObj(b, l)
@@ -22109,6 +29252,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.MainTab = y
+		v.Flags2.Set(20)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := getObj(b, l)
@@ -22120,6 +29264,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.SavedMusic = y
+		v.Flags2.Set(21)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -22131,6 +29276,7 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Note = *y
+		v.Flags2.Set(22)
 	}
 	if fl1&(1<<25) != 0 {
 		x, err := b.Long()
@@ -22138,12 +29284,13 @@ func getZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.BotManagerID = x
+		v.Flags2.Set(25)
 	}
 	return nil
 }
 
-// getZ310 解码
-func getZ310(b *bin.Buffer, l Layer, v *tg.Username) error {
+// getZ446 解码
+func getZ446(b *bin.Buffer, l Layer, v *tg.Username) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -22154,9 +29301,11 @@ func getZ310(b *bin.Buffer, l Layer, v *tg.Username) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Editable = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Active = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.String()
@@ -22168,8 +29317,8 @@ func getZ310(b *bin.Buffer, l Layer, v *tg.Username) error {
 	return nil
 }
 
-// getZ311 解码
-func getZ311(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
+// getZ447 解码
+func getZ447(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
 	{
 		x, err := getObj(b, l)
 		if err != nil {
@@ -22228,8 +29377,8 @@ func getZ311(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
 	return nil
 }
 
-// getZ312 解码
-func getZ312(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
+// getZ448 解码
+func getZ448(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -22255,8 +29404,8 @@ func getZ312(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
 	return nil
 }
 
-// getZ313 解码
-func getZ313(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
+// getZ449 解码
+func getZ449(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -22289,8 +29438,8 @@ func getZ313(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
 	return nil
 }
 
-// getZ314 解码
-func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
+// getZ450 解码
+func getZ450(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -22301,9 +29450,11 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 	}
 	if fl0&(1<<13) != 0 {
 		v.HasLargeMedia = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<14) != 0 {
 		v.VideoCoverPhoto = true
+		v.Flags.Set(14)
 	}
 	{
 		x, err := b.Long()
@@ -22339,6 +29490,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.Type = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.String()
@@ -22346,6 +29498,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.SiteName = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -22353,6 +29506,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.Title = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := b.String()
@@ -22360,6 +29514,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -22371,6 +29526,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return ErrMismatch
 		}
 		v.Photo = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.String()
@@ -22378,6 +29534,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.EmbedURL = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.String()
@@ -22385,6 +29542,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.EmbedType = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -22392,6 +29550,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.EmbedWidth = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -22399,6 +29558,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.EmbedHeight = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.Int()
@@ -22406,6 +29566,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.Duration = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := b.String()
@@ -22413,6 +29574,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return err
 		}
 		v.Author = x
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -22424,6 +29586,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return ErrMismatch
 		}
 		v.Document = y
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := getObj(b, l)
@@ -22435,6 +29598,7 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 			return ErrMismatch
 		}
 		v.CachedPage = *y
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<12) != 0 {
 		{
@@ -22457,12 +29621,36 @@ func getZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 				v.Attributes = append(v.Attributes, y)
 			}
 		}
+		v.Flags.Set(12)
 	}
 	return nil
 }
 
-// getZ315 解码
-func getZ315(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
+// getZ451 解码
+func getZ451(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStarGiftAuction) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.EndDate = x
+	}
+	return nil
+}
+
+// getZ452 解码
+func getZ452(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -22499,12 +29687,29 @@ func getZ315(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
 			return ErrMismatch
 		}
 		v.Story = y
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ316 解码
-func getZ316(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) error {
+// getZ453 解码
+func getZ453(b *bin.Buffer, l Layer, v *tg.WebPageAttributeUniqueStarGift) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	return nil
+}
+
+// getZ454 解码
+func getZ454(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) error {
 	{
 		x, err := b.Int()
 		if err != nil {
@@ -22522,8 +29727,8 @@ func getZ316(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) erro
 	return nil
 }
 
-// getZ317 解码
-func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// getZ455 解码
+func getZ455(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -22535,27 +29740,35 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.CanViewParticipants = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.CanSetUsername = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanSetStickers = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		v.HiddenPrehistory = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<16) != 0 {
 		v.CanSetLocation = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		v.CanViewStats = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<22) != 0 {
 		v.Blocked = true
+		v.Flags.Set(22)
 	}
 	{
 		x, err := b.Uint32()
@@ -22566,45 +29779,59 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl1&(1<<0) != 0 {
 		v.CanDeleteChannel = true
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<1) != 0 {
 		v.Antispam = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.ParticipantsHidden = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<5) != 0 {
 		v.StoriesPinnedAvailable = true
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		v.ViewForumAsMessages = true
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<11) != 0 {
 		v.RestrictedSponsored = true
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<12) != 0 {
 		v.CanViewRevenue = true
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		v.PaidMediaAllowed = true
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		v.CanViewStarsRevenue = true
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<16) != 0 {
 		v.PaidReactionsAvailable = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<19) != 0 {
 		v.StargiftsAvailable = true
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<20) != 0 {
 		v.PaidMessagesAvailable = true
+		v.Flags2.Set(20)
 	}
 	if fl1&(1<<24) != 0 {
 		v.HasWelcomeMessages = true
+		v.Flags2.Set(24)
 	}
 	{
 		x, err := b.Long()
@@ -22626,6 +29853,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ParticipantsCount = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -22633,6 +29861,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AdminsCount = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -22640,6 +29869,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.KickedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -22647,6 +29877,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BannedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := b.Int()
@@ -22654,6 +29885,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.OnlineCount = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.Int()
@@ -22708,6 +29940,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.ExportedInvite = y
+		v.Flags.Set(23)
 	}
 	{
 		{
@@ -22737,6 +29970,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromChatID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -22744,6 +29978,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromMaxID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -22751,6 +29986,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -22762,6 +29998,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stickerset = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := b.Int()
@@ -22769,6 +30006,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AvailableMinID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -22776,6 +30014,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Long()
@@ -22783,6 +30022,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.LinkedChatID = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -22794,6 +30034,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Location = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -22801,6 +30042,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeSeconds = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Int()
@@ -22808,6 +30050,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeNextSendDate = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Int()
@@ -22815,6 +30058,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StatsDC = x
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Int()
@@ -22833,6 +30077,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Call = y
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -22840,6 +30085,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		{
@@ -22858,6 +30104,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.PendingSuggestions = append(v.PendingSuggestions, x)
 			}
 		}
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		x, err := getObj(b, l)
@@ -22869,6 +30116,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.GroupcallDefaultJoinAs = y
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		x, err := b.String()
@@ -22876,6 +30124,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ThemeEmoticon = x
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		x, err := b.Int()
@@ -22883,6 +30132,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.RequestsPending = x
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<28) != 0 {
 		{
@@ -22901,6 +30151,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.RecentRequesters = append(v.RecentRequesters, x)
 			}
 		}
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		x, err := getObj(b, l)
@@ -22912,6 +30163,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.DefaultSendAs = y
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		x, err := getObj(b, l)
@@ -22923,6 +30175,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.AvailableReactions = y
+		v.Flags.Set(30)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := b.Int()
@@ -22930,6 +30183,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ReactionsLimit = x
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -22941,6 +30195,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stories = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -22952,6 +30207,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Wallpaper = y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := b.Int()
@@ -22959,6 +30215,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsApplied = x
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := b.Int()
@@ -22966,6 +30223,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsUnrestrict = x
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := getObj(b, l)
@@ -22977,6 +30235,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Emojiset = *y
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -22988,6 +30247,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Int()
@@ -22995,6 +30255,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StargiftsCount = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := b.Long()
@@ -23002,6 +30263,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(21)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -23013,6 +30275,7 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.MainTab = y
+		v.Flags2.Set(22)
 	}
 	if fl1&(1<<23) != 0 {
 		x, err := b.Long()
@@ -23020,12 +30283,13 @@ func getZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.GuardBotID = x
+		v.Flags2.Set(23)
 	}
 	return nil
 }
 
-// getZ318 解码
-func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
+// getZ456 解码
+func getZ456(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23036,15 +30300,19 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanSetUsername = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<19) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<21) != 0 {
 		v.HasWelcomeMessages = true
+		v.Flags.Set(21)
 	}
 	{
 		x, err := b.Long()
@@ -23081,6 +30349,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.ChatPhoto = y
+		v.Flags.Set(2)
 	}
 	{
 		x, err := getObj(b, l)
@@ -23103,6 +30372,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.ExportedInvite = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -23125,6 +30395,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 				v.BotInfo = append(v.BotInfo, *y)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -23132,6 +30403,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -23139,6 +30411,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := getObj(b, l)
@@ -23150,6 +30423,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.Call = y
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Int()
@@ -23157,6 +30431,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -23168,6 +30443,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.GroupcallDefaultJoinAs = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.String()
@@ -23175,6 +30451,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.ThemeEmoticon = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -23182,6 +30459,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.RequestsPending = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<17) != 0 {
 		{
@@ -23200,6 +30478,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 				v.RecentRequesters = append(v.RecentRequesters, x)
 			}
 		}
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -23211,6 +30490,7 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return ErrMismatch
 		}
 		v.AvailableReactions = y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := b.Int()
@@ -23218,12 +30498,13 @@ func getZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 			return err
 		}
 		v.ReactionsLimit = x
+		v.Flags.Set(20)
 	}
 	return nil
 }
 
-// getZ319 解码
-func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
+// getZ457 解码
+func getZ457(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23234,9 +30515,11 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 	}
 	if fl0&(1<<5) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Welcome = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -23248,6 +30531,7 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(7)
 	}
 	{
 		x, err := getObj(b, l)
@@ -23273,6 +30557,7 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 			return err
 		}
 		v.Message = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -23284,6 +30569,7 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<1) != 0 {
 		{
@@ -23306,6 +30592,7 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -23317,6 +30604,7 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -23328,12 +30616,13 @@ func getZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(4)
 	}
 	return nil
 }
 
-// getZ320 解码
-func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
+// getZ458 解码
+func getZ458(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23344,15 +30633,19 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	}
 	if fl0&(1<<6) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Welcome = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Anchor = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -23364,6 +30657,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(8)
 	}
 	{
 		x, err := getObj(b, l)
@@ -23382,6 +30676,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return err
 		}
 		v.QueryID = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -23411,6 +30706,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -23422,6 +30718,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -23433,6 +30730,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -23444,6 +30742,7 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.RichMessage = y
+		v.Flags.Set(4)
 	}
 	{
 		x, err := b.Long()
@@ -23462,12 +30761,13 @@ func getZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(5)
 	}
 	return nil
 }
 
-// getZ321 解码
-func getZ321(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
+// getZ459 解码
+func getZ459(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
 	{
 		x, err := b.Long()
 		if err != nil {
@@ -23500,8 +30800,8 @@ func getZ321(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
 	return nil
 }
 
-// getZ322 解码
-func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
+// getZ460 解码
+func getZ460(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23512,15 +30812,19 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Out = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<5) != 0 {
 		v.WelcomeTemplate = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.InvertMedia = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Int()
@@ -23550,6 +30854,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.PeerID = y
+		v.Flags.Set(9)
 	}
 	{
 		x, err := b.Long()
@@ -23564,6 +30869,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Int()
@@ -23600,6 +30906,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 				v.Entities = append(v.Entities, y)
 			}
 		}
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -23611,6 +30918,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.Media = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -23622,6 +30930,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyMarkup = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -23633,6 +30942,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -23644,6 +30954,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return ErrMismatch
 		}
 		v.RichMessage = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Long()
@@ -23651,6 +30962,7 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return err
 		}
 		v.ChatInstance = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -23658,12 +30970,64 @@ func getZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 			return err
 		}
 		v.AnchorMsgID = x
+		v.Flags.Set(11)
 	}
 	return nil
 }
 
-// getZ323 解码
-func getZ323(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
+// getZ461 解码
+func getZ461(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Ton = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<2) != 0 {
+		v.ShowName = true
+		v.Flags.Set(2)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Slug = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ToID = y
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ462 解码
+func getZ462(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23674,9 +31038,11 @@ func getZ323(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftActio
 	}
 	if fl0&(1<<0) != 0 {
 		v.CanStop = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.KeepOnStop = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -23699,8 +31065,172 @@ func getZ323(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftActio
 	return nil
 }
 
-// getZ324 解码
-func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
+// getZ463 解码
+func getZ463(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Upgrade = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Transferred = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Saved = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<5) != 0 {
+		v.Refunded = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<11) != 0 {
+		v.PrepaidUpgrade = true
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<13) != 0 {
+		v.Assigned = true
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<14) != 0 {
+		v.FromOffer = true
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<16) != 0 {
+		v.Craft = true
+		v.Flags.Set(16)
+	}
+	if fl0&(1<<17) != 0 {
+		v.NameHidden = true
+		v.Flags.Set(17)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanExportAt = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.TransferStars = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.FromID = y
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.SavedID = x
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarsAmountClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ResaleAmount = y
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanTransferAt = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<10) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanResellAt = x
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<12) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.DropOriginalDetailsStars = x
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<15) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.CanCraftAt = x
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<18) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Message = *y
+		v.Flags.Set(18)
+	}
+	return nil
+}
+
+// getZ464 解码
+func getZ464(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23711,27 +31241,35 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 	}
 	if fl0&(1<<5) != 0 {
 		v.Silent = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.Background = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<8) != 0 {
 		v.WithMyScore = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<11) != 0 {
 		v.DropAuthor = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.DropMediaCaptions = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<14) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<19) != 0 {
 		v.AllowPaidFloodskip = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<25) != 0 {
 		v.FromEphemeral = true
+		v.Flags.Set(25)
 	}
 	{
 		x, err := getObj(b, l)
@@ -23797,6 +31335,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.TopMsgID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -23808,6 +31347,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.ReplyTo = y
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -23815,6 +31355,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.ScheduleDate = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -23822,6 +31363,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.ScheduleRepeatPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := getObj(b, l)
@@ -23833,6 +31375,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.SendAs = y
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -23844,6 +31387,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.QuickReplyShortcut = y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Long()
@@ -23851,6 +31395,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.Effect = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<20) != 0 {
 		x, err := b.Int()
@@ -23858,6 +31403,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.VideoTimestamp = x
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<21) != 0 {
 		x, err := b.Long()
@@ -23865,6 +31411,7 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return err
 		}
 		v.AllowPaidStars = x
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<23) != 0 {
 		x, err := getObj(b, l)
@@ -23876,12 +31423,227 @@ func getZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 			return ErrMismatch
 		}
 		v.SuggestedPost = *y
+		v.Flags.Set(23)
 	}
 	return nil
 }
 
-// getZ325 解码
-func getZ325(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
+// getZ465 解码
+func getZ465(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Collapsed = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = y
+	}
+	return nil
+}
+
+// getZ466 解码
+func getZ466(b *bin.Buffer, l Layer, v *tg.PageBlockButtonRow) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.AlignLeft = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.AlignCenter = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.AlignRight = true
+		v.Flags.Set(2)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Buttons = make([]tg.PageButton, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.PageButton)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Buttons = append(v.Buttons, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ467 解码
+func getZ467(b *bin.Buffer, l Layer, v *tg.PageBlockDocument) error {
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.DocumentID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.PageCaption)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Caption = *y
+	}
+	return nil
+}
+
+// getZ468 解码
+func getZ468(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Bordered = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Striped = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Compact = true
+		v.Flags.Set(2)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Title = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Rows = make([]tg.PageTableRow, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.PageTableRow)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Rows = append(v.Rows, *y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ469 解码
+func getZ469(b *bin.Buffer, l Layer, v *tg.PageButton) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InlineButtonTypeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Type = y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.RichButtonStyle)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Style = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ470 解码
+func getZ470(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23892,9 +31654,11 @@ func getZ325(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) er
 	}
 	if fl0&(1<<0) != 0 {
 		v.CanStop = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.KeepOnStop = true
+		v.Flags.Set(1)
 	}
 	{
 		x, err := b.Long()
@@ -23917,8 +31681,94 @@ func getZ325(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) er
 	return nil
 }
 
-// getZ326 解码
-func getZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) error {
+// getZ471 解码
+func getZ471(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.CanStop = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.KeepOnStop = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.RandomID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.TextWithEntities)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = *y
+	}
+	return nil
+}
+
+// getZ472 解码
+func getZ472(b *bin.Buffer, l Layer, v *tg.TextButton) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.RichTextClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Text = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InlineButtonTypeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Type = y
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.RichButtonStyle)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Style = *y
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ473 解码
+func getZ473(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23951,6 +31801,7 @@ func getZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) erro
 			return ErrMismatch
 		}
 		v.Peer = y
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.Int()
@@ -23972,6 +31823,7 @@ func getZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) erro
 			return err
 		}
 		v.ChatInstance = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -23987,8 +31839,54 @@ func getZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) erro
 	return nil
 }
 
-// getZ327 解码
-func getZ327(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
+// getZ474 解码
+func getZ474(b *bin.Buffer, l Layer, v *tg.MessageActionGramTransfer) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<1) != 0 {
+		v.CommentEncrypted = true
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.PeerAddress = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.TransactionID = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Comment = x
+		v.Flags.Set(0)
+	}
+	return nil
+}
+
+// getZ475 解码
+func getZ475(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -23999,6 +31897,7 @@ func getZ327(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Gasless = true
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -24017,12 +31916,13 @@ func getZ327(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
 			return ErrMismatch
 		}
 		v.Transaction = *y
+		v.Flags.Set(1)
 	}
 	return nil
 }
 
-// getZ328 解码
-func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
+// getZ476 解码
+func getZ476(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -24037,6 +31937,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return err
 		}
 		v.CollectionAddress = x
+		v.Flags.Set(0)
 	}
 	{
 		x, err := b.String()
@@ -24065,6 +31966,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return err
 		}
 		v.Name = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -24072,6 +31974,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return err
 		}
 		v.Description = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -24083,6 +31986,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return ErrMismatch
 		}
 		v.Image = y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -24094,6 +31998,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return ErrMismatch
 		}
 		v.ImageSmall = y
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -24105,6 +32010,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return ErrMismatch
 		}
 		v.ContentURL = y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := getObj(b, l)
@@ -24116,6 +32022,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return ErrMismatch
 		}
 		v.Lottie = y
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -24138,6 +32045,7 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 				v.Attributes = append(v.Attributes, *y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -24149,12 +32057,13 @@ func getZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return ErrMismatch
 		}
 		v.Extra = *y
+		v.Flags.Set(8)
 	}
 	return nil
 }
 
-// getZ329 解码
-func getZ329(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
+// getZ477 解码
+func getZ477(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -24191,12 +32100,13 @@ func getZ329(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	return nil
 }
 
-// getZ330 解码
-func getZ330(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
+// getZ478 解码
+func getZ478(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -24240,6 +32150,7 @@ func getZ330(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
 			return err
 		}
 		v.NextOffset = x
+		v.Flags.Set(0)
 	}
 	{
 		{
@@ -24288,8 +32199,8 @@ func getZ330(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
 	return nil
 }
 
-// getZ331 解码
-func getZ331(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
+// getZ479 解码
+func getZ479(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
 	{
 		{
 			n, err := b.VectorHeader()
@@ -24337,8 +32248,8 @@ func getZ331(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
 	return nil
 }
 
-// getZ332 解码
-func getZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
+// getZ480 解码
+func getZ480(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -24349,18 +32260,23 @@ func getZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Incoming = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.Gasless = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Failed = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		v.KeyChange = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.CommentEncrypted = true
+		v.Flags.Set(6)
 	}
 	{
 		x, err := b.String()
@@ -24407,6 +32323,7 @@ func getZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 			return err
 		}
 		v.Comment = x
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.String()
@@ -24414,6 +32331,7 @@ func getZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 			return err
 		}
 		v.TxHash = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -24425,12 +32343,13 @@ func getZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 			return ErrMismatch
 		}
 		v.Nft = *y
+		v.Flags.Set(7)
 	}
 	return nil
 }
 
-// getZ333 解码
-func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
+// getZ481 解码
+func getZ481(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -24441,18 +32360,23 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.RequestWriteAccess = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		v.RequestPhoneNumber = true
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<5) != 0 {
 		v.MatchCodesFirst = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<6) != 0 {
 		v.IsApp = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<8) != 0 {
 		v.RequestWallet = true
+		v.Flags.Set(8)
 	}
 	{
 		x, err := getObj(b, l)
@@ -24478,6 +32402,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Browser = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -24485,6 +32410,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Platform = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -24492,6 +32418,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.IP = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.String()
@@ -24499,6 +32426,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.Region = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		{
@@ -24517,6 +32445,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 				v.MatchCodes = append(v.MatchCodes, x)
 			}
 		}
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Long()
@@ -24524,6 +32453,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.UserIDHint = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<7) != 0 {
 		x, err := b.String()
@@ -24531,6 +32461,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.VerifiedAppName = x
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := b.Long()
@@ -24538,6 +32469,7 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.TcSessionID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.String()
@@ -24545,12 +32477,13 @@ func getZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 			return err
 		}
 		v.TcClientID = x
+		v.Flags.Set(10)
 	}
 	return nil
 }
 
-// getZ334 解码
-func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
+// getZ482 解码
+func getZ482(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -24562,63 +32495,83 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Creator = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<2) != 0 {
 		v.Left = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<5) != 0 {
 		v.Broadcast = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.Verified = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<8) != 0 {
 		v.Megagroup = true
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Restricted = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		v.Signatures = true
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		v.Min = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<19) != 0 {
 		v.Scam = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		v.HasLink = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<21) != 0 {
 		v.HasGeo = true
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<22) != 0 {
 		v.SlowmodeEnabled = true
+		v.Flags.Set(22)
 	}
 	if fl0&(1<<23) != 0 {
 		v.CallActive = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<24) != 0 {
 		v.CallNotEmpty = true
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		v.Fake = true
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		v.Gigagroup = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.Noforwards = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.JoinToSend = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.JoinRequest = true
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		v.Forum = true
+		v.Flags.Set(30)
 	}
 	{
 		x, err := b.Uint32()
@@ -24629,30 +32582,39 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	}
 	if fl1&(1<<1) != 0 {
 		v.StoriesHidden = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.StoriesHiddenMin = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.StoriesUnavailable = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<12) != 0 {
 		v.SignatureProfiles = true
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<15) != 0 {
 		v.Autotranslation = true
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<16) != 0 {
 		v.BroadcastMessagesAllowed = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<17) != 0 {
 		v.Monoforum = true
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<19) != 0 {
 		v.ForumTabs = true
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<21) != 0 {
 		v.InNews = true
+		v.Flags2.Set(21)
 	}
 	{
 		x, err := b.Long()
@@ -24667,6 +32629,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.AccessHash = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.String()
@@ -24681,6 +32644,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.Username = x
+		v.Flags.Set(6)
 	}
 	{
 		x, err := getObj(b, l)
@@ -24721,6 +32685,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 				v.RestrictionReason = append(v.RestrictionReason, *y)
 			}
 		}
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := getObj(b, l)
@@ -24732,6 +32697,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.AdminRights = *y
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -24743,6 +32709,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.BannedRights = *y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -24754,6 +32721,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.DefaultBannedRights = *y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -24761,6 +32729,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.ParticipantsCount = x
+		v.Flags.Set(17)
 	}
 	if fl1&(1<<0) != 0 {
 		{
@@ -24783,6 +32752,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 				v.Usernames = append(v.Usernames, *y)
 			}
 		}
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -24794,6 +32764,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.StoriesMaxID = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -24805,6 +32776,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.Color = y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -24816,6 +32788,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.ProfileColor = y
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := getObj(b, l)
@@ -24827,6 +32800,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return ErrMismatch
 		}
 		v.EmojiStatus = y
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := b.Int()
@@ -24834,6 +32808,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.Level = x
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<11) != 0 {
 		x, err := b.Int()
@@ -24841,6 +32816,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.SubscriptionUntilDate = x
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := b.Long()
@@ -24848,6 +32824,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.BotVerificationIcon = x
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<14) != 0 {
 		x, err := b.Long()
@@ -24855,6 +32832,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Long()
@@ -24862,6 +32840,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.LinkedMonoforumID = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<20) != 0 {
 		x, err := b.Long()
@@ -24869,6 +32848,7 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.LinkedCommunityID = x
+		v.Flags2.Set(20)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := b.Int()
@@ -24876,12 +32856,13 @@ func getZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags2.Set(22)
 	}
 	return nil
 }
 
-// getZ335 解码
-func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// getZ483 解码
+func getZ483(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -24893,27 +32874,35 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl0&(1<<3) != 0 {
 		v.CanViewParticipants = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		v.CanSetUsername = true
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanSetStickers = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		v.HiddenPrehistory = true
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<16) != 0 {
 		v.CanSetLocation = true
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<19) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(19)
 	}
 	if fl0&(1<<20) != 0 {
 		v.CanViewStats = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<22) != 0 {
 		v.Blocked = true
+		v.Flags.Set(22)
 	}
 	{
 		x, err := b.Uint32()
@@ -24924,45 +32913,59 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	}
 	if fl1&(1<<0) != 0 {
 		v.CanDeleteChannel = true
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<1) != 0 {
 		v.Antispam = true
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		v.ParticipantsHidden = true
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<5) != 0 {
 		v.StoriesPinnedAvailable = true
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		v.ViewForumAsMessages = true
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<11) != 0 {
 		v.RestrictedSponsored = true
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<12) != 0 {
 		v.CanViewRevenue = true
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		v.PaidMediaAllowed = true
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		v.CanViewStarsRevenue = true
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<16) != 0 {
 		v.PaidReactionsAvailable = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<19) != 0 {
 		v.StargiftsAvailable = true
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<20) != 0 {
 		v.PaidMessagesAvailable = true
+		v.Flags2.Set(20)
 	}
 	if fl1&(1<<24) != 0 {
 		v.HasWelcomeMessages = true
+		v.Flags2.Set(24)
 	}
 	{
 		x, err := b.Long()
@@ -24984,6 +32987,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ParticipantsCount = x
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -24991,6 +32995,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AdminsCount = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -24998,6 +33003,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.KickedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := b.Int()
@@ -25005,6 +33011,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BannedCount = x
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<13) != 0 {
 		x, err := b.Int()
@@ -25012,6 +33019,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.OnlineCount = x
+		v.Flags.Set(13)
 	}
 	{
 		x, err := b.Int()
@@ -25066,6 +33074,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.ExportedInvite = y
+		v.Flags.Set(23)
 	}
 	{
 		{
@@ -25095,6 +33104,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromChatID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -25102,6 +33112,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.MigratedFromMaxID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := b.Int()
@@ -25109,6 +33120,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -25120,6 +33132,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stickerset = *y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<9) != 0 {
 		x, err := b.Int()
@@ -25127,6 +33140,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.AvailableMinID = x
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -25134,6 +33148,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Long()
@@ -25141,6 +33156,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.LinkedChatID = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -25152,6 +33168,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Location = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := b.Int()
@@ -25159,6 +33176,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeSeconds = x
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := b.Int()
@@ -25166,6 +33184,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SlowmodeNextSendDate = x
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Int()
@@ -25173,6 +33192,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StatsDC = x
+		v.Flags.Set(12)
 	}
 	{
 		x, err := b.Int()
@@ -25191,6 +33211,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Call = y
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := b.Int()
@@ -25198,6 +33219,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		{
@@ -25216,6 +33238,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.PendingSuggestions = append(v.PendingSuggestions, x)
 			}
 		}
+		v.Flags.Set(25)
 	}
 	if fl0&(1<<26) != 0 {
 		x, err := getObj(b, l)
@@ -25227,6 +33250,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.GroupcallDefaultJoinAs = y
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		x, err := b.String()
@@ -25234,6 +33258,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ThemeEmoticon = x
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		x, err := b.Int()
@@ -25241,6 +33266,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.RequestsPending = x
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<28) != 0 {
 		{
@@ -25259,6 +33285,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 				v.RecentRequesters = append(v.RecentRequesters, x)
 			}
 		}
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		x, err := getObj(b, l)
@@ -25270,6 +33297,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.DefaultSendAs = y
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		x, err := getObj(b, l)
@@ -25281,6 +33309,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.AvailableReactions = y
+		v.Flags.Set(30)
 	}
 	if fl1&(1<<13) != 0 {
 		x, err := b.Int()
@@ -25288,6 +33317,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.ReactionsLimit = x
+		v.Flags2.Set(13)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -25299,6 +33329,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Stories = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<7) != 0 {
 		x, err := getObj(b, l)
@@ -25310,6 +33341,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Wallpaper = y
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := b.Int()
@@ -25317,6 +33349,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsApplied = x
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<9) != 0 {
 		x, err := b.Int()
@@ -25324,6 +33357,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.BoostsUnrestrict = x
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		x, err := getObj(b, l)
@@ -25335,6 +33369,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.Emojiset = *y
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -25346,6 +33381,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Int()
@@ -25353,6 +33389,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.StargiftsCount = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := b.Long()
@@ -25360,6 +33397,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(21)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -25371,6 +33409,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.MainTab = y
+		v.Flags2.Set(22)
 	}
 	if fl1&(1<<23) != 0 {
 		x, err := b.Long()
@@ -25378,6 +33417,7 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return err
 		}
 		v.GuardBotID = x
+		v.Flags2.Set(23)
 	}
 	if fl1&(1<<25) != 0 {
 		x, err := getObj(b, l)
@@ -25389,12 +33429,13 @@ func getZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 			return ErrMismatch
 		}
 		v.ShareTheme = y
+		v.Flags2.Set(25)
 	}
 	return nil
 }
 
-// getZ336 解码
-func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
+// getZ484 解码
+func getZ484(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	var fl0 uint32
 	{
 		x, err := b.Uint32()
@@ -25405,15 +33446,19 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	}
 	if fl0&(1<<2) != 0 {
 		v.ReplyToScheduled = true
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<3) != 0 {
 		v.ForumTopic = true
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<9) != 0 {
 		v.Quote = true
+		v.Flags.Set(9)
 	}
 	if fl0&(1<<13) != 0 {
 		v.ReplyToEphemeral = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<4) != 0 {
 		x, err := b.Int()
@@ -25421,6 +33466,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.ReplyToMsgID = x
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -25432,6 +33478,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyToPeerID = y
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -25443,6 +33490,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyFrom = *y
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<8) != 0 {
 		x, err := getObj(b, l)
@@ -25454,6 +33502,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return ErrMismatch
 		}
 		v.ReplyMedia = y
+		v.Flags.Set(8)
 	}
 	if fl0&(1<<1) != 0 {
 		x, err := b.Int()
@@ -25461,6 +33510,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.ReplyToTopID = x
+		v.Flags.Set(1)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.String()
@@ -25468,6 +33518,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.QuoteText = x
+		v.Flags.Set(6)
 	}
 	if fl0&(1<<7) != 0 {
 		{
@@ -25490,6 +33541,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 				v.QuoteEntities = append(v.QuoteEntities, y)
 			}
 		}
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<10) != 0 {
 		x, err := b.Int()
@@ -25497,6 +33549,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.QuoteOffset = x
+		v.Flags.Set(10)
 	}
 	if fl0&(1<<11) != 0 {
 		x, err := b.Int()
@@ -25504,6 +33557,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.TodoItemID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<12) != 0 {
 		x, err := b.Bytes()
@@ -25511,6 +33565,7 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 			return err
 		}
 		v.PollOption = x
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<14) != 0 {
 		{
@@ -25533,12 +33588,56 @@ func getZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 				v.QuoteRich = append(v.QuoteRich, y)
 			}
 		}
+		v.Flags.Set(14)
 	}
 	return nil
 }
 
-// getZ337 解码
-func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
+// getZ485 解码
+func getZ485(b *bin.Buffer, l Layer, v *tg.MessagesSetShareThemeRequest) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.ShareThemeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Theme = y
+	}
+	return nil
+}
+
+// getZ486 解码
+func getZ486(b *bin.Buffer, l Layer, v *tg.ShareThemeGift) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Stargift = y
+	}
+	return nil
+}
+
+// getZ487 解码
+func getZ487(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	var fl0 uint32
 	var fl1 uint32
 	{
@@ -25550,42 +33649,55 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	}
 	if fl0&(1<<0) != 0 {
 		v.Blocked = true
+		v.Flags.Set(0)
 	}
 	if fl0&(1<<4) != 0 {
 		v.PhoneCallsAvailable = true
+		v.Flags.Set(4)
 	}
 	if fl0&(1<<5) != 0 {
 		v.PhoneCallsPrivate = true
+		v.Flags.Set(5)
 	}
 	if fl0&(1<<7) != 0 {
 		v.CanPinMessage = true
+		v.Flags.Set(7)
 	}
 	if fl0&(1<<12) != 0 {
 		v.HasScheduled = true
+		v.Flags.Set(12)
 	}
 	if fl0&(1<<13) != 0 {
 		v.VideoCallsAvailable = true
+		v.Flags.Set(13)
 	}
 	if fl0&(1<<20) != 0 {
 		v.VoiceMessagesForbidden = true
+		v.Flags.Set(20)
 	}
 	if fl0&(1<<23) != 0 {
 		v.TranslationsDisabled = true
+		v.Flags.Set(23)
 	}
 	if fl0&(1<<26) != 0 {
 		v.StoriesPinnedAvailable = true
+		v.Flags.Set(26)
 	}
 	if fl0&(1<<27) != 0 {
 		v.BlockedMyStoriesFrom = true
+		v.Flags.Set(27)
 	}
 	if fl0&(1<<28) != 0 {
 		v.WallpaperOverridden = true
+		v.Flags.Set(28)
 	}
 	if fl0&(1<<29) != 0 {
 		v.ContactRequirePremium = true
+		v.Flags.Set(29)
 	}
 	if fl0&(1<<30) != 0 {
 		v.ReadDatesPrivate = true
+		v.Flags.Set(30)
 	}
 	{
 		x, err := b.Uint32()
@@ -25596,24 +33708,31 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	}
 	if fl1&(1<<7) != 0 {
 		v.SponsoredEnabled = true
+		v.Flags2.Set(7)
 	}
 	if fl1&(1<<9) != 0 {
 		v.CanViewRevenue = true
+		v.Flags2.Set(9)
 	}
 	if fl1&(1<<10) != 0 {
 		v.BotCanManageEmojiStatus = true
+		v.Flags2.Set(10)
 	}
 	if fl1&(1<<16) != 0 {
 		v.DisplayGiftsButton = true
+		v.Flags2.Set(16)
 	}
 	if fl1&(1<<23) != 0 {
 		v.NoforwardsMyEnabled = true
+		v.Flags2.Set(23)
 	}
 	if fl1&(1<<24) != 0 {
 		v.NoforwardsPeerEnabled = true
+		v.Flags2.Set(24)
 	}
 	if fl1&(1<<26) != 0 {
 		v.UnofficialSecurityRisk = true
+		v.Flags2.Set(26)
 	}
 	{
 		x, err := b.Long()
@@ -25628,6 +33747,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.About = x
+		v.Flags.Set(1)
 	}
 	{
 		x, err := getObj(b, l)
@@ -25650,6 +33770,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.PersonalPhoto = y
+		v.Flags.Set(21)
 	}
 	if fl0&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -25661,6 +33782,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.ProfilePhoto = y
+		v.Flags.Set(2)
 	}
 	if fl0&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -25672,6 +33794,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.FallbackPhoto = y
+		v.Flags.Set(22)
 	}
 	{
 		x, err := getObj(b, l)
@@ -25694,6 +33817,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotInfo = *y
+		v.Flags.Set(3)
 	}
 	if fl0&(1<<6) != 0 {
 		x, err := b.Int()
@@ -25701,6 +33825,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PinnedMsgID = x
+		v.Flags.Set(6)
 	}
 	{
 		x, err := b.Int()
@@ -25715,6 +33840,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.FolderID = x
+		v.Flags.Set(11)
 	}
 	if fl0&(1<<14) != 0 {
 		x, err := b.Int()
@@ -25722,6 +33848,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.TTLPeriod = x
+		v.Flags.Set(14)
 	}
 	if fl0&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -25733,6 +33860,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Theme = y
+		v.Flags.Set(15)
 	}
 	if fl0&(1<<16) != 0 {
 		x, err := b.String()
@@ -25740,6 +33868,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PrivateForwardName = x
+		v.Flags.Set(16)
 	}
 	if fl0&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -25751,6 +33880,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotGroupAdminRights = *y
+		v.Flags.Set(17)
 	}
 	if fl0&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -25762,6 +33892,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotBroadcastAdminRights = *y
+		v.Flags.Set(18)
 	}
 	if fl0&(1<<24) != 0 {
 		x, err := getObj(b, l)
@@ -25773,6 +33904,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Wallpaper = y
+		v.Flags.Set(24)
 	}
 	if fl0&(1<<25) != 0 {
 		x, err := getObj(b, l)
@@ -25784,6 +33916,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Stories = *y
+		v.Flags.Set(25)
 	}
 	if fl1&(1<<0) != 0 {
 		x, err := getObj(b, l)
@@ -25795,6 +33928,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessWorkHours = *y
+		v.Flags2.Set(0)
 	}
 	if fl1&(1<<1) != 0 {
 		x, err := getObj(b, l)
@@ -25806,6 +33940,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessLocation = *y
+		v.Flags2.Set(1)
 	}
 	if fl1&(1<<2) != 0 {
 		x, err := getObj(b, l)
@@ -25817,6 +33952,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessGreetingMessage = *y
+		v.Flags2.Set(2)
 	}
 	if fl1&(1<<3) != 0 {
 		x, err := getObj(b, l)
@@ -25828,6 +33964,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessAwayMessage = *y
+		v.Flags2.Set(3)
 	}
 	if fl1&(1<<4) != 0 {
 		x, err := getObj(b, l)
@@ -25839,6 +33976,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BusinessIntro = *y
+		v.Flags2.Set(4)
 	}
 	if fl1&(1<<5) != 0 {
 		x, err := getObj(b, l)
@@ -25850,6 +33988,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Birthday = *y
+		v.Flags2.Set(5)
 	}
 	if fl1&(1<<6) != 0 {
 		x, err := b.Long()
@@ -25857,6 +33996,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PersonalChannelID = x
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<6) != 0 {
 		x, err := b.Int()
@@ -25864,6 +34004,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.PersonalChannelMessage = x
+		v.Flags2.Set(6)
 	}
 	if fl1&(1<<8) != 0 {
 		x, err := b.Int()
@@ -25871,6 +34012,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.StargiftsCount = x
+		v.Flags2.Set(8)
 	}
 	if fl1&(1<<11) != 0 {
 		x, err := getObj(b, l)
@@ -25882,6 +34024,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarrefProgram = *y
+		v.Flags2.Set(11)
 	}
 	if fl1&(1<<12) != 0 {
 		x, err := getObj(b, l)
@@ -25893,6 +34036,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.BotVerification = *y
+		v.Flags2.Set(12)
 	}
 	if fl1&(1<<14) != 0 {
 		x, err := b.Long()
@@ -25900,6 +34044,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.SendPaidMessagesStars = x
+		v.Flags2.Set(14)
 	}
 	if fl1&(1<<15) != 0 {
 		x, err := getObj(b, l)
@@ -25911,6 +34056,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.DisallowedGifts = *y
+		v.Flags2.Set(15)
 	}
 	if fl1&(1<<17) != 0 {
 		x, err := getObj(b, l)
@@ -25922,6 +34068,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarsRating = *y
+		v.Flags2.Set(17)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := getObj(b, l)
@@ -25933,6 +34080,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.StarsMyPendingRating = *y
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<18) != 0 {
 		x, err := b.Int()
@@ -25940,6 +34088,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.StarsMyPendingRatingDate = x
+		v.Flags2.Set(18)
 	}
 	if fl1&(1<<20) != 0 {
 		x, err := getObj(b, l)
@@ -25951,6 +34100,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.MainTab = y
+		v.Flags2.Set(20)
 	}
 	if fl1&(1<<21) != 0 {
 		x, err := getObj(b, l)
@@ -25962,6 +34112,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.SavedMusic = y
+		v.Flags2.Set(21)
 	}
 	if fl1&(1<<22) != 0 {
 		x, err := getObj(b, l)
@@ -25973,6 +34124,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.Note = *y
+		v.Flags2.Set(22)
 	}
 	if fl1&(1<<25) != 0 {
 		x, err := b.Long()
@@ -25980,6 +34132,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return err
 		}
 		v.BotManagerID = x
+		v.Flags2.Set(25)
 	}
 	if fl1&(1<<19) != 0 {
 		x, err := getObj(b, l)
@@ -25991,6 +34144,7 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.WalletCard = *y
+		v.Flags2.Set(19)
 	}
 	if fl1&(1<<27) != 0 {
 		x, err := getObj(b, l)
@@ -26002,6 +34156,2297 @@ func getZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return ErrMismatch
 		}
 		v.ShareTheme = y
+		v.Flags2.Set(27)
+	}
+	return nil
+}
+
+// getZ488 解码
+func getZ488(b *bin.Buffer, l Layer, v *tg.WalletCard) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Stickers = make([]tg.WalletCardSticker, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.WalletCardSticker)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Stickers = append(v.Stickers, *y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletNftItem)
+		if !ok {
+			return ErrMismatch
+		}
+		v.BgNftItem = *y
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Address = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Balance = x
+	}
+	return nil
+}
+
+// getZ489 解码
+func getZ489(b *bin.Buffer, l Layer, v *tg.WalletCardSticker) error {
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.MediaAreaCoordinates)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Coordinates = *y
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletNftItem)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Nft = *y
+	}
+	return nil
+}
+
+// getZ490 解码
+func getZ490(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.CollectionAddress = x
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Address = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.OwnerAddress = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Index = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Name = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Description = x
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WebDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Image = y
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WebDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ImageSmall = y
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WebDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ContentURL = y
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WebDocumentClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Lottie = y
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Attributes = make([]tg.WalletNftAttribute, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(*tg.WalletNftAttribute)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Attributes = append(v.Attributes, *y)
+			}
+		}
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.DataJSON)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Extra = *y
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+		v.Flags.Set(9)
+	}
+	return nil
+}
+
+// getZ491 解码
+func getZ491(b *bin.Buffer, l Layer, v *tg.UpdateBotWidgetCopyQuery) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.QueryID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WidgetQueryTypeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.QueryType = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UserID = x
+	}
+	{
+		x, err := b.Bytes()
+		if err != nil {
+			return err
+		}
+		v.Data = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.WidgetID = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletCard)
+		if !ok {
+			return ErrMismatch
+		}
+		v.WalletCard = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ492 解码
+func getZ492(b *bin.Buffer, l Layer, v *tg.UpdateBotWidgetQuery) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.QueryID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WidgetQueryTypeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.QueryType = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UserID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.PeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.MsgID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ChatInstance = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ChatType = x
+	}
+	{
+		x, err := b.Bytes()
+		if err != nil {
+			return err
+		}
+		v.Data = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.WidgetID = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletCard)
+		if !ok {
+			return ErrMismatch
+		}
+		v.WalletCard = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ493 解码
+func getZ493(b *bin.Buffer, l Layer, v *tg.UpdateInlineBotWidgetQuery) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.QueryID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WidgetQueryTypeClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.QueryType = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.UserID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputBotInlineMessageIDClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.InlineMessageID = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ChatInstance = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ChatType = x
+	}
+	{
+		x, err := b.Bytes()
+		if err != nil {
+			return err
+		}
+		v.Data = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.WidgetID = x
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletCard)
+		if !ok {
+			return ErrMismatch
+		}
+		v.WalletCard = *y
+		v.Flags.Set(1)
+	}
+	return nil
+}
+
+// getZ494 解码
+func getZ494(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<1) != 0 {
+		v.NoWebpage = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<6) != 0 {
+		v.InvertMedia = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputReplyToClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ReplyTo = y
+		v.Flags.Set(4)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Message = x
+	}
+	if fl0&(1<<3) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Entities = make([]tg.MessageEntityClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageEntityClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Entities = append(v.Entities, y)
+			}
+		}
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.InputMediaClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Media = y
+		v.Flags.Set(5)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Effect = x
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.SuggestedPost)
+		if !ok {
+			return ErrMismatch
+		}
+		v.SuggestedPost = *y
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.RichMessage)
+		if !ok {
+			return ErrMismatch
+		}
+		v.RichMessage = *y
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<10) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.InputAiComposeStyle)
+		if !ok {
+			return ErrMismatch
+		}
+		v.AiStyle = *y
+		v.Flags.Set(10)
+	}
+	return nil
+}
+
+// getZ495 解码
+func getZ495(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftOnchainOffer) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Accepted = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Declined = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Cancelled = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.Expired = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<6) != 0 {
+		v.Settled = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<7) != 0 {
+		v.Buyer = true
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		v.Cancelling = true
+		v.Flags.Set(8)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.OfferID = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.StarGiftClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Gift = y
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.FeeBps = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.ExpiresAt = x
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.OfferAddress = x
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BuyerRefund = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Fine = x
+		v.Flags.Set(5)
+	}
+	return nil
+}
+
+// getZ496 解码
+func getZ496(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Dialogs = make([]tg.DialogClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.DialogClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Dialogs = append(v.Dialogs, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ497 解码
+func getZ497(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Count = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Dialogs = make([]tg.DialogClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.DialogClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Dialogs = append(v.Dialogs, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ498 解码
+func getZ498(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.OrderByCreateDate = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.TopIcons = make([]int64, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := b.Long()
+				if err != nil {
+					return err
+				}
+				v.TopIcons = append(v.TopIcons, x)
+			}
+		}
+		v.Flags.Set(1)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Count = x
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Pts = x
+	}
+	return nil
+}
+
+// getZ499 解码
+func getZ499(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Dialogs = make([]tg.DialogClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.DialogClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Dialogs = append(v.Dialogs, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.UpdatesState)
+		if !ok {
+			return ErrMismatch
+		}
+		v.State = *y
+	}
+	return nil
+}
+
+// getZ500 解码
+func getZ500(b *bin.Buffer, l Layer, v *tg.PeerSettings) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.ReportSpam = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.AddContact = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.BlockContact = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<3) != 0 {
+		v.ShareContact = true
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		v.NeedContactsException = true
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<5) != 0 {
+		v.ReportGeo = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<7) != 0 {
+		v.Autoarchived = true
+		v.Flags.Set(7)
+	}
+	if fl0&(1<<8) != 0 {
+		v.InviteMembers = true
+		v.Flags.Set(8)
+	}
+	if fl0&(1<<10) != 0 {
+		v.RequestChatBroadcast = true
+		v.Flags.Set(10)
+	}
+	if fl0&(1<<11) != 0 {
+		v.BusinessBotPaused = true
+		v.Flags.Set(11)
+	}
+	if fl0&(1<<12) != 0 {
+		v.BusinessBotCanReply = true
+		v.Flags.Set(12)
+	}
+	if fl0&(1<<6) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.GeoDistance = x
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.RequestChatTitle = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<9) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.RequestChatDate = x
+		v.Flags.Set(9)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BusinessBotID = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<13) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.BusinessBotManageURL = x
+		v.Flags.Set(13)
+	}
+	if fl0&(1<<14) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.ChargePaidMessageStars = x
+		v.Flags.Set(14)
+	}
+	if fl0&(1<<15) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.RegistrationMonth = x
+		v.Flags.Set(15)
+	}
+	if fl0&(1<<16) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.PhoneCountry = x
+		v.Flags.Set(16)
+	}
+	if fl0&(1<<17) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.NameChangeDate = x
+		v.Flags.Set(17)
+	}
+	if fl0&(1<<18) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.PhotoChangeDate = x
+		v.Flags.Set(18)
+	}
+	if fl0&(1<<19) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BotInviterID = x
+		v.Flags.Set(19)
+	}
+	if fl0&(1<<20) != 0 {
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.BotOwnerID = x
+		v.Flags.Set(20)
+	}
+	return nil
+}
+
+// getZ501 解码
+func getZ501(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Final = true
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Pts = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Timeout = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(2)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NewMessages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NewMessages = append(v.NewMessages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.OtherUpdates = make([]tg.UpdateClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UpdateClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.OtherUpdates = append(v.OtherUpdates, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ502 解码
+func getZ502(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Final = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Timeout = x
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(2)
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.DialogClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Dialog = y
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ503 解码
+func getZ503(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NewMessages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NewMessages = append(v.NewMessages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NewEncryptedMessages = make([]tg.EncryptedMessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.EncryptedMessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NewEncryptedMessages = append(v.NewEncryptedMessages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.OtherUpdates = make([]tg.UpdateClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UpdateClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.OtherUpdates = append(v.OtherUpdates, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.UpdatesState)
+		if !ok {
+			return ErrMismatch
+		}
+		v.State = *y
+	}
+	return nil
+}
+
+// getZ504 解码
+func getZ504(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Topics = make([]tg.ForumTopicClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ForumTopicClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Topics = append(v.Topics, y)
+			}
+		}
+		v.Flags.Set(0)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NewMessages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NewMessages = append(v.NewMessages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.NewEncryptedMessages = make([]tg.EncryptedMessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.EncryptedMessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.NewEncryptedMessages = append(v.NewEncryptedMessages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.OtherUpdates = make([]tg.UpdateClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UpdateClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.OtherUpdates = append(v.OtherUpdates, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.UpdatesState)
+		if !ok {
+			return ErrMismatch
+		}
+		v.IntermediateState = *y
+	}
+	return nil
+}
+
+// getZ505 解码
+func getZ505(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		v.Incoming = true
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		v.Gasless = true
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		v.Failed = true
+		v.Flags.Set(2)
+	}
+	if fl0&(1<<5) != 0 {
+		v.KeyChange = true
+		v.Flags.Set(5)
+	}
+	if fl0&(1<<6) != 0 {
+		v.CommentEncrypted = true
+		v.Flags.Set(6)
+	}
+	if fl0&(1<<8) != 0 {
+		v.SuspectedSpam = true
+		v.Flags.Set(8)
+	}
+	{
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.ID = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Amount = x
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Fee = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Date = x
+	}
+	{
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(tg.WalletTransactionPeerClass)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Peer = y
+	}
+	if fl0&(1<<3) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.Comment = x
+		v.Flags.Set(3)
+	}
+	if fl0&(1<<4) != 0 {
+		x, err := b.String()
+		if err != nil {
+			return err
+		}
+		v.TxHash = x
+		v.Flags.Set(4)
+	}
+	if fl0&(1<<7) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.WalletNftItem)
+		if !ok {
+			return ErrMismatch
+		}
+		v.Nft = *y
+		v.Flags.Set(7)
+	}
+	return nil
+}
+
+// getZ506 解码
+func getZ506(b *bin.Buffer, l Layer, v *tg.FeedFeedMessages) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.MaxPosition = *y
+		v.Flags.Set(0)
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.MinPosition = *y
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.ReadMaxPosition = *y
+		v.Flags.Set(2)
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Messages = make([]tg.MessageClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.MessageClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Messages = append(v.Messages, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Chats = make([]tg.ChatClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.ChatClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Chats = append(v.Chats, y)
+			}
+		}
+	}
+	{
+		{
+			n, err := b.VectorHeader()
+			if err != nil {
+				return err
+			}
+			if n > 0 {
+				v.Users = make([]tg.UserClass, 0, n%bin.PreallocateLimit)
+			}
+			for i := 0; i < n; i++ {
+				x, err := getObj(b, l)
+				if err != nil {
+					return err
+				}
+				y, ok := x.(tg.UserClass)
+				if !ok {
+					return ErrMismatch
+				}
+				v.Users = append(v.Users, y)
+			}
+		}
+	}
+	return nil
+}
+
+// getZ507 解码
+func getZ507(b *bin.Buffer, l Layer, v *tg.FeedFeedMessagesNotModified) error {
+	return nil
+}
+
+// getZ508 解码
+func getZ508(b *bin.Buffer, l Layer, v *tg.FeedGetFeedRequest) error {
+	var fl0 uint32
+	{
+		x, err := b.Uint32()
+		if err != nil {
+			return err
+		}
+		fl0 = x
+	}
+	if fl0&(1<<3) != 0 {
+		v.OffsetToMaxRead = true
+		v.Flags.Set(3)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.FilterID = x
+	}
+	if fl0&(1<<0) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.OffsetPosition = *y
+		v.Flags.Set(0)
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.AddOffset = x
+	}
+	{
+		x, err := b.Int()
+		if err != nil {
+			return err
+		}
+		v.Limit = x
+	}
+	if fl0&(1<<1) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.MaxPosition = *y
+		v.Flags.Set(1)
+	}
+	if fl0&(1<<2) != 0 {
+		x, err := getObj(b, l)
+		if err != nil {
+			return err
+		}
+		y, ok := x.(*tg.FeedPosition)
+		if !ok {
+			return ErrMismatch
+		}
+		v.MinPosition = *y
+		v.Flags.Set(2)
+	}
+	{
+		x, err := b.Long()
+		if err != nil {
+			return err
+		}
+		v.Hash = x
 	}
 	return nil
 }

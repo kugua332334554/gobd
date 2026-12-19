@@ -24,6 +24,7 @@ type auditFile struct {
 	Priv   int          `json:"priv"`
 	PrivDC int          `json:"privDecodable"`
 	Layers []layerAudit `json:"layers"`
+	Policy PolicyAudit  `json:"policy"`
 }
 
 // WriteAudit writes audit json.
@@ -37,6 +38,7 @@ func (l *LayGen) WriteAudit(path string) error {
 		Lines:  nLines,
 		Priv:   len(l.U.Priv.Items),
 		PrivDC: len(l.U.Priv.Named()),
+		Policy: l.PolicyAudit(),
 	}
 	for _, spec := range l.U.Layers {
 		r := l.reports[spec.Meta.N]
@@ -56,5 +58,9 @@ func (l *LayGen) WriteAudit(path string) error {
 		return errors.Wrap(err, "marshal audit")
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0600)
+	if path == "-" {
+		_, err = os.Stdout.Write(data)
+		return err
+	}
+	return writeFileAtomic(path, data, 0600)
 }

@@ -15,33 +15,14 @@ import (
 // updateUnsupported reports how an update type behaves at layer l:
 // drop means "omit it from a container", reject means "refuse to encode".
 func updateUnsupported(l Layer, id uint32) (drop, reject bool) {
-	switch l {
-	case L228, L229:
-		switch id {
-		case tg.UpdateSentWalletTransactionTypeID,
-			tg.UpdateWalletGaslessInfoTypeID,
-			tg.UpdateWalletStateTypeID,
-			tg.UpdateWalletTonConnectPendingDisconnectTypeID,
-			tg.UpdateWalletTonConnectSessionTypeID:
-			return false, true
-		}
+	switch UpdateDecision(l, id).Action {
+	case DecisionDrop:
+		return true, false
+	case DecisionReject:
+		return false, true
+	default:
+		return false, false
 	}
-	switch l {
-	case L228, L229, L230, L231, L232:
-		switch id {
-		case tg.UpdateBotWidgetCopyQueryTypeID,
-			tg.UpdateBotWidgetQueryTypeID,
-			tg.UpdateEditForumTopicTypeID,
-			tg.UpdateInlineBotWidgetQueryTypeID,
-			tg.UpdateMessageWidgetDataTypeID,
-			tg.UpdateTranscribedAudioFileTypeID:
-			return true, false
-		}
-		if l == L228 && id == tg.UpdateEphemeralBotCallbackQueryTypeID {
-			return true, false
-		}
-	}
-	return false, false
 }
 
 // putUpdatesProjected encodes updates, updatesCombined and updateShort with
@@ -199,6 +180,12 @@ func putToggleForumProjected(b *bin.Buffer, l Layer, v bin.Object) error {
 // Only the visible text survives; formatting entities are not representable.
 
 func putBotVerification229(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
+	if v == nil {
+		return ErrNil
+	}
+	if len(v.Description.Entities) != 0 {
+		return fmt.Errorf("%w: text entities are not representable as plain string", ErrAbsent)
+	}
 	if err := putWithID(b, l, SymBotVerification); err != nil {
 		return err
 	}
@@ -229,6 +216,13 @@ func getBotVerification229(b *bin.Buffer) (bin.Object, error) {
 }
 
 func putBotVerifierSettings229(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	if v.Flags.Has(0) && len(v.CustomDescription.Entities) != 0 {
+		return fmt.Errorf("%w: text entities are not representable as plain string", ErrAbsent)
+	}
 	var flags bin.Fields
 	if v.Flags.Has(0) {
 		flags.Set(0)
@@ -283,6 +277,10 @@ func getBotVerifierSettings229(b *bin.Buffer) (bin.Object, error) {
 }
 
 func putBotsSetCustomVerification229(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
 	var flags bin.Fields
 	hasBot := v.Flags.Has(0) || v.Bot != nil
 	hasDesc := v.Flags.Has(2)
@@ -310,6 +308,9 @@ func putBotsSetCustomVerification229(b *bin.Buffer, l Layer, v *tg.BotsSetCustom
 		return err
 	}
 	if hasDesc {
+		if len(v.CustomDescription.Entities) != 0 {
+			return fmt.Errorf("%w: text entities are not representable as plain string", ErrAbsent)
+		}
 		b.PutString(v.CustomDescription.Text)
 	}
 	return nil

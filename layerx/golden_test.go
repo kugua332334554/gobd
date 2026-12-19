@@ -77,10 +77,47 @@ func TestTextStrHook(t *testing.T) {
 			t.Fatalf("layer %d: description %q", l, got.Description.Text)
 		}
 	}
+	rich := &tg.BotVerification{
+		Icon:  1,
+		BotID: 2,
+		Description: tg.TextWithEntities{
+			Text:     "cat",
+			Entities: []tg.MessageEntityClass{&tg.MessageEntityBold{Offset: 0, Length: 3}},
+		},
+	}
+	for _, l := range Layers() {
+		var b bin.Buffer
+		err := Put(&b, l, rich)
+		if l <= L229 {
+			if !errors.Is(err, ErrAbsent) {
+				t.Fatalf("layer %d: rich put err = %v, want ErrAbsent", l, err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("layer %d: rich put: %v", l, err)
+		}
+	}
 }
 
-func TestRejectNewField(t *testing.T) {
+func TestDropNewOptionalField(t *testing.T) {
 	v := &tg.User{ID: 1, BotForumSidebar: true}
+	var b bin.Buffer
+	if err := Put(&b, L228, v); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	obj, err := Get(&bin.Buffer{Buf: append([]byte(nil), b.Buf...)}, L228)
+	if err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	got, ok := obj.(*tg.User)
+	if !ok || got.BotForumSidebar {
+		t.Fatalf("decoded = %#v, want BotForumSidebar dropped", obj)
+	}
+}
+
+func TestRejectSensitiveNewField(t *testing.T) {
+	v := &tg.Username{Username: "x", Deletable: true}
 	var b bin.Buffer
 	err := Put(&b, L228, v)
 	if err == nil {

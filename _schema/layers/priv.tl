@@ -17,7 +17,7 @@ auth.signUp#80eee427 phone_number:string phone_code_hash:string first_name:strin
 
 bots.exportBotToken#63b089 bot_id:long revoke:Bool = bots.ExportedBotToken;
 
-channels.editCreator#8f38cd1f channel:InputChannel user_id:InputUser password:InputCheckPasswordSRP = Updates;
+messages.editChatCreator#8f38cd1f channel:InputChannel user_id:InputUser password:InputCheckPasswordSRP = Updates;
 
 channels.getMessages#93d7b347 channel:InputChannel id:Vector<int> = messages.Messages;
 
@@ -63,9 +63,9 @@ updates.getDifference#25939651 flags:# pts:int pts_total_limit:flags.0?int date:
 
 ---types---
 
-langpack.getLanguages#800fd57d = langpack.GetLanguages;
+langpack.getLanguages#800fd57d = Vector<LangPackLanguage>;
 
-langpack.getStrings#2e1ee318 lang_code:string keys:Vector<string> = langpack.GetStrings;
+langpack.getStrings#2e1ee318 lang_code:string keys:Vector<string> = Vector<LangPackString>;
 
 messages.webViewResult#aadf159b result:BotInlineResult users:Vector<User> = messages.WebViewResult;
 

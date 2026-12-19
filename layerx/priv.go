@@ -1,6 +1,8 @@
 package layerx
 
 import (
+	"fmt"
+
 	"github.com/gotd/td/bin"
 	"github.com/gotd/td/tg"
 )
@@ -58,10 +60,17 @@ func (p *PrivWebViewResult) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.Result = r.(tg.BotInlineResultClass)
+	typed, ok := r.(tg.BotInlineResultClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Result = typed
 	n, err := b.VectorHeader()
 	if err != nil {
 		return err
+	}
+	if n < 0 || n > 1<<16 || n > len(b.Buf) {
+		return ErrLimit
 	}
 	p.Users = p.Users[:0]
 	for i := 0; i < n; i++ {
@@ -69,7 +78,11 @@ func (p *PrivWebViewResult) decodePriv(b *bin.Buffer, l Layer) error {
 		if err != nil {
 			return err
 		}
-		p.Users = append(p.Users, u.(tg.UserClass))
+		typed, ok := u.(tg.UserClass)
+		if !ok {
+			return ErrMismatch
+		}
+		p.Users = append(p.Users, typed)
 	}
 	return nil
 }
@@ -140,13 +153,20 @@ func (p *PrivGetStatsURL) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
+	if flags&^uint32(0x00000001) != 0 {
+		return fmt.Errorf("%w: unsupported private flag bits %#x", ErrMismatch, flags&^uint32(0x00000001))
+	}
 	p.Flags = flags
 	p.Dark = flags&1 != 0
 	peer, err := getObj(b, l)
 	if err != nil {
 		return err
 	}
-	p.Peer = peer.(tg.InputPeerClass)
+	typed, ok := peer.(tg.InputPeerClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Peer = typed
 	p.Params, err = b.String()
 	return err
 }
@@ -194,6 +214,9 @@ func (p *PrivGetAllChats) decodePriv(b *bin.Buffer, l Layer) error {
 	n, err := b.VectorHeader()
 	if err != nil {
 		return err
+	}
+	if n < 0 || n > 1<<16 || n > len(b.Buf) {
+		return ErrLimit
 	}
 	p.ExceptIDs = p.ExceptIDs[:0]
 	for i := 0; i < n; i++ {
@@ -253,7 +276,11 @@ func (p *PrivForwardMessage) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.Peer = peer.(tg.InputPeerClass)
+	typed, ok := peer.(tg.InputPeerClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Peer = typed
 	if p.ID, err = b.Int(); err != nil {
 		return err
 	}
@@ -307,7 +334,11 @@ func (p *PrivReportReaction) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.Peer = peer.(tg.InputPeerClass)
+	typed, ok := peer.(tg.InputPeerClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Peer = typed
 	if p.ID, err = b.Int(); err != nil {
 		return err
 	}
@@ -315,7 +346,11 @@ func (p *PrivReportReaction) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.UserID = u.(tg.InputUserClass)
+	typed, ok := u.(tg.InputUserClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.UserID = typed
 	return nil
 }
 
@@ -368,12 +403,20 @@ func (p *PrivGetWebViewResult) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.Peer = peer.(tg.InputPeerClass)
+	typed, ok := peer.(tg.InputPeerClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Peer = typed
 	bot, err := getObj(b, l)
 	if err != nil {
 		return err
 	}
-	p.Bot = bot.(tg.InputUserClass)
+	typed, ok := bot.(tg.InputUserClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.Bot = typed
 	p.QueryID, err = b.Long()
 	return err
 }
@@ -516,7 +559,11 @@ func (p *PrivRequestRecurringPayment) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.UserID = u.(tg.InputUserClass)
+	typed, ok := u.(tg.InputUserClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.UserID = typed
 	if p.RecurringInitCharge, err = b.String(); err != nil {
 		return err
 	}
@@ -524,7 +571,11 @@ func (p *PrivRequestRecurringPayment) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	p.InvoiceMedia = m.(tg.InputMediaClass)
+	typed, ok := m.(tg.InputMediaClass)
+	if !ok {
+		return ErrMismatch
+	}
+	p.InvoiceMedia = typed
 	return nil
 }
 
@@ -571,6 +622,9 @@ func (p *PrivImportCard) decodePriv(b *bin.Buffer, l Layer) error {
 	n, err := b.VectorHeader()
 	if err != nil {
 		return err
+	}
+	if n < 0 || n > 1<<16 || n > len(b.Buf) {
+		return ErrLimit
 	}
 	p.ExportCard = p.ExportCard[:0]
 	for i := 0; i < n; i++ {
@@ -623,4 +677,34 @@ func (p *PrivDeleteFolder) decodePriv(b *bin.Buffer, l Layer) error {
 	v, err := b.Int()
 	p.FolderID = v
 	return err
+}
+
+// newPriv allocates any decodable client-private constructor, covering both
+// generated aliases and hand-written client-only types.
+func newPriv(s Sym) bin.Object {
+	switch s {
+	case SymPrivGetStatsURL:
+		return new(PrivGetStatsURL)
+	case SymPrivGetAllChats:
+		return new(PrivGetAllChats)
+	case SymPrivForwardMessage:
+		return new(PrivForwardMessage)
+	case SymPrivReportReaction:
+		return new(PrivReportReaction)
+	case SymPrivGetWebViewResult:
+		return new(PrivGetWebViewResult)
+	case SymPrivSetWebViewResult:
+		return new(PrivSetWebViewResult)
+	case SymPrivSendWebViewResultMessage:
+		return new(PrivSendWebViewResultMessage)
+	case SymPrivRequestRecurringPayment:
+		return new(PrivRequestRecurringPayment)
+	case SymPrivImportCard:
+		return new(PrivImportCard)
+	case SymPrivDeleteFolder:
+		return new(PrivDeleteFolder)
+	case SymPrivWebViewResult:
+		return new(PrivWebViewResult)
+	}
+	return newPrivGenerated(s)
 }

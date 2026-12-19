@@ -1,0 +1,12 @@
+{
+  "ver": 1,
+  "note": "Official historical constructors whose replacement changed field meaning. Each definition is promoted to its own canonical method and renamed in every exact profile that defines the wire id.",
+  "items": [
+    {
+      "name": "payments.getStarGiftWithdrawalUrlLegacy",
+      "wire_id": "d06e93a8",
+      "definition": "payments.getStarGiftWithdrawalUrlLegacy#d06e93a8 stargift:InputSavedStarGift password:InputCheckPasswordSRP = payments.StarGiftWithdrawalUrl;",
+      "note": "Layer 232 replaced the SRP proof with a temporary password; keep the SRP constructor addressable as its own method."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "canon": 233,
+  "canon": 237,
   "canonFile": "../telegram.tl",
   "legacy": "../legacy.tl",
   "srcPath": "Telegram/SourceFiles/mtproto/scheme/api.tl",
@@ -17,10 +17,10 @@
       "n": 229,
       "file": "l229.tl",
       "repo": "telegramdesktop/tdesktop",
-      "ref": "11d18d829b25d583f2e3058663b522a528fde51a",
-      "date": "2026-08-22",
-      "sha": "7655504c25a5d3a368e7729d3e9e64afffcacbcb54ec85508c60f0472064b617",
-      "bytes": 281257
+      "ref": "db41bb8c753bf43b452a7b01c47f079ceb3dce09",
+      "date": "2026-08-05",
+      "sha": "0b5cc39d9b9202ab280949ffc5bed7eaadbadadabb6ee3ea9481f1a494999acb",
+      "bytes": 281177
     },
     {
       "n": 230,
@@ -57,6 +57,42 @@
       "date": "2026-11-05",
       "sha": "c2bbefcaec3285ba46c8af8f429c7012fe5aea253fd16d4be089f91c7c3fa71e",
       "bytes": 298317
+    },
+    {
+      "n": 234,
+      "file": "l234.tl",
+      "repo": "telegramdesktop/tdesktop",
+      "ref": "cfcbbde709c87f4043b2cd12c4a758b592bb801e",
+      "date": "2026-11-02",
+      "sha": "4f9282f98a5c4044abcbec290143e62ba744a0dcb48b2f5d2f37f7af15b7d454",
+      "bytes": 303415
+    },
+    {
+      "n": 235,
+      "file": "l235.tl",
+      "repo": "telegramdesktop/tdesktop",
+      "ref": "38dc2f5bb8ddbf4ff94bbbab86147df1b642a581",
+      "date": "2026-11-17",
+      "sha": "01fecf7edd1d863bd590d77e9c549cf705c41ebfd8082916d7825abb79e40db7",
+      "bytes": 307882
+    },
+    {
+      "n": 236,
+      "file": "l236.tl",
+      "repo": "telegramdesktop/tdesktop",
+      "ref": "69d6e8cecd1ce6f8c8064e7805009fdf9c8bbd03",
+      "date": "2026-11-27",
+      "sha": "8a1c4c46f42ec4dc4ce837284494a98b019ae6e8cbcfcf710a39fccdb21dcf41",
+      "bytes": 308803
+    },
+    {
+      "n": 237,
+      "file": "l237.tl",
+      "repo": "telegramdesktop/tdesktop",
+      "ref": "0828b3c121778001ff9402e18473d1d5f9d8d20d",
+      "date": "2026-12-04",
+      "sha": "8d4e3e6ff6ab3c1ff76673d61b8c8d7070d99b62400c0d72a3954a742cdcdf63",
+      "bytes": 312224
     }
   ]
 }

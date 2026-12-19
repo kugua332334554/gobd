@@ -58,7 +58,22 @@ func putZ0(b *bin.Buffer, l Layer, v *tg.AccountAuthorizationForm) error {
 }
 
 // putZ1 编码
-func putZ1(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
+func putZ1(b *bin.Buffer, l Layer, v *tg.AccountAuthorizations) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutInt(v.AuthorizationTTLDays)
+	b.PutVectorHeader(len(v.Authorizations))
+	for _, x := range v.Authorizations {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ2 编码
+func putZ2(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -92,8 +107,8 @@ func putZ1(b *bin.Buffer, l Layer, v *tg.AccountAutoSaveSettings) error {
 	return nil
 }
 
-// putZ2 编码
-func putZ2(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
+// putZ3 编码
+func putZ3(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -118,8 +133,8 @@ func putZ2(b *bin.Buffer, l Layer, v *tg.AccountBusinessChatLinks) error {
 	return nil
 }
 
-// putZ3 编码
-func putZ3(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
+// putZ4 编码
+func putZ4(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -154,8 +169,8 @@ func putZ3(b *bin.Buffer, l Layer, v *tg.AccountChatThemes) error {
 	return nil
 }
 
-// putZ4 编码
-func putZ4(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
+// putZ5 编码
+func putZ5(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -174,8 +189,31 @@ func putZ4(b *bin.Buffer, l Layer, v *tg.AccountConnectedBots) error {
 	return nil
 }
 
-// putZ5 编码
-func putZ5(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
+// putZ6 编码
+func putZ6(b *bin.Buffer, l Layer, v *tg.AccountCreateBusinessChatLinkRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.Link); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ7 编码
+func putZ7(b *bin.Buffer, l Layer, v *tg.AccountEditBusinessChatLinkRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutString(v.Slug)
+	if err := putObj(b, l, &v.Link); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ8 编码
+func putZ8(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -186,8 +224,8 @@ func putZ5(b *bin.Buffer, l Layer, v *tg.AccountEmailVerifiedLogin) error {
 	return nil
 }
 
-// putZ6 编码
-func putZ6(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
+// putZ9 编码
+func putZ9(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -212,8 +250,8 @@ func putZ6(b *bin.Buffer, l Layer, v *tg.AccountPrivacyRules) error {
 	return nil
 }
 
-// putZ7 编码
-func putZ7(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
+// putZ10 编码
+func putZ10(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -223,8 +261,8 @@ func putZ7(b *bin.Buffer, l Layer, v *tg.AccountRegisterPasskeyRequest) error {
 	return nil
 }
 
-// putZ8 编码
-func putZ8(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error {
+// putZ11 编码
+func putZ11(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -261,8 +299,8 @@ func putZ8(b *bin.Buffer, l Layer, v *tg.AccountResolvedBusinessChatLinks) error
 	return nil
 }
 
-// putZ9 编码
-func putZ9(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
+// putZ12 编码
+func putZ12(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -281,8 +319,72 @@ func putZ9(b *bin.Buffer, l Layer, v *tg.AccountWebAuthorizations) error {
 	return nil
 }
 
-// putZ10 编码
-func putZ10(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
+// putZ13 编码
+func putZ13(b *bin.Buffer, l Layer, v *tg.AiComposeTone) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Creator {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ID)
+	b.PutLong(v.AccessHash)
+	b.PutString(v.Slug)
+	b.PutString(v.Title)
+	if fl0&(1<<1) != 0 {
+		b.PutLong(v.EmojiID)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutString(v.Prompt)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.InstallsCount)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutLong(v.AuthorID)
+	}
+	if fl0&(1<<5) != 0 {
+		if err := putObj(b, l, &v.ExampleEnglish); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ14 编码
+func putZ14(b *bin.Buffer, l Layer, v *tg.AiComposeToneExample) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.From); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.To); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ15 编码
+func putZ15(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -302,8 +404,8 @@ func putZ10(b *bin.Buffer, l Layer, v *tg.AicomposeTones) error {
 	return nil
 }
 
-// putZ11 编码
-func putZ11(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
+// putZ16 编码
+func putZ16(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -323,8 +425,8 @@ func putZ11(b *bin.Buffer, l Layer, v *tg.AttachMenuBots) error {
 	return nil
 }
 
-// putZ12 编码
-func putZ12(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
+// putZ17 编码
+func putZ17(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -340,8 +442,8 @@ func putZ12(b *bin.Buffer, l Layer, v *tg.AttachMenuBotsBot) error {
 	return nil
 }
 
-// putZ13 编码
-func putZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
+// putZ18 编码
+func putZ18(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -375,8 +477,27 @@ func putZ13(b *bin.Buffer, l Layer, v *tg.AuthAuthorization) error {
 	return nil
 }
 
-// putZ14 编码
-func putZ14(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
+// putZ19 编码
+func putZ19(b *bin.Buffer, l Layer, v *tg.AuthAuthorizationSignUpRequired) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.TermsOfService); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ20 编码
+func putZ20(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -401,8 +522,8 @@ func putZ14(b *bin.Buffer, l Layer, v *tg.AuthFinishPasskeyLoginRequest) error {
 	return nil
 }
 
-// putZ15 编码
-func putZ15(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
+// putZ21 编码
+func putZ21(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -412,8 +533,8 @@ func putZ15(b *bin.Buffer, l Layer, v *tg.AuthLoginTokenSuccess) error {
 	return nil
 }
 
-// putZ16 编码
-func putZ16(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
+// putZ22 编码
+func putZ22(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -423,8 +544,49 @@ func putZ16(b *bin.Buffer, l Layer, v *tg.AuthSentCodeSuccess) error {
 	return nil
 }
 
-// putZ17 编码
-func putZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
+// putZ23 编码
+func putZ23(b *bin.Buffer, l Layer, v *tg.Authorization) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Current {
+		fl0 |= 1 << 0
+	}
+	if v.OfficialApp {
+		fl0 |= 1 << 1
+	}
+	if v.PasswordPending {
+		fl0 |= 1 << 2
+	}
+	if v.EncryptedRequestsDisabled {
+		fl0 |= 1 << 3
+	}
+	if v.CallRequestsDisabled {
+		fl0 |= 1 << 4
+	}
+	if v.Unconfirmed {
+		fl0 |= 1 << 5
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.Hash)
+	b.PutString(v.DeviceModel)
+	b.PutString(v.Platform)
+	b.PutString(v.SystemVersion)
+	b.PutInt(v.APIID)
+	b.PutString(v.AppName)
+	b.PutString(v.AppVersion)
+	b.PutInt(v.DateCreated)
+	b.PutInt(v.DateActive)
+	b.PutString(v.IP)
+	b.PutString(v.Country)
+	b.PutString(v.Region)
+	return nil
+}
+
+// putZ24 编码
+func putZ24(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -506,8 +668,8 @@ func putZ17(b *bin.Buffer, l Layer, v *tg.BotInfo) error {
 	return nil
 }
 
-// putZ18 编码
-func putZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
+// putZ25 编码
+func putZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -550,8 +712,8 @@ func putZ18(b *bin.Buffer, l Layer, v *tg.BotInlineMediaResult) error {
 	return nil
 }
 
-// putZ19 编码
-func putZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
+// putZ26 编码
+func putZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -584,8 +746,8 @@ func putZ19(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaAuto) error {
 	return nil
 }
 
-// putZ20 编码
-func putZ20(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
+// putZ27 编码
+func putZ27(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -607,8 +769,8 @@ func putZ20(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaContact) error {
 	return nil
 }
 
-// putZ21 编码
-func putZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
+// putZ28 编码
+func putZ28(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -647,8 +809,8 @@ func putZ21(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaGeo) error {
 	return nil
 }
 
-// putZ22 编码
-func putZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
+// putZ29 编码
+func putZ29(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -684,8 +846,8 @@ func putZ22(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaInvoice) error {
 	return nil
 }
 
-// putZ23 编码
-func putZ23(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
+// putZ30 编码
+func putZ30(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -711,8 +873,8 @@ func putZ23(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaVenue) error {
 	return nil
 }
 
-// putZ24 编码
-func putZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
+// putZ31 编码
+func putZ31(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -758,8 +920,8 @@ func putZ24(b *bin.Buffer, l Layer, v *tg.BotInlineMessageMediaWebPage) error {
 	return nil
 }
 
-// putZ25 编码
-func putZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
+// putZ32 编码
+func putZ32(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -780,8 +942,8 @@ func putZ25(b *bin.Buffer, l Layer, v *tg.BotInlineMessageRichMessage) error {
 	return nil
 }
 
-// putZ26 编码
-func putZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
+// putZ33 编码
+func putZ33(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -817,8 +979,8 @@ func putZ26(b *bin.Buffer, l Layer, v *tg.BotInlineMessageText) error {
 	return nil
 }
 
-// putZ27 编码
-func putZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
+// putZ34 编码
+func putZ34(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -867,8 +1029,8 @@ func putZ27(b *bin.Buffer, l Layer, v *tg.BotInlineResult) error {
 	return nil
 }
 
-// putZ28 编码
-func putZ28(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
+// putZ35 编码
+func putZ35(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -879,8 +1041,8 @@ func putZ28(b *bin.Buffer, l Layer, v *tg.BotPreviewMedia) error {
 	return nil
 }
 
-// putZ29 编码
-func putZ29(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
+// putZ36 编码
+func putZ36(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -892,8 +1054,8 @@ func putZ29(b *bin.Buffer, l Layer, v *tg.BotVerification) error {
 	return nil
 }
 
-// putZ30 编码
-func putZ30(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
+// putZ37 编码
+func putZ37(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -916,8 +1078,8 @@ func putZ30(b *bin.Buffer, l Layer, v *tg.BotVerifierSettings) error {
 	return nil
 }
 
-// putZ31 编码
-func putZ31(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
+// putZ38 编码
+func putZ38(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -941,8 +1103,8 @@ func putZ31(b *bin.Buffer, l Layer, v *tg.BotsAccessSettings) error {
 	return nil
 }
 
-// putZ32 编码
-func putZ32(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
+// putZ39 编码
+func putZ39(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -956,8 +1118,8 @@ func putZ32(b *bin.Buffer, l Layer, v *tg.BotsAddPreviewMediaRequest) error {
 	return nil
 }
 
-// putZ33 编码
-func putZ33(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
+// putZ40 编码
+func putZ40(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -969,8 +1131,8 @@ func putZ33(b *bin.Buffer, l Layer, v *tg.BotsCheckUsernameRequest) error {
 	return nil
 }
 
-// putZ34 编码
-func putZ34(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
+// putZ41 编码
+func putZ41(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -987,8 +1149,8 @@ func putZ34(b *bin.Buffer, l Layer, v *tg.BotsDeletePreviewMediaRequest) error {
 	return nil
 }
 
-// putZ35 编码
-func putZ35(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
+// putZ42 编码
+func putZ42(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1005,8 +1167,8 @@ func putZ35(b *bin.Buffer, l Layer, v *tg.BotsEditPreviewMediaRequest) error {
 	return nil
 }
 
-// putZ36 编码
-func putZ36(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
+// putZ43 编码
+func putZ43(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1028,8 +1190,8 @@ func putZ36(b *bin.Buffer, l Layer, v *tg.BotsPopularAppBots) error {
 	return nil
 }
 
-// putZ37 编码
-func putZ37(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
+// putZ44 编码
+func putZ44(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1046,8 +1208,8 @@ func putZ37(b *bin.Buffer, l Layer, v *tg.BotsPreviewInfo) error {
 	return nil
 }
 
-// putZ38 编码
-func putZ38(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error {
+// putZ45 编码
+func putZ45(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1064,8 +1226,8 @@ func putZ38(b *bin.Buffer, l Layer, v *tg.BotsReorderPreviewMediasRequest) error
 	return nil
 }
 
-// putZ39 编码
-func putZ39(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error {
+// putZ46 编码
+func putZ46(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1078,8 +1240,8 @@ func putZ39(b *bin.Buffer, l Layer, v *tg.BotsRequestWebViewButtonRequest) error
 	return nil
 }
 
-// putZ40 编码
-func putZ40(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsRequest) error {
+// putZ47 编码
+func putZ47(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1089,8 +1251,8 @@ func putZ40(b *bin.Buffer, l Layer, v *tg.BotsSetBotBroadcastDefaultAdminRightsR
 	return nil
 }
 
-// putZ41 编码
-func putZ41(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsRequest) error {
+// putZ48 编码
+func putZ48(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1100,8 +1262,8 @@ func putZ41(b *bin.Buffer, l Layer, v *tg.BotsSetBotGroupDefaultAdminRightsReque
 	return nil
 }
 
-// putZ42 编码
-func putZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) error {
+// putZ49 编码
+func putZ49(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1133,8 +1295,39 @@ func putZ42(b *bin.Buffer, l Layer, v *tg.BotsSetCustomVerificationRequest) erro
 	return nil
 }
 
-// putZ43 编码
-func putZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
+// putZ50 编码
+func putZ50(b *bin.Buffer, l Layer, v *tg.BusinessChatLink) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Link)
+	b.PutString(v.Message)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.Title)
+	}
+	b.PutInt(v.Views)
+	return nil
+}
+
+// putZ51 编码
+func putZ51(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1365,20 +1558,11 @@ func putZ43(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	if fl1&(1<<20) != 0 {
 		b.PutLong(v.LinkedCommunityID)
 	}
-	if v.Flags2.Has(21) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "in_news")
-	}
-	if v.Flags2.Has(23) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "forum_sidebar")
-	}
-	if v.Flags2.Has(22) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "pinned_msg_id")
-	}
 	return nil
 }
 
-// putZ44 编码
-func putZ44(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
+// putZ52 编码
+func putZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1391,8 +1575,8 @@ func putZ44(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEvent) error {
 	return nil
 }
 
-// putZ45 编码
-func putZ45(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic) error {
+// putZ53 编码
+func putZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1402,8 +1586,8 @@ func putZ45(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionCreateTopic)
 	return nil
 }
 
-// putZ46 编码
-func putZ46(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessage) error {
+// putZ54 编码
+func putZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1413,8 +1597,8 @@ func putZ46(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteMessag
 	return nil
 }
 
-// putZ47 编码
-func putZ47(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic) error {
+// putZ55 编码
+func putZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1424,8 +1608,8 @@ func putZ47(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionDeleteTopic)
 	return nil
 }
 
-// putZ48 编码
-func putZ48(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage) error {
+// putZ56 编码
+func putZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1438,8 +1622,8 @@ func putZ48(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditMessage)
 	return nil
 }
 
-// putZ49 编码
-func putZ49(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) error {
+// putZ57 编码
+func putZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1452,8 +1636,8 @@ func putZ49(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionEditTopic) e
 	return nil
 }
 
-// putZ50 编码
-func putZ50(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantInvite) error {
+// putZ58 编码
+func putZ58(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantInvite) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1463,8 +1647,8 @@ func putZ50(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantI
 	return nil
 }
 
-// putZ51 编码
-func putZ51(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantSubExtend) error {
+// putZ59 编码
+func putZ59(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantSubExtend) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1477,8 +1661,8 @@ func putZ51(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantS
 	return nil
 }
 
-// putZ52 编码
-func putZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleAdmin) error {
+// putZ60 编码
+func putZ60(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleAdmin) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1491,8 +1675,8 @@ func putZ52(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantT
 	return nil
 }
 
-// putZ53 编码
-func putZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleBan) error {
+// putZ61 编码
+func putZ61(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantToggleBan) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1505,8 +1689,8 @@ func putZ53(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionParticipantT
 	return nil
 }
 
-// putZ54 编码
-func putZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) error {
+// putZ62 编码
+func putZ62(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1532,8 +1716,8 @@ func putZ54(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionPinTopic) er
 	return nil
 }
 
-// putZ55 编码
-func putZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage) error {
+// putZ63 编码
+func putZ63(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1543,8 +1727,8 @@ func putZ55(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionSendMessage)
 	return nil
 }
 
-// putZ56 编码
-func putZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) error {
+// putZ64 编码
+func putZ64(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1554,8 +1738,8 @@ func putZ56(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionStopPoll) er
 	return nil
 }
 
-// putZ57 编码
-func putZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned) error {
+// putZ65 编码
+func putZ65(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1565,8 +1749,8 @@ func putZ57(b *bin.Buffer, l Layer, v *tg.ChannelAdminLogEventActionUpdatePinned
 	return nil
 }
 
-// putZ58 编码
-func putZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// putZ66 编码
+func putZ66(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1908,17 +2092,11 @@ func putZ58(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	if fl1&(1<<23) != 0 {
 		b.PutLong(v.GuardBotID)
 	}
-	if v.Flags2.Has(24) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "has_welcome_messages")
-	}
-	if v.Flags2.Has(25) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "share_theme")
-	}
 	return nil
 }
 
-// putZ59 编码
-func putZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
+// putZ67 编码
+func putZ67(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1952,8 +2130,8 @@ func putZ59(b *bin.Buffer, l Layer, v *tg.ChannelParticipantAdmin) error {
 	return nil
 }
 
-// putZ60 编码
-func putZ60(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
+// putZ68 编码
+func putZ68(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1973,8 +2151,8 @@ func putZ60(b *bin.Buffer, l Layer, v *tg.ChannelParticipantCreator) error {
 	return nil
 }
 
-// putZ61 编码
-func putZ61(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
+// putZ69 编码
+func putZ69(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -1999,8 +2177,8 @@ func putZ61(b *bin.Buffer, l Layer, v *tg.ChannelsAdminLogResults) error {
 	return nil
 }
 
-// putZ62 编码
-func putZ62(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
+// putZ70 编码
+func putZ70(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2022,8 +2200,8 @@ func putZ62(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipant) error {
 	return nil
 }
 
-// putZ63 编码
-func putZ63(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
+// putZ71 编码
+func putZ71(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2049,8 +2227,8 @@ func putZ63(b *bin.Buffer, l Layer, v *tg.ChannelsChannelParticipants) error {
 	return nil
 }
 
-// putZ64 编码
-func putZ64(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
+// putZ72 编码
+func putZ72(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2075,8 +2253,20 @@ func putZ64(b *bin.Buffer, l Layer, v *tg.ChannelsEditAdminRequest) error {
 	return nil
 }
 
-// putZ65 编码
-func putZ65(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
+// putZ73 编码
+func putZ73(b *bin.Buffer, l Layer, v *tg.ChannelsJoinChannelRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	if err := putObj(b, l, v.Channel); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ74 编码
+func putZ74(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2101,13 +2291,21 @@ func putZ65(b *bin.Buffer, l Layer, v *tg.ChannelsSendAsPeers) error {
 	return nil
 }
 
-// putZ66 编码
-func putZ66(b *bin.Buffer, l Layer, v *tg.ChannelsToggleForumRequest) error {
-	return fmt.Errorf("%w: field %q", ErrAbsent, "sidebar")
+// putZ75 编码
+func putZ75(b *bin.Buffer, l Layer, v *tg.ChannelsToggleForumRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Channel); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutBool(v.Enabled)
+	b.PutBool(v.Tabs)
+	return nil
 }
 
-// putZ67 编码
-func putZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
+// putZ76 编码
+func putZ76(b *bin.Buffer, l Layer, v *tg.Chat) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2167,8 +2365,8 @@ func putZ67(b *bin.Buffer, l Layer, v *tg.Chat) error {
 	return nil
 }
 
-// putZ68 编码
-func putZ68(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
+// putZ77 编码
+func putZ77(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2229,14 +2427,11 @@ func putZ68(b *bin.Buffer, l Layer, v *tg.ChatAdminRights) error {
 		fl0 |= 1 << 19
 	}
 	b.PutUint32(fl0)
-	if v.Flags.Has(20) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "manage_welcome_messages")
-	}
 	return nil
 }
 
-// putZ69 编码
-func putZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
+// putZ78 编码
+func putZ78(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2356,14 +2551,11 @@ func putZ69(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	if fl0&(1<<20) != 0 {
 		b.PutInt(v.ReactionsLimit)
 	}
-	if v.Flags.Has(21) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "has_welcome_messages")
-	}
 	return nil
 }
 
-// putZ70 编码
-func putZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
+// putZ79 编码
+func putZ79(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2445,8 +2637,8 @@ func putZ70(b *bin.Buffer, l Layer, v *tg.ChatInvite) error {
 	return nil
 }
 
-// putZ71 编码
-func putZ71(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
+// putZ80 编码
+func putZ80(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2456,8 +2648,8 @@ func putZ71(b *bin.Buffer, l Layer, v *tg.ChatInviteAlready) error {
 	return nil
 }
 
-// putZ72 编码
-func putZ72(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
+// putZ81 编码
+func putZ81(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2468,8 +2660,25 @@ func putZ72(b *bin.Buffer, l Layer, v *tg.ChatInvitePeek) error {
 	return nil
 }
 
-// putZ73 编码
-func putZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
+// putZ82 编码
+func putZ82(b *bin.Buffer, l Layer, v *tg.ChatThemeUniqueGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.ThemeSettings))
+	for _, x := range v.ThemeSettings {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ83 编码
+func putZ83(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2509,8 +2718,8 @@ func putZ73(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInvite) error {
 	return nil
 }
 
-// putZ74 编码
-func putZ74(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error {
+// putZ84 编码
+func putZ84(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2542,8 +2751,8 @@ func putZ74(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistInviteAlready) error 
 	return nil
 }
 
-// putZ75 编码
-func putZ75(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
+// putZ85 编码
+func putZ85(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2568,8 +2777,22 @@ func putZ75(b *bin.Buffer, l Layer, v *tg.ChatlistsChatlistUpdates) error {
 	return nil
 }
 
-// putZ76 编码
-func putZ76(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
+// putZ86 编码
+func putZ86(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedChatlistInvite) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Filter); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Invite); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ87 编码
+func putZ87(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2594,8 +2817,8 @@ func putZ76(b *bin.Buffer, l Layer, v *tg.ChatlistsExportedInvites) error {
 	return nil
 }
 
-// putZ77 编码
-func putZ77(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) error {
+// putZ88 编码
+func putZ88(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2622,8 +2845,8 @@ func putZ77(b *bin.Buffer, l Layer, v *tg.CommunitiesParticipantJoinedChats) err
 	return nil
 }
 
-// putZ78 编码
-func putZ78(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
+// putZ89 编码
+func putZ89(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2658,8 +2881,8 @@ func putZ78(b *bin.Buffer, l Layer, v *tg.CommunitiesPeerLinkRequests) error {
 	return nil
 }
 
-// putZ79 编码
-func putZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
+// putZ90 编码
+func putZ90(b *bin.Buffer, l Layer, v *tg.Community) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2711,8 +2934,206 @@ func putZ79(b *bin.Buffer, l Layer, v *tg.Community) error {
 	return nil
 }
 
-// putZ80 编码
-func putZ80(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
+// putZ91 编码
+func putZ91(b *bin.Buffer, l Layer, v *tg.CommunityFull) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ID)
+	b.PutString(v.About)
+	if err := putObj(b, l, v.ChatPhoto); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.LinkedPeers))
+	for _, x := range v.LinkedPeers {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.AdminsCount)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.KickedCount)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.PeerLinkRequestsPending)
+	}
+	return nil
+}
+
+// putZ92 编码
+func putZ92(b *bin.Buffer, l Layer, v *tg.Config) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.DefaultP2PContacts {
+		fl0 |= 1 << 3
+	}
+	if v.PreloadFeaturedStickers {
+		fl0 |= 1 << 4
+	}
+	if v.RevokePmInbox {
+		fl0 |= 1 << 6
+	}
+	if v.BlockedMode {
+		fl0 |= 1 << 8
+	}
+	if v.ForceTryIpv6 {
+		fl0 |= 1 << 14
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(10) {
+		fl0 |= 1 << 10
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(16) {
+		fl0 |= 1 << 16
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.Date)
+	b.PutInt(v.Expires)
+	b.PutBool(v.TestMode)
+	b.PutInt(v.ThisDC)
+	b.PutVectorHeader(len(v.DCOptions))
+	for _, x := range v.DCOptions {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.DCTxtDomainName)
+	b.PutInt(v.ChatSizeMax)
+	b.PutInt(v.MegagroupSizeMax)
+	b.PutInt(v.ForwardedCountMax)
+	b.PutInt(v.OnlineUpdatePeriodMs)
+	b.PutInt(v.OfflineBlurTimeoutMs)
+	b.PutInt(v.OfflineIdleTimeoutMs)
+	b.PutInt(v.OnlineCloudTimeoutMs)
+	b.PutInt(v.NotifyCloudDelayMs)
+	b.PutInt(v.NotifyDefaultDelayMs)
+	b.PutInt(v.PushChatPeriodMs)
+	b.PutInt(v.PushChatLimit)
+	b.PutInt(v.EditTimeLimit)
+	b.PutInt(v.RevokeTimeLimit)
+	b.PutInt(v.RevokePmTimeLimit)
+	b.PutInt(v.RatingEDecay)
+	b.PutInt(v.StickersRecentLimit)
+	b.PutInt(v.ChannelsReadMediaPeriod)
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.TmpSessions)
+	}
+	b.PutInt(v.CallReceiveTimeoutMs)
+	b.PutInt(v.CallRingTimeoutMs)
+	b.PutInt(v.CallConnectTimeoutMs)
+	b.PutInt(v.CallPacketTimeoutMs)
+	b.PutString(v.MeURLPrefix)
+	if fl0&(1<<7) != 0 {
+		b.PutString(v.AutoupdateURLPrefix)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutString(v.GifSearchUsername)
+	}
+	if fl0&(1<<10) != 0 {
+		b.PutString(v.VenueSearchUsername)
+	}
+	if fl0&(1<<11) != 0 {
+		b.PutString(v.ImgSearchUsername)
+	}
+	if fl0&(1<<12) != 0 {
+		b.PutString(v.StaticMapsProvider)
+	}
+	b.PutInt(v.CaptionLengthMax)
+	b.PutInt(v.MessageLengthMax)
+	b.PutInt(v.WebfileDCID)
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.SuggestedLangCode)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.LangPackVersion)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.BaseLangPackVersion)
+	}
+	if fl0&(1<<15) != 0 {
+		if err := putObj(b, l, v.ReactionsDefault); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<16) != 0 {
+		b.PutString(v.AutologinToken)
+	}
+	return nil
+}
+
+// putZ93 编码
+func putZ93(b *bin.Buffer, l Layer, v *tg.ContactsAddContactRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.AddPhonePrivacyException {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.ID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.FirstName)
+	b.PutString(v.LastName)
+	b.PutString(v.Phone)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Note); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ94 编码
+func putZ94(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2737,8 +3158,8 @@ func putZ80(b *bin.Buffer, l Layer, v *tg.ContactsBlocked) error {
 	return nil
 }
 
-// putZ81 编码
-func putZ81(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
+// putZ95 编码
+func putZ95(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2764,8 +3185,8 @@ func putZ81(b *bin.Buffer, l Layer, v *tg.ContactsBlockedSlice) error {
 	return nil
 }
 
-// putZ82 编码
-func putZ82(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
+// putZ96 编码
+func putZ96(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2784,8 +3205,8 @@ func putZ82(b *bin.Buffer, l Layer, v *tg.ContactsContactBirthdays) error {
 	return nil
 }
 
-// putZ83 编码
-func putZ83(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
+// putZ97 编码
+func putZ97(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2805,8 +3226,8 @@ func putZ83(b *bin.Buffer, l Layer, v *tg.ContactsContacts) error {
 	return nil
 }
 
-// putZ84 编码
-func putZ84(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
+// putZ98 编码
+func putZ98(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2837,8 +3258,22 @@ func putZ84(b *bin.Buffer, l Layer, v *tg.ContactsFound) error {
 	return nil
 }
 
-// putZ85 编码
-func putZ85(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
+// putZ99 编码
+func putZ99(b *bin.Buffer, l Layer, v *tg.ContactsImportContactsRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.Contacts))
+	for _, x := range v.Contacts {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ100 编码
+func putZ100(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2867,8 +3302,8 @@ func putZ85(b *bin.Buffer, l Layer, v *tg.ContactsImportedContacts) error {
 	return nil
 }
 
-// putZ86 编码
-func putZ86(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
+// putZ101 编码
+func putZ101(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2890,8 +3325,8 @@ func putZ86(b *bin.Buffer, l Layer, v *tg.ContactsResolvedPeer) error {
 	return nil
 }
 
-// putZ87 编码
-func putZ87(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
+// putZ102 编码
+func putZ102(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2916,8 +3351,8 @@ func putZ87(b *bin.Buffer, l Layer, v *tg.ContactsSponsoredPeers) error {
 	return nil
 }
 
-// putZ88 编码
-func putZ88(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
+// putZ103 编码
+func putZ103(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -2942,8 +3377,22 @@ func putZ88(b *bin.Buffer, l Layer, v *tg.ContactsTopPeers) error {
 	return nil
 }
 
-// putZ89 编码
-func putZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
+// putZ104 编码
+func putZ104(b *bin.Buffer, l Layer, v *tg.ContactsUpdateContactNoteRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.ID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Note); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ105 编码
+func putZ105(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3001,8 +3450,137 @@ func putZ89(b *bin.Buffer, l Layer, v *tg.Dialog) error {
 	return nil
 }
 
-// putZ90 编码
-func putZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
+// putZ106 编码
+func putZ106(b *bin.Buffer, l Layer, v *tg.DialogFilter) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Contacts {
+		fl0 |= 1 << 0
+	}
+	if v.NonContacts {
+		fl0 |= 1 << 1
+	}
+	if v.Groups {
+		fl0 |= 1 << 2
+	}
+	if v.Broadcasts {
+		fl0 |= 1 << 3
+	}
+	if v.Bots {
+		fl0 |= 1 << 4
+	}
+	if v.ExcludeMuted {
+		fl0 |= 1 << 11
+	}
+	if v.ExcludeRead {
+		fl0 |= 1 << 12
+	}
+	if v.ExcludeArchived {
+		fl0 |= 1 << 13
+	}
+	if v.TitleNoanimate {
+		fl0 |= 1 << 28
+	}
+	if v.Flags.Has(25) {
+		fl0 |= 1 << 25
+	}
+	if v.Flags.Has(27) {
+		fl0 |= 1 << 27
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	if err := putObj(b, l, &v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<25) != 0 {
+		b.PutString(v.Emoticon)
+	}
+	if fl0&(1<<27) != 0 {
+		b.PutInt(v.Color)
+	}
+	b.PutVectorHeader(len(v.PinnedPeers))
+	for _, x := range v.PinnedPeers {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.IncludePeers))
+	for _, x := range v.IncludePeers {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.ExcludePeers))
+	for _, x := range v.ExcludePeers {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ107 编码
+func putZ107(b *bin.Buffer, l Layer, v *tg.DialogFilterChatlist) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.HasMyInvites {
+		fl0 |= 1 << 26
+	}
+	if v.TitleNoanimate {
+		fl0 |= 1 << 28
+	}
+	if v.Flags.Has(25) {
+		fl0 |= 1 << 25
+	}
+	if v.Flags.Has(27) {
+		fl0 |= 1 << 27
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	if err := putObj(b, l, &v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<25) != 0 {
+		b.PutString(v.Emoticon)
+	}
+	if fl0&(1<<27) != 0 {
+		b.PutInt(v.Color)
+	}
+	b.PutVectorHeader(len(v.PinnedPeers))
+	for _, x := range v.PinnedPeers {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.IncludePeers))
+	for _, x := range v.IncludePeers {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ108 编码
+func putZ108(b *bin.Buffer, l Layer, v *tg.DialogFilterSuggested) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Filter); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Description)
+	return nil
+}
+
+// putZ109 编码
+func putZ109(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3069,8 +3647,25 @@ func putZ90(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
 	return nil
 }
 
-// putZ91 编码
-func putZ91(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
+// putZ110 编码
+func putZ110(b *bin.Buffer, l Layer, v *tg.DraftMessageEmpty) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.Date)
+	}
+	return nil
+}
+
+// putZ111 编码
+func putZ111(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3088,8 +3683,8 @@ func putZ91(b *bin.Buffer, l Layer, v *tg.EphemeralDeleteMessageRequest) error {
 	return nil
 }
 
-// putZ92 编码
-func putZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
+// putZ112 编码
+func putZ112(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3171,8 +3766,8 @@ func putZ92(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	return nil
 }
 
-// putZ93 编码
-func putZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
+// putZ113 编码
+func putZ113(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3257,8 +3852,37 @@ func putZ93(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	return nil
 }
 
-// putZ94 编码
-func putZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
+// putZ114 编码
+func putZ114(b *bin.Buffer, l Layer, v *tg.FactCheck) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.NeedCheck {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.Country)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Text); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutLong(v.Hash)
+	return nil
+}
+
+// putZ115 编码
+func putZ115(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3320,8 +3944,8 @@ func putZ94(b *bin.Buffer, l Layer, v *tg.ForumTopic) error {
 	return nil
 }
 
-// putZ95 编码
-func putZ95(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
+// putZ116 编码
+func putZ116(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3334,8 +3958,125 @@ func putZ95(b *bin.Buffer, l Layer, v *tg.FoundStory) error {
 	return nil
 }
 
-// putZ96 编码
-func putZ96(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
+// putZ117 编码
+func putZ117(b *bin.Buffer, l Layer, v *tg.GroupCallMessage) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.FromAdmin {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	if err := putObj(b, l, v.FromID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Date)
+	if err := putObj(b, l, &v.Message); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.PaidMessageStars)
+	}
+	return nil
+}
+
+// putZ118 编码
+func putZ118(b *bin.Buffer, l Layer, v *tg.HelpAppUpdate) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.CanNotSkip {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	b.PutString(v.Version)
+	b.PutString(v.Text)
+	b.PutVectorHeader(len(v.Entities))
+	for _, x := range v.Entities {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, v.Document); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.URL)
+	}
+	if fl0&(1<<3) != 0 {
+		if err := putObj(b, l, v.Sticker); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ119 编码
+func putZ119(b *bin.Buffer, l Layer, v *tg.HelpDeepLinkInfo) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.UpdateApp {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Message)
+	if fl0&(1<<1) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+// putZ120 编码
+func putZ120(b *bin.Buffer, l Layer, v *tg.HelpEditUserInfoRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.UserID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Message)
+	b.PutVectorHeader(len(v.Entities))
+	for _, x := range v.Entities {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ121 编码
+func putZ121(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3371,8 +4112,8 @@ func putZ96(b *bin.Buffer, l Layer, v *tg.HelpPremiumPromo) error {
 	return nil
 }
 
-// putZ97 编码
-func putZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
+// putZ122 编码
+func putZ122(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3434,8 +4175,8 @@ func putZ97(b *bin.Buffer, l Layer, v *tg.HelpPromoData) error {
 	return nil
 }
 
-// putZ98 编码
-func putZ98(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
+// putZ123 编码
+func putZ123(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3460,8 +4201,8 @@ func putZ98(b *bin.Buffer, l Layer, v *tg.HelpRecentMeURLs) error {
 	return nil
 }
 
-// putZ99 编码
-func putZ99(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
+// putZ124 编码
+func putZ124(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3472,8 +4213,67 @@ func putZ99(b *bin.Buffer, l Layer, v *tg.HelpSupport) error {
 	return nil
 }
 
-// putZ100 编码
-func putZ100(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
+// putZ125 编码
+func putZ125(b *bin.Buffer, l Layer, v *tg.HelpTermsOfService) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Popup {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, &v.ID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Text)
+	b.PutVectorHeader(len(v.Entities))
+	for _, x := range v.Entities {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.MinAgeConfirm)
+	}
+	return nil
+}
+
+// putZ126 编码
+func putZ126(b *bin.Buffer, l Layer, v *tg.HelpTermsOfServiceUpdate) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutInt(v.Expires)
+	if err := putObj(b, l, &v.TermsOfService); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ127 编码
+func putZ127(b *bin.Buffer, l Layer, v *tg.HelpUserInfo) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutString(v.Message)
+	b.PutVectorHeader(len(v.Entities))
+	for _, x := range v.Entities {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.Author)
+	b.PutInt(v.Date)
+	return nil
+}
+
+// putZ128 编码
+func putZ128(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3491,8 +4291,8 @@ func putZ100(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageGame) error {
 	return nil
 }
 
-// putZ101 编码
-func putZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error {
+// putZ129 编码
+func putZ129(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3525,8 +4325,8 @@ func putZ101(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaAuto) error
 	return nil
 }
 
-// putZ102 编码
-func putZ102(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) error {
+// putZ130 编码
+func putZ130(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3548,8 +4348,8 @@ func putZ102(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaContact) er
 	return nil
 }
 
-// putZ103 编码
-func putZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error {
+// putZ131 编码
+func putZ131(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3588,8 +4388,8 @@ func putZ103(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaGeo) error 
 	return nil
 }
 
-// putZ104 编码
-func putZ104(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) error {
+// putZ132 编码
+func putZ132(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3625,8 +4425,8 @@ func putZ104(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaInvoice) er
 	return nil
 }
 
-// putZ105 编码
-func putZ105(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) error {
+// putZ133 编码
+func putZ133(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3652,8 +4452,8 @@ func putZ105(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaVenue) erro
 	return nil
 }
 
-// putZ106 编码
-func putZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) error {
+// putZ134 编码
+func putZ134(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3696,8 +4496,8 @@ func putZ106(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageMediaWebPage) er
 	return nil
 }
 
-// putZ107 编码
-func putZ107(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) error {
+// putZ135 编码
+func putZ135(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3718,8 +4518,8 @@ func putZ107(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageRichMessage) err
 	return nil
 }
 
-// putZ108 编码
-func putZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
+// putZ136 编码
+func putZ136(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3755,8 +4555,8 @@ func putZ108(b *bin.Buffer, l Layer, v *tg.InputBotInlineMessageText) error {
 	return nil
 }
 
-// putZ109 编码
-func putZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
+// putZ137 编码
+func putZ137(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3805,8 +4605,8 @@ func putZ109(b *bin.Buffer, l Layer, v *tg.InputBotInlineResult) error {
 	return nil
 }
 
-// putZ110 编码
-func putZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
+// putZ138 编码
+func putZ138(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3836,8 +4636,8 @@ func putZ110(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultDocument) error {
 	return nil
 }
 
-// putZ111 编码
-func putZ111(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
+// putZ139 编码
+func putZ139(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3849,8 +4649,8 @@ func putZ111(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultGame) error {
 	return nil
 }
 
-// putZ112 编码
-func putZ112(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
+// putZ140 编码
+func putZ140(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3865,8 +4665,149 @@ func putZ112(b *bin.Buffer, l Layer, v *tg.InputBotInlineResultPhoto) error {
 	return nil
 }
 
-// putZ113 编码
-func putZ113(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
+// putZ141 编码
+func putZ141(b *bin.Buffer, l Layer, v *tg.InputBusinessChatLink) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Message)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.Title)
+	}
+	return nil
+}
+
+// putZ142 编码
+func putZ142(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumAuthCode) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ143 编码
+func putZ143(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumGiftCode) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Option); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ144 编码
+func putZ144(b *bin.Buffer, l Layer, v *tg.InputInvoicePremiumGiftStars) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.UserID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Months)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ145 编码
+func putZ145(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.HideName {
+		fl0 |= 1 << 0
+	}
+	if v.IncludeUpgrade {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.GiftID)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ146 编码
+func putZ146(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftAuctionBid) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.HideName {
+		fl0 |= 1 << 0
+	}
+	if v.UpdateBid {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<3) != 0 {
+		if err := putObj(b, l, v.Peer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutLong(v.GiftID)
+	b.PutLong(v.BidAmount)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ147 编码
+func putZ147(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3889,8 +4830,19 @@ func putZ113(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
 	return nil
 }
 
-// putZ114 编码
-func putZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
+// putZ148 编码
+func putZ148(b *bin.Buffer, l Layer, v *tg.InputInvoiceStars) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ149 编码
+func putZ149(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3937,8 +4889,8 @@ func putZ114(b *bin.Buffer, l Layer, v *tg.InputMediaInvoice) error {
 	return nil
 }
 
-// putZ115 编码
-func putZ115(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
+// putZ150 编码
+func putZ150(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -3961,8 +4913,8 @@ func putZ115(b *bin.Buffer, l Layer, v *tg.InputMediaPaidMedia) error {
 	return nil
 }
 
-// putZ116 编码
-func putZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
+// putZ151 编码
+func putZ151(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4017,8 +4969,74 @@ func putZ116(b *bin.Buffer, l Layer, v *tg.InputMediaPoll) error {
 	return nil
 }
 
-// putZ117 编码
-func putZ117(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
+// putZ152 编码
+func putZ152(b *bin.Buffer, l Layer, v *tg.InputMediaTodo) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.Todo); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ153 编码
+func putZ153(b *bin.Buffer, l Layer, v *tg.InputMessageReadMetric) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	b.PutInt(v.MsgID)
+	b.PutLong(v.ViewID)
+	b.PutInt(v.TimeInViewMs)
+	b.PutInt(v.ActiveTimeInViewMs)
+	b.PutInt(v.HeightToViewportRatioPermille)
+	b.PutInt(v.SeenRangeRatioPermille)
+	return nil
+}
+
+// putZ154 编码
+func putZ154(b *bin.Buffer, l Layer, v *tg.InputPageBlockMap) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Geo); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Zoom)
+	b.PutInt(v.W)
+	b.PutInt(v.H)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ155 编码
+func putZ155(b *bin.Buffer, l Layer, v *tg.InputPhoneContact) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ClientID)
+	b.PutString(v.Phone)
+	b.PutString(v.FirstName)
+	b.PutString(v.LastName)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.Note); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ156 编码
+func putZ156(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4039,8 +5057,8 @@ func putZ117(b *bin.Buffer, l Layer, v *tg.InputPollAnswer) error {
 	return nil
 }
 
-// putZ118 编码
-func putZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
+// putZ157 编码
+func putZ157(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4105,14 +5123,11 @@ func putZ118(b *bin.Buffer, l Layer, v *tg.InputReplyToMessage) error {
 	if fl0&(1<<7) != 0 {
 		b.PutBytes(v.PollOption)
 	}
-	if v.Flags.Has(8) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "quote_rich")
-	}
 	return nil
 }
 
-// putZ119 编码
-func putZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
+// putZ158 编码
+func putZ158(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4167,8 +5182,8 @@ func putZ119(b *bin.Buffer, l Layer, v *tg.InputRichMessage) error {
 	return nil
 }
 
-// putZ120 编码
-func putZ120(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
+// putZ159 编码
+func putZ159(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4177,17 +5192,11 @@ func putZ120(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftActio
 	if err := putObj(b, l, v.RichMessage); err != nil {
 		return fmt.Errorf("encode: %w", err)
 	}
-	if v.Flags.Has(0) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "can_stop")
-	}
-	if v.Flags.Has(1) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "keep_on_stop")
-	}
 	return nil
 }
 
-// putZ121 编码
-func putZ121(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
+// putZ160 编码
+func putZ160(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4213,13 +5222,63 @@ func putZ121(b *bin.Buffer, l Layer, v *tg.InputSingleMedia) error {
 	return nil
 }
 
-// putZ122 编码
-func putZ122(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
-	return fmt.Errorf("%w: field %q", ErrAbsent, "type")
+// putZ161 编码
+func putZ161(b *bin.Buffer, l Layer, v *tg.InputStorePaymentPremiumGiftCode) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.BoostPeer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.Currency)
+	b.PutLong(v.Amount)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
 }
 
-// putZ123 编码
-func putZ123(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
+// putZ162 编码
+func putZ162(b *bin.Buffer, l Layer, v *tg.KeyboardButton) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(10) {
+		fl0 |= 1 << 10
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<10) != 0 {
+		if err := putObj(b, l, &v.Style); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.Text)
+	return nil
+}
+
+// putZ163 编码
+func putZ163(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4232,8 +5291,8 @@ func putZ123(b *bin.Buffer, l Layer, v *tg.KeyboardButtonRow) error {
 	return nil
 }
 
-// putZ124 编码
-func putZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
+// putZ164 编码
+func putZ164(b *bin.Buffer, l Layer, v *tg.Message) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4510,8 +5569,101 @@ func putZ124(b *bin.Buffer, l Layer, v *tg.Message) error {
 	return nil
 }
 
-// putZ125 编码
-func putZ125(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error {
+// putZ165 编码
+func putZ165(b *bin.Buffer, l Layer, v *tg.MessageActionGiftCode) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.ViaGiveaway {
+		fl0 |= 1 << 0
+	}
+	if v.Unclaimed {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, v.BoostPeer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.Days)
+	b.PutString(v.Slug)
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.Currency)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutLong(v.Amount)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutString(v.CryptoCurrency)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutLong(v.CryptoAmount)
+	}
+	if fl0&(1<<4) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ166 编码
+func putZ166(b *bin.Buffer, l Layer, v *tg.MessageActionGiftPremium) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Currency)
+	b.PutLong(v.Amount)
+	b.PutInt(v.Days)
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.CryptoCurrency)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.CryptoAmount)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ167 编码
+func putZ167(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4521,8 +5673,8 @@ func putZ125(b *bin.Buffer, l Layer, v *tg.MessageActionPollAppendAnswer) error 
 	return nil
 }
 
-// putZ126 编码
-func putZ126(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error {
+// putZ168 编码
+func putZ168(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4532,8 +5684,178 @@ func putZ126(b *bin.Buffer, l Layer, v *tg.MessageActionPollDeleteAnswer) error 
 	return nil
 }
 
-// putZ127 编码
-func putZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
+// putZ169 编码
+func putZ169(b *bin.Buffer, l Layer, v *tg.MessageActionSetChatTheme) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Theme); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ170 编码
+func putZ170(b *bin.Buffer, l Layer, v *tg.MessageActionStarGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.NameHidden {
+		fl0 |= 1 << 0
+	}
+	if v.Saved {
+		fl0 |= 1 << 2
+	}
+	if v.Converted {
+		fl0 |= 1 << 3
+	}
+	if v.Upgraded {
+		fl0 |= 1 << 5
+	}
+	if v.Refunded {
+		fl0 |= 1 << 9
+	}
+	if v.CanUpgrade {
+		fl0 |= 1 << 10
+	}
+	if v.PrepaidUpgrade {
+		fl0 |= 1 << 13
+	}
+	if v.UpgradeSeparate {
+		fl0 |= 1 << 16
+	}
+	if v.AuctionAcquired {
+		fl0 |= 1 << 17
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(14) {
+		fl0 |= 1 << 14
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(18) {
+		fl0 |= 1 << 18
+	}
+	if v.Flags.Has(19) {
+		fl0 |= 1 << 19
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.ConvertStars)
+	}
+	if fl0&(1<<5) != 0 {
+		b.PutInt(v.UpgradeMsgID)
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutLong(v.UpgradeStars)
+	}
+	if fl0&(1<<11) != 0 {
+		if err := putObj(b, l, v.FromID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<12) != 0 {
+		if err := putObj(b, l, v.Peer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<12) != 0 {
+		b.PutLong(v.SavedID)
+	}
+	if fl0&(1<<14) != 0 {
+		b.PutString(v.PrepaidUpgradeHash)
+	}
+	if fl0&(1<<15) != 0 {
+		b.PutInt(v.GiftMsgID)
+	}
+	if fl0&(1<<18) != 0 {
+		if err := putObj(b, l, v.ToID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<19) != 0 {
+		b.PutInt(v.GiftNum)
+	}
+	return nil
+}
+
+// putZ171 编码
+func putZ171(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftPurchaseOffer) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Accepted {
+		fl0 |= 1 << 0
+	}
+	if v.Declined {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Price); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.ExpiresAt)
+	return nil
+}
+
+// putZ172 编码
+func putZ172(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftPurchaseOfferDeclined) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Expired {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Price); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ173 编码
+func putZ173(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4642,8 +5964,22 @@ func putZ127(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
 	return nil
 }
 
-// putZ128 编码
-func putZ128(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
+// putZ174 编码
+func putZ174(b *bin.Buffer, l Layer, v *tg.MessageActionTodoAppendTasks) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.List))
+	for _, x := range v.List {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ175 编码
+func putZ175(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4653,8 +5989,8 @@ func putZ128(b *bin.Buffer, l Layer, v *tg.MessageExtendedMedia) error {
 	return nil
 }
 
-// putZ129 编码
-func putZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
+// putZ176 编码
+func putZ176(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4697,8 +6033,8 @@ func putZ129(b *bin.Buffer, l Layer, v *tg.MessageMediaInvoice) error {
 	return nil
 }
 
-// putZ130 编码
-func putZ130(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
+// putZ177 编码
+func putZ177(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4712,8 +6048,8 @@ func putZ130(b *bin.Buffer, l Layer, v *tg.MessageMediaPaidMedia) error {
 	return nil
 }
 
-// putZ131 编码
-func putZ131(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
+// putZ178 编码
+func putZ178(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4737,8 +6073,8 @@ func putZ131(b *bin.Buffer, l Layer, v *tg.MessageMediaPoll) error {
 	return nil
 }
 
-// putZ132 编码
-func putZ132(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
+// putZ179 编码
+func putZ179(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4763,8 +6099,33 @@ func putZ132(b *bin.Buffer, l Layer, v *tg.MessageMediaStory) error {
 	return nil
 }
 
-// putZ133 编码
-func putZ133(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
+// putZ180 编码
+func putZ180(b *bin.Buffer, l Layer, v *tg.MessageMediaToDo) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, &v.Todo); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Completions))
+		for _, x := range v.Completions {
+			if err := putObj(b, l, &x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+// putZ181 编码
+func putZ181(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4789,8 +6150,8 @@ func putZ133(b *bin.Buffer, l Layer, v *tg.MessageMediaWebPage) error {
 	return nil
 }
 
-// putZ134 编码
-func putZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
+// putZ182 编码
+func putZ182(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4880,14 +6241,11 @@ func putZ134(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	if fl0&(1<<12) != 0 {
 		b.PutBytes(v.PollOption)
 	}
-	if v.Flags.Has(14) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "quote_rich")
-	}
 	return nil
 }
 
-// putZ135 编码
-func putZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
+// putZ183 编码
+func putZ183(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -4964,8 +6322,8 @@ func putZ135(b *bin.Buffer, l Layer, v *tg.MessageService) error {
 	return nil
 }
 
-// putZ136 编码
-func putZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
+// putZ184 编码
+func putZ184(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5016,8 +6374,8 @@ func putZ136(b *bin.Buffer, l Layer, v *tg.MessagesAcceptURLAuthRequest) error {
 	return nil
 }
 
-// putZ137 编码
-func putZ137(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
+// putZ185 编码
+func putZ185(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5031,8 +6389,26 @@ func putZ137(b *bin.Buffer, l Layer, v *tg.MessagesAddPollAnswerRequest) error {
 	return nil
 }
 
-// putZ138 编码
-func putZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
+// putZ186 编码
+func putZ186(b *bin.Buffer, l Layer, v *tg.MessagesAppendTodoListRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.MsgID)
+	b.PutVectorHeader(len(v.List))
+	for _, x := range v.List {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ187 编码
+func putZ187(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5081,8 +6457,8 @@ func putZ138(b *bin.Buffer, l Layer, v *tg.MessagesBotResults) error {
 	return nil
 }
 
-// putZ139 编码
-func putZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
+// putZ188 编码
+func putZ188(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5127,8 +6503,8 @@ func putZ139(b *bin.Buffer, l Layer, v *tg.MessagesChannelMessages) error {
 	return nil
 }
 
-// putZ140 编码
-func putZ140(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error {
+// putZ189 编码
+func putZ189(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5147,8 +6523,8 @@ func putZ140(b *bin.Buffer, l Layer, v *tg.MessagesChatAdminsWithInvites) error 
 	return nil
 }
 
-// putZ141 编码
-func putZ141(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
+// putZ190 编码
+func putZ190(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5170,8 +6546,8 @@ func putZ141(b *bin.Buffer, l Layer, v *tg.MessagesChatFull) error {
 	return nil
 }
 
-// putZ142 编码
-func putZ142(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
+// putZ191 编码
+func putZ191(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5191,8 +6567,8 @@ func putZ142(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteImporters) error {
 	return nil
 }
 
-// putZ143 编码
-func putZ143(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error {
+// putZ192 编码
+func putZ192(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5202,8 +6578,8 @@ func putZ143(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultOk) error
 	return nil
 }
 
-// putZ144 编码
-func putZ144(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) error {
+// putZ193 编码
+func putZ193(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5218,8 +6594,8 @@ func putZ144(b *bin.Buffer, l Layer, v *tg.MessagesChatInviteJoinResultWebView) 
 	return nil
 }
 
-// putZ145 编码
-func putZ145(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
+// putZ194 编码
+func putZ194(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5232,8 +6608,8 @@ func putZ145(b *bin.Buffer, l Layer, v *tg.MessagesChats) error {
 	return nil
 }
 
-// putZ146 编码
-func putZ146(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
+// putZ195 编码
+func putZ195(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5247,8 +6623,42 @@ func putZ146(b *bin.Buffer, l Layer, v *tg.MessagesChatsSlice) error {
 	return nil
 }
 
-// putZ147 编码
-func putZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIRequest) error {
+// putZ196 编码
+func putZ196(b *bin.Buffer, l Layer, v *tg.MessagesComposeMessageWithAIRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Proofread {
+		fl0 |= 1 << 0
+	}
+	if v.Emojify {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, &v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.TranslateToLang)
+	}
+	if fl0&(1<<2) != 0 {
+		if err := putObj(b, l, v.Tone); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ197 编码
+func putZ197(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5286,8 +6696,30 @@ func putZ147(b *bin.Buffer, l Layer, v *tg.MessagesComposeRichMessageWithAIReque
 	return nil
 }
 
-// putZ148 编码
-func putZ148(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) error {
+// putZ198 编码
+func putZ198(b *bin.Buffer, l Layer, v *tg.MessagesComposedMessageWithAI) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, &v.ResultText); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.DiffText); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ199 编码
+func putZ199(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5297,11 +6729,32 @@ func putZ148(b *bin.Buffer, l Layer, v *tg.MessagesComposedRichMessageWithAI) er
 	return nil
 }
 
-// putZ149 编码
-func putZ149(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
+// putZ200 编码
+func putZ200(b *bin.Buffer, l Layer, v *tg.MessagesDialogFilters) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.TagsEnabled {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutVectorHeader(len(v.Filters))
+	for _, x := range v.Filters {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ201 编码
+func putZ201(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
 	b.PutVectorHeader(len(v.Dialogs))
 	for _, x := range v.Dialogs {
 		if err := putObj(b, l, x); err != nil {
@@ -5329,11 +6782,12 @@ func putZ149(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
 	return nil
 }
 
-// putZ150 编码
-func putZ150(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
+// putZ202 编码
+func putZ202(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
 	b.PutInt(v.Count)
 	b.PutVectorHeader(len(v.Dialogs))
 	for _, x := range v.Dialogs {
@@ -5362,8 +6816,8 @@ func putZ150(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
 	return nil
 }
 
-// putZ151 编码
-func putZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
+// putZ203 编码
+func putZ203(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5410,8 +6864,23 @@ func putZ151(b *bin.Buffer, l Layer, v *tg.MessagesDiscussionMessage) error {
 	return nil
 }
 
-// putZ152 编码
-func putZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) error {
+// putZ204 编码
+func putZ204(b *bin.Buffer, l Layer, v *tg.MessagesEditFactCheckRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.MsgID)
+	if err := putObj(b, l, &v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ205 编码
+func putZ205(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5471,8 +6940,8 @@ func putZ152(b *bin.Buffer, l Layer, v *tg.MessagesEditInlineBotMessageRequest) 
 	return nil
 }
 
-// putZ153 编码
-func putZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
+// putZ206 编码
+func putZ206(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5551,8 +7020,8 @@ func putZ153(b *bin.Buffer, l Layer, v *tg.MessagesEditMessageRequest) error {
 	return nil
 }
 
-// putZ154 编码
-func putZ154(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
+// putZ207 编码
+func putZ207(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5568,8 +7037,8 @@ func putZ154(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvite) error {
 	return nil
 }
 
-// putZ155 编码
-func putZ155(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) error {
+// putZ208 编码
+func putZ208(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5588,8 +7057,8 @@ func putZ155(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInviteReplaced) e
 	return nil
 }
 
-// putZ156 编码
-func putZ156(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
+// putZ209 编码
+func putZ209(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5609,8 +7078,8 @@ func putZ156(b *bin.Buffer, l Layer, v *tg.MessagesExportedChatInvites) error {
 	return nil
 }
 
-// putZ157 编码
-func putZ157(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
+// putZ210 编码
+func putZ210(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5649,8 +7118,8 @@ func putZ157(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
 	return nil
 }
 
-// putZ158 编码
-func putZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
+// putZ211 编码
+func putZ211(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5766,8 +7235,55 @@ func putZ158(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 	return nil
 }
 
-// putZ159 编码
-func putZ159(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
+// putZ212 编码
+func putZ212(b *bin.Buffer, l Layer, v *tg.MessagesGetForumTopicsRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.Q)
+	}
+	b.PutInt(v.OffsetDate)
+	b.PutInt(v.OffsetID)
+	b.PutInt(v.OffsetTopic)
+	b.PutInt(v.Limit)
+	return nil
+}
+
+// putZ213 编码
+func putZ213(b *bin.Buffer, l Layer, v *tg.MessagesGetWebPagePreviewRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Message)
+	if fl0&(1<<3) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+// putZ214 编码
+func putZ214(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5786,8 +7302,8 @@ func putZ159(b *bin.Buffer, l Layer, v *tg.MessagesHighScores) error {
 	return nil
 }
 
-// putZ160 编码
-func putZ160(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
+// putZ215 编码
+func putZ215(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5810,8 +7326,8 @@ func putZ160(b *bin.Buffer, l Layer, v *tg.MessagesInactiveChats) error {
 	return nil
 }
 
-// putZ161 编码
-func putZ161(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
+// putZ216 编码
+func putZ216(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5827,8 +7343,8 @@ func putZ161(b *bin.Buffer, l Layer, v *tg.MessagesInvitedUsers) error {
 	return nil
 }
 
-// putZ162 编码
-func putZ162(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
+// putZ217 编码
+func putZ217(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5863,8 +7379,8 @@ func putZ162(b *bin.Buffer, l Layer, v *tg.MessagesMessageReactionsList) error {
 	return nil
 }
 
-// putZ163 编码
-func putZ163(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
+// putZ218 编码
+func putZ218(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5889,8 +7405,8 @@ func putZ163(b *bin.Buffer, l Layer, v *tg.MessagesMessageViews) error {
 	return nil
 }
 
-// putZ164 编码
-func putZ164(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
+// putZ219 编码
+func putZ219(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5921,8 +7437,8 @@ func putZ164(b *bin.Buffer, l Layer, v *tg.MessagesMessages) error {
 	return nil
 }
 
-// putZ165 编码
-func putZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
+// putZ220 编码
+func putZ220(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -5980,11 +7496,12 @@ func putZ165(b *bin.Buffer, l Layer, v *tg.MessagesMessagesSlice) error {
 	return nil
 }
 
-// putZ166 编码
-func putZ166(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
+// putZ221 编码
+func putZ221(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
 	b.PutVectorHeader(len(v.Dialogs))
 	for _, x := range v.Dialogs {
 		if err := putObj(b, l, x); err != nil {
@@ -6015,8 +7532,8 @@ func putZ166(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
 	return nil
 }
 
-// putZ167 编码
-func putZ167(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
+// putZ222 编码
+func putZ222(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6038,8 +7555,8 @@ func putZ167(b *bin.Buffer, l Layer, v *tg.MessagesPeerSettings) error {
 	return nil
 }
 
-// putZ168 编码
-func putZ168(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error {
+// putZ223 编码
+func putZ223(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6063,8 +7580,8 @@ func putZ168(b *bin.Buffer, l Layer, v *tg.MessagesPreparedInlineMessage) error 
 	return nil
 }
 
-// putZ169 编码
-func putZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error {
+// putZ224 编码
+func putZ224(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6100,8 +7617,8 @@ func putZ169(b *bin.Buffer, l Layer, v *tg.MessagesProlongWebViewRequest) error 
 	return nil
 }
 
-// putZ170 编码
-func putZ170(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
+// putZ225 编码
+func putZ225(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6132,8 +7649,25 @@ func putZ170(b *bin.Buffer, l Layer, v *tg.MessagesQuickReplies) error {
 	return nil
 }
 
-// putZ171 编码
-func putZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error {
+// putZ226 编码
+func putZ226(b *bin.Buffer, l Layer, v *tg.MessagesReportReadMetricsRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.Metrics))
+	for _, x := range v.Metrics {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ227 编码
+func putZ227(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6198,8 +7732,8 @@ func putZ171(b *bin.Buffer, l Layer, v *tg.MessagesRequestWebViewRequest) error 
 	return nil
 }
 
-// putZ172 编码
-func putZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
+// putZ228 编码
+func putZ228(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6268,8 +7802,8 @@ func putZ172(b *bin.Buffer, l Layer, v *tg.MessagesSaveDraftRequest) error {
 	return nil
 }
 
-// putZ173 编码
-func putZ173(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequest) error {
+// putZ229 编码
+func putZ229(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6296,8 +7830,8 @@ func putZ173(b *bin.Buffer, l Layer, v *tg.MessagesSavePreparedInlineMessageRequ
 	return nil
 }
 
-// putZ174 编码
-func putZ174(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
+// putZ230 编码
+func putZ230(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6328,8 +7862,8 @@ func putZ174(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogs) error {
 	return nil
 }
 
-// putZ175 编码
-func putZ175(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
+// putZ231 编码
+func putZ231(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6361,8 +7895,8 @@ func putZ175(b *bin.Buffer, l Layer, v *tg.MessagesSavedDialogsSlice) error {
 	return nil
 }
 
-// putZ176 编码
-func putZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error {
+// putZ232 编码
+func putZ232(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6408,8 +7942,8 @@ func putZ176(b *bin.Buffer, l Layer, v *tg.MessagesSearchResultsCalendar) error 
 	return nil
 }
 
-// putZ177 编码
-func putZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) error {
+// putZ233 编码
+func putZ233(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6473,8 +8007,8 @@ func putZ177(b *bin.Buffer, l Layer, v *tg.MessagesSendInlineBotResultRequest) e
 	return nil
 }
 
-// putZ178 编码
-func putZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
+// putZ234 编码
+func putZ234(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6588,8 +8122,8 @@ func putZ178(b *bin.Buffer, l Layer, v *tg.MessagesSendMediaRequest) error {
 	return nil
 }
 
-// putZ179 编码
-func putZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
+// putZ235 编码
+func putZ235(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6711,8 +8245,8 @@ func putZ179(b *bin.Buffer, l Layer, v *tg.MessagesSendMessageRequest) error {
 	return nil
 }
 
-// putZ180 编码
-func putZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error {
+// putZ236 编码
+func putZ236(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6794,8 +8328,8 @@ func putZ180(b *bin.Buffer, l Layer, v *tg.MessagesSendMultiMediaRequest) error 
 	return nil
 }
 
-// putZ181 编码
-func putZ181(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationRequest) error {
+// putZ237 编码
+func putZ237(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6809,8 +8343,8 @@ func putZ181(b *bin.Buffer, l Layer, v *tg.MessagesSendScreenshotNotificationReq
 	return nil
 }
 
-// putZ182 编码
-func putZ182(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageRequest) error {
+// putZ238 编码
+func putZ238(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6821,8 +8355,8 @@ func putZ182(b *bin.Buffer, l Layer, v *tg.MessagesSendWebViewResultMessageReque
 	return nil
 }
 
-// putZ183 编码
-func putZ183(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest) error {
+// putZ239 编码
+func putZ239(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6833,8 +8367,8 @@ func putZ183(b *bin.Buffer, l Layer, v *tg.MessagesSetBotGuestChatResultRequest)
 	return nil
 }
 
-// putZ184 编码
-func putZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) error {
+// putZ240 编码
+func putZ240(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6880,8 +8414,8 @@ func putZ184(b *bin.Buffer, l Layer, v *tg.MessagesSetInlineBotResultsRequest) e
 	return nil
 }
 
-// putZ185 编码
-func putZ185(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
+// putZ241 编码
+func putZ241(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6903,8 +8437,8 @@ func putZ185(b *bin.Buffer, l Layer, v *tg.MessagesSetTypingRequest) error {
 	return nil
 }
 
-// putZ186 编码
-func putZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
+// putZ242 编码
+func putZ242(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6950,8 +8484,22 @@ func putZ186(b *bin.Buffer, l Layer, v *tg.MessagesSponsoredMessages) error {
 	return nil
 }
 
-// putZ187 编码
-func putZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) error {
+// putZ243 编码
+func putZ243(b *bin.Buffer, l Layer, v *tg.MessagesTranslateResult) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.Result))
+	for _, x := range v.Result {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ244 编码
+func putZ244(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -6996,8 +8544,54 @@ func putZ187(b *bin.Buffer, l Layer, v *tg.MessagesTranslateRichMessageRequest) 
 	return nil
 }
 
-// putZ188 编码
-func putZ188(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error {
+// putZ245 编码
+func putZ245(b *bin.Buffer, l Layer, v *tg.MessagesTranslateTextRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.Peer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.ID))
+		for _, x := range v.ID {
+			b.PutInt(x)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutVectorHeader(len(v.Text))
+		for _, x := range v.Text {
+			if err := putObj(b, l, &x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutString(v.ToLang)
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.Tone)
+	}
+	return nil
+}
+
+// putZ246 编码
+func putZ246(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7010,8 +8604,28 @@ func putZ188(b *bin.Buffer, l Layer, v *tg.MessagesTranslatedRichMessage) error 
 	return nil
 }
 
-// putZ189 编码
-func putZ189(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) error {
+// putZ247 编码
+func putZ247(b *bin.Buffer, l Layer, v *tg.MessagesUpdateDialogFilterRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.Filter); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ248 编码
+func putZ248(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7026,8 +8640,8 @@ func putZ189(b *bin.Buffer, l Layer, v *tg.MessagesUploadImportedMediaRequest) e
 	return nil
 }
 
-// putZ190 编码
-func putZ190(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
+// putZ249 编码
+func putZ249(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7049,8 +8663,8 @@ func putZ190(b *bin.Buffer, l Layer, v *tg.MessagesUploadMediaRequest) error {
 	return nil
 }
 
-// putZ191 编码
-func putZ191(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
+// putZ250 编码
+func putZ250(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7085,8 +8699,8 @@ func putZ191(b *bin.Buffer, l Layer, v *tg.MessagesVotesList) error {
 	return nil
 }
 
-// putZ192 编码
-func putZ192(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
+// putZ251 编码
+func putZ251(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7108,8 +8722,8 @@ func putZ192(b *bin.Buffer, l Layer, v *tg.MessagesWebPage) error {
 	return nil
 }
 
-// putZ193 编码
-func putZ193(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
+// putZ252 编码
+func putZ252(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7131,8 +8745,8 @@ func putZ193(b *bin.Buffer, l Layer, v *tg.MessagesWebPagePreview) error {
 	return nil
 }
 
-// putZ194 编码
-func putZ194(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
+// putZ253 编码
+func putZ253(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7164,8 +8778,8 @@ func putZ194(b *bin.Buffer, l Layer, v *tg.MonoForumDialog) error {
 	return nil
 }
 
-// putZ195 编码
-func putZ195(b *bin.Buffer, l Layer, v *tg.Page) error {
+// putZ254 编码
+func putZ254(b *bin.Buffer, l Layer, v *tg.Page) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7209,8 +8823,32 @@ func putZ195(b *bin.Buffer, l Layer, v *tg.Page) error {
 	return nil
 }
 
-// putZ196 编码
-func putZ196(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
+// putZ255 编码
+func putZ255(b *bin.Buffer, l Layer, v *tg.PageBlockAudio) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutLong(v.AudioID)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ256 编码
+func putZ256(b *bin.Buffer, l Layer, v *tg.PageBlockAuthorDate) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Author); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.PublishedDate)
+	return nil
+}
+
+// putZ257 编码
+func putZ257(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7221,17 +8859,15 @@ func putZ196(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
 	if err := putObj(b, l, v.Caption); err != nil {
 		return fmt.Errorf("encode: %w", err)
 	}
-	if v.Flags.Has(0) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "collapsed")
-	}
 	return nil
 }
 
-// putZ197 编码
-func putZ197(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
+// putZ258 编码
+func putZ258(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
 	b.PutVectorHeader(len(v.Blocks))
 	for _, x := range v.Blocks {
 		if err := putObj(b, l, x); err != nil {
@@ -7244,8 +8880,8 @@ func putZ197(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquoteBlocks) error {
 	return nil
 }
 
-// putZ198 编码
-func putZ198(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
+// putZ259 编码
+func putZ259(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7255,8 +8891,8 @@ func putZ198(b *bin.Buffer, l Layer, v *tg.PageBlockChannel) error {
 	return nil
 }
 
-// putZ199 编码
-func putZ199(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
+// putZ260 编码
+func putZ260(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7272,8 +8908,8 @@ func putZ199(b *bin.Buffer, l Layer, v *tg.PageBlockCollage) error {
 	return nil
 }
 
-// putZ200 编码
-func putZ200(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
+// putZ261 编码
+func putZ261(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7283,8 +8919,8 @@ func putZ200(b *bin.Buffer, l Layer, v *tg.PageBlockCover) error {
 	return nil
 }
 
-// putZ201 编码
-func putZ201(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
+// putZ262 编码
+func putZ262(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7306,8 +8942,58 @@ func putZ201(b *bin.Buffer, l Layer, v *tg.PageBlockDetails) error {
 	return nil
 }
 
-// putZ202 编码
-func putZ202(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
+// putZ263 编码
+func putZ263(b *bin.Buffer, l Layer, v *tg.PageBlockEmbed) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.FullWidth {
+		fl0 |= 1 << 0
+	}
+	if v.AllowScrolling {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.URL)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.HTML)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.PosterPhotoID)
+	}
+	if fl0&(1<<5) != 0 {
+		b.PutInt(v.W)
+	}
+	if fl0&(1<<5) != 0 {
+		b.PutInt(v.H)
+	}
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ264 编码
+func putZ264(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7328,8 +9014,107 @@ func putZ202(b *bin.Buffer, l Layer, v *tg.PageBlockEmbedPost) error {
 	return nil
 }
 
-// putZ203 编码
-func putZ203(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
+// putZ265 编码
+func putZ265(b *bin.Buffer, l Layer, v *tg.PageBlockFooter) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ266 编码
+func putZ266(b *bin.Buffer, l Layer, v *tg.PageBlockHeader) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ267 编码
+func putZ267(b *bin.Buffer, l Layer, v *tg.PageBlockHeading1) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ268 编码
+func putZ268(b *bin.Buffer, l Layer, v *tg.PageBlockHeading2) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ269 编码
+func putZ269(b *bin.Buffer, l Layer, v *tg.PageBlockHeading3) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ270 编码
+func putZ270(b *bin.Buffer, l Layer, v *tg.PageBlockHeading4) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ271 编码
+func putZ271(b *bin.Buffer, l Layer, v *tg.PageBlockHeading5) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ272 编码
+func putZ272(b *bin.Buffer, l Layer, v *tg.PageBlockHeading6) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ273 编码
+func putZ273(b *bin.Buffer, l Layer, v *tg.PageBlockKicker) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ274 编码
+func putZ274(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7342,8 +9127,25 @@ func putZ203(b *bin.Buffer, l Layer, v *tg.PageBlockList) error {
 	return nil
 }
 
-// putZ204 编码
-func putZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
+// putZ275 编码
+func putZ275(b *bin.Buffer, l Layer, v *tg.PageBlockMap) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Geo); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Zoom)
+	b.PutInt(v.W)
+	b.PutInt(v.H)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ276 编码
+func putZ276(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7374,8 +9176,92 @@ func putZ204(b *bin.Buffer, l Layer, v *tg.PageBlockOrderedList) error {
 	return nil
 }
 
-// putZ205 编码
-func putZ205(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
+// putZ277 编码
+func putZ277(b *bin.Buffer, l Layer, v *tg.PageBlockParagraph) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ278 编码
+func putZ278(b *bin.Buffer, l Layer, v *tg.PageBlockPhoto) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Spoiler {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.PhotoID)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.URL)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.WebpageID)
+	}
+	return nil
+}
+
+// putZ279 编码
+func putZ279(b *bin.Buffer, l Layer, v *tg.PageBlockPreformatted) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Language)
+	return nil
+}
+
+// putZ280 编码
+func putZ280(b *bin.Buffer, l Layer, v *tg.PageBlockPullquote) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ281 编码
+func putZ281(b *bin.Buffer, l Layer, v *tg.PageBlockRelatedArticles) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.Articles))
+	for _, x := range v.Articles {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ282 编码
+func putZ282(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7391,8 +9277,30 @@ func putZ205(b *bin.Buffer, l Layer, v *tg.PageBlockSlideshow) error {
 	return nil
 }
 
-// putZ206 编码
-func putZ206(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
+// putZ283 编码
+func putZ283(b *bin.Buffer, l Layer, v *tg.PageBlockSubheader) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ284 编码
+func putZ284(b *bin.Buffer, l Layer, v *tg.PageBlockSubtitle) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ285 编码
+func putZ285(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7414,14 +9322,71 @@ func putZ206(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
 			return fmt.Errorf("encode: %w", err)
 		}
 	}
-	if v.Flags.Has(2) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "compact")
+	return nil
+}
+
+// putZ286 编码
+func putZ286(b *bin.Buffer, l Layer, v *tg.PageBlockThinking) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
 	}
 	return nil
 }
 
-// putZ207 编码
-func putZ207(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
+// putZ287 编码
+func putZ287(b *bin.Buffer, l Layer, v *tg.PageBlockTitle) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ288 编码
+func putZ288(b *bin.Buffer, l Layer, v *tg.PageBlockVideo) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Autoplay {
+		fl0 |= 1 << 0
+	}
+	if v.Loop {
+		fl0 |= 1 << 1
+	}
+	if v.Spoiler {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.VideoID)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ289 编码
+func putZ289(b *bin.Buffer, l Layer, v *tg.PageCaption) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Credit); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ290 编码
+func putZ290(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7443,8 +9408,28 @@ func putZ207(b *bin.Buffer, l Layer, v *tg.PageListItemBlocks) error {
 	return nil
 }
 
-// putZ208 编码
-func putZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
+// putZ291 编码
+func putZ291(b *bin.Buffer, l Layer, v *tg.PageListItemText) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Checkbox {
+		fl0 |= 1 << 0
+	}
+	if v.Checked {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ292 编码
+func putZ292(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7484,8 +9469,154 @@ func putZ208(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemBlocks) error {
 	return nil
 }
 
-// putZ209 编码
-func putZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
+// putZ293 编码
+func putZ293(b *bin.Buffer, l Layer, v *tg.PageListOrderedItemText) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Checkbox {
+		fl0 |= 1 << 0
+	}
+	if v.Checked {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.Num)
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutInt(v.Value)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutString(v.Type)
+	}
+	return nil
+}
+
+// putZ294 编码
+func putZ294(b *bin.Buffer, l Layer, v *tg.PageTableCell) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Header {
+		fl0 |= 1 << 0
+	}
+	if v.AlignCenter {
+		fl0 |= 1 << 3
+	}
+	if v.AlignRight {
+		fl0 |= 1 << 4
+	}
+	if v.ValignMiddle {
+		fl0 |= 1 << 5
+	}
+	if v.ValignBottom {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<7) != 0 {
+		if err := putObj(b, l, v.Text); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.Colspan)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.Rowspan)
+	}
+	return nil
+}
+
+// putZ295 编码
+func putZ295(b *bin.Buffer, l Layer, v *tg.PageTableRow) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.Cells))
+	for _, x := range v.Cells {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ296 编码
+func putZ296(b *bin.Buffer, l Layer, v *tg.PaymentsAssignAppStoreTransactionRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutBytes(v.Receipt)
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ297 编码
+func putZ297(b *bin.Buffer, l Layer, v *tg.PaymentsAssignPlayMarketTransactionRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.Receipt); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ298 编码
+func putZ298(b *bin.Buffer, l Layer, v *tg.PaymentsCanPurchaseStoreRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ299 编码
+func putZ299(b *bin.Buffer, l Layer, v *tg.PaymentsCheckCanSendGiftResultFail) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.Reason); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ300 编码
+func putZ300(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7538,8 +9669,8 @@ func putZ209(b *bin.Buffer, l Layer, v *tg.PaymentsCheckedGiftCode) error {
 	return nil
 }
 
-// putZ210 编码
-func putZ210(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
+// putZ301 编码
+func putZ301(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7559,8 +9690,8 @@ func putZ210(b *bin.Buffer, l Layer, v *tg.PaymentsConnectedStarRefBots) error {
 	return nil
 }
 
-// putZ211 编码
-func putZ211(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
+// putZ302 编码
+func putZ302(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7570,8 +9701,8 @@ func putZ211(b *bin.Buffer, l Layer, v *tg.PaymentsExportInvoiceRequest) error {
 	return nil
 }
 
-// putZ212 编码
-func putZ212(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error {
+// putZ303 编码
+func putZ303(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7592,13 +9723,66 @@ func putZ212(b *bin.Buffer, l Layer, v *tg.PaymentsGetPaymentFormRequest) error 
 	return nil
 }
 
-// putZ213 编码
-func putZ213(b *bin.Buffer, l Layer, v *tg.PaymentsGetStarGiftWithdrawalURLRequest) error {
-	return fmt.Errorf("%w: field %q", ErrAbsent, "tmp_password")
+// putZ304 编码
+func putZ304(b *bin.Buffer, l Layer, v *tg.PaymentsGetResaleStarGiftsRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.SortByPrice {
+		fl0 |= 1 << 1
+	}
+	if v.SortByNum {
+		fl0 |= 1 << 2
+	}
+	if v.ForCraft {
+		fl0 |= 1 << 4
+	}
+	if v.StarsOnly {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.AttributesHash)
+	}
+	b.PutLong(v.GiftID)
+	if fl0&(1<<3) != 0 {
+		b.PutVectorHeader(len(v.Attributes))
+		for _, x := range v.Attributes {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutString(v.Offset)
+	b.PutInt(v.Limit)
+	return nil
 }
 
-// putZ214 编码
-func putZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
+// putZ305 编码
+func putZ305(b *bin.Buffer, l Layer, v *tg.PaymentsLaunchPrepaidGiveawayRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.GiveawayID)
+	if err := putObj(b, l, v.Purpose); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ306 编码
+func putZ306(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7681,8 +9865,8 @@ func putZ214(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentForm) error {
 	return nil
 }
 
-// putZ215 编码
-func putZ215(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
+// putZ307 编码
+func putZ307(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7713,8 +9897,8 @@ func putZ215(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentFormStars) error {
 	return nil
 }
 
-// putZ216 编码
-func putZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
+// putZ308 编码
+func putZ308(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7771,8 +9955,8 @@ func putZ216(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceipt) error {
 	return nil
 }
 
-// putZ217 编码
-func putZ217(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
+// putZ309 编码
+func putZ309(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7806,8 +9990,8 @@ func putZ217(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentReceiptStars) error {
 	return nil
 }
 
-// putZ218 编码
-func putZ218(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
+// putZ310 编码
+func putZ310(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7817,8 +10001,8 @@ func putZ218(b *bin.Buffer, l Layer, v *tg.PaymentsPaymentResult) error {
 	return nil
 }
 
-// putZ219 编码
-func putZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
+// putZ311 编码
+func putZ311(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7881,8 +10065,8 @@ func putZ219(b *bin.Buffer, l Layer, v *tg.PaymentsResaleStarGifts) error {
 	return nil
 }
 
-// putZ220 编码
-func putZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
+// putZ312 编码
+func putZ312(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7923,8 +10107,8 @@ func putZ220(b *bin.Buffer, l Layer, v *tg.PaymentsSavedStarGifts) error {
 	return nil
 }
 
-// putZ221 编码
-func putZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error {
+// putZ313 编码
+func putZ313(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7959,8 +10143,8 @@ func putZ221(b *bin.Buffer, l Layer, v *tg.PaymentsSendPaymentFormRequest) error
 	return nil
 }
 
-// putZ222 编码
-func putZ222(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
+// putZ314 编码
+func putZ314(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7971,8 +10155,8 @@ func putZ222(b *bin.Buffer, l Layer, v *tg.PaymentsSendStarsFormRequest) error {
 	return nil
 }
 
-// putZ223 编码
-func putZ223(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error {
+// putZ315 编码
+func putZ315(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -7997,8 +10181,8 @@ func putZ223(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftActiveAuctions) error
 	return nil
 }
 
-// putZ224 编码
-func putZ224(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts) error {
+// putZ316 编码
+func putZ316(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8023,8 +10207,8 @@ func putZ224(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionAcquiredGifts)
 	return nil
 }
 
-// putZ225 编码
-func putZ225(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
+// putZ317 编码
+func putZ317(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8053,8 +10237,48 @@ func putZ225(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftAuctionState) error {
 	return nil
 }
 
-// putZ226 编码
-func putZ226(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
+// putZ318 编码
+func putZ318(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftUpgradeAttributes) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.Attributes))
+	for _, x := range v.Attributes {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ319 编码
+func putZ319(b *bin.Buffer, l Layer, v *tg.PaymentsStarGiftUpgradePreview) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.SampleAttributes))
+	for _, x := range v.SampleAttributes {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Prices))
+	for _, x := range v.Prices {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.NextPrices))
+	for _, x := range v.NextPrices {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ320 编码
+func putZ320(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8080,8 +10304,8 @@ func putZ226(b *bin.Buffer, l Layer, v *tg.PaymentsStarGifts) error {
 	return nil
 }
 
-// putZ227 编码
-func putZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
+// putZ321 编码
+func putZ321(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8146,8 +10370,8 @@ func putZ227(b *bin.Buffer, l Layer, v *tg.PaymentsStarsStatus) error {
 	return nil
 }
 
-// putZ228 编码
-func putZ228(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
+// putZ322 编码
+func putZ322(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8176,8 +10400,8 @@ func putZ228(b *bin.Buffer, l Layer, v *tg.PaymentsSuggestedStarRefBots) error {
 	return nil
 }
 
-// putZ229 编码
-func putZ229(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
+// putZ323 编码
+func putZ323(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8199,8 +10423,8 @@ func putZ229(b *bin.Buffer, l Layer, v *tg.PaymentsUniqueStarGift) error {
 	return nil
 }
 
-// putZ230 编码
-func putZ230(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest) error {
+// putZ324 编码
+func putZ324(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8219,8 +10443,112 @@ func putZ230(b *bin.Buffer, l Layer, v *tg.PaymentsValidateRequestedInfoRequest)
 	return nil
 }
 
-// putZ231 编码
-func putZ231(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
+// putZ325 编码
+func putZ325(b *bin.Buffer, l Layer, v *tg.PeerSettings) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.ReportSpam {
+		fl0 |= 1 << 0
+	}
+	if v.AddContact {
+		fl0 |= 1 << 1
+	}
+	if v.BlockContact {
+		fl0 |= 1 << 2
+	}
+	if v.ShareContact {
+		fl0 |= 1 << 3
+	}
+	if v.NeedContactsException {
+		fl0 |= 1 << 4
+	}
+	if v.ReportGeo {
+		fl0 |= 1 << 5
+	}
+	if v.Autoarchived {
+		fl0 |= 1 << 7
+	}
+	if v.InviteMembers {
+		fl0 |= 1 << 8
+	}
+	if v.RequestChatBroadcast {
+		fl0 |= 1 << 10
+	}
+	if v.BusinessBotPaused {
+		fl0 |= 1 << 11
+	}
+	if v.BusinessBotCanReply {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(14) {
+		fl0 |= 1 << 14
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(16) {
+		fl0 |= 1 << 16
+	}
+	if v.Flags.Has(17) {
+		fl0 |= 1 << 17
+	}
+	if v.Flags.Has(18) {
+		fl0 |= 1 << 18
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<6) != 0 {
+		b.PutInt(v.GeoDistance)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutString(v.RequestChatTitle)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutInt(v.RequestChatDate)
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutLong(v.BusinessBotID)
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutString(v.BusinessBotManageURL)
+	}
+	if fl0&(1<<14) != 0 {
+		b.PutLong(v.ChargePaidMessageStars)
+	}
+	if fl0&(1<<15) != 0 {
+		b.PutString(v.RegistrationMonth)
+	}
+	if fl0&(1<<16) != 0 {
+		b.PutString(v.PhoneCountry)
+	}
+	if fl0&(1<<17) != 0 {
+		b.PutInt(v.NameChangeDate)
+	}
+	if fl0&(1<<18) != 0 {
+		b.PutInt(v.PhotoChangeDate)
+	}
+	return nil
+}
+
+// putZ326 编码
+func putZ326(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8245,8 +10573,24 @@ func putZ231(b *bin.Buffer, l Layer, v *tg.PeerStories) error {
 	return nil
 }
 
-// putZ232 编码
-func putZ232(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
+// putZ327 编码
+func putZ327(b *bin.Buffer, l Layer, v *tg.PendingSuggestion) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutString(v.Suggestion)
+	if err := putObj(b, l, &v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Description); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.URL)
+	return nil
+}
+
+// putZ328 编码
+func putZ328(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8275,8 +10619,8 @@ func putZ232(b *bin.Buffer, l Layer, v *tg.PhoneGroupCall) error {
 	return nil
 }
 
-// putZ233 编码
-func putZ233(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
+// putZ329 编码
+func putZ329(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8302,8 +10646,8 @@ func putZ233(b *bin.Buffer, l Layer, v *tg.PhoneGroupCallStars) error {
 	return nil
 }
 
-// putZ234 编码
-func putZ234(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
+// putZ330 编码
+func putZ330(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8331,8 +10675,8 @@ func putZ234(b *bin.Buffer, l Layer, v *tg.PhoneGroupParticipants) error {
 	return nil
 }
 
-// putZ235 编码
-func putZ235(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
+// putZ331 编码
+func putZ331(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8357,8 +10701,8 @@ func putZ235(b *bin.Buffer, l Layer, v *tg.PhoneJoinAsPeers) error {
 	return nil
 }
 
-// putZ236 编码
-func putZ236(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
+// putZ332 编码
+func putZ332(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8374,8 +10718,40 @@ func putZ236(b *bin.Buffer, l Layer, v *tg.PhonePhoneCall) error {
 	return nil
 }
 
-// putZ237 编码
-func putZ237(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
+// putZ333 编码
+func putZ333(b *bin.Buffer, l Layer, v *tg.PhoneSendGroupCallMessageRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Call); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.RandomID)
+	if err := putObj(b, l, &v.Message); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.AllowPaidStars)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, v.SendAs); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ334 编码
+func putZ334(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8391,8 +10767,8 @@ func putZ237(b *bin.Buffer, l Layer, v *tg.PhotosPhoto) error {
 	return nil
 }
 
-// putZ238 编码
-func putZ238(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
+// putZ335 编码
+func putZ335(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8411,8 +10787,8 @@ func putZ238(b *bin.Buffer, l Layer, v *tg.PhotosPhotos) error {
 	return nil
 }
 
-// putZ239 编码
-func putZ239(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
+// putZ336 编码
+func putZ336(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8432,8 +10808,8 @@ func putZ239(b *bin.Buffer, l Layer, v *tg.PhotosPhotosSlice) error {
 	return nil
 }
 
-// putZ240 编码
-func putZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
+// putZ337 编码
+func putZ337(b *bin.Buffer, l Layer, v *tg.Poll) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8505,8 +10881,8 @@ func putZ240(b *bin.Buffer, l Layer, v *tg.Poll) error {
 	return nil
 }
 
-// putZ241 编码
-func putZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
+// putZ338 编码
+func putZ338(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8542,8 +10918,8 @@ func putZ241(b *bin.Buffer, l Layer, v *tg.PollAnswer) error {
 	return nil
 }
 
-// putZ242 编码
-func putZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
+// putZ339 编码
+func putZ339(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8615,8 +10991,8 @@ func putZ242(b *bin.Buffer, l Layer, v *tg.PollResults) error {
 	return nil
 }
 
-// putZ243 编码
-func putZ243(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
+// putZ340 编码
+func putZ340(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8645,8 +11021,8 @@ func putZ243(b *bin.Buffer, l Layer, v *tg.PremiumBoostsList) error {
 	return nil
 }
 
-// putZ244 编码
-func putZ244(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
+// putZ341 编码
+func putZ341(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8671,8 +11047,8 @@ func putZ244(b *bin.Buffer, l Layer, v *tg.PremiumMyBoosts) error {
 	return nil
 }
 
-// putZ245 编码
-func putZ245(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
+// putZ342 编码
+func putZ342(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8682,8 +11058,8 @@ func putZ245(b *bin.Buffer, l Layer, v *tg.PublicForwardMessage) error {
 	return nil
 }
 
-// putZ246 编码
-func putZ246(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
+// putZ343 编码
+func putZ343(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8696,8 +11072,8 @@ func putZ246(b *bin.Buffer, l Layer, v *tg.PublicForwardStory) error {
 	return nil
 }
 
-// putZ247 编码
-func putZ247(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
+// putZ344 编码
+func putZ344(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8708,8 +11084,8 @@ func putZ247(b *bin.Buffer, l Layer, v *tg.RecentMeURLChatInvite) error {
 	return nil
 }
 
-// putZ248 编码
-func putZ248(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
+// putZ345 编码
+func putZ345(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8746,8 +11122,8 @@ func putZ248(b *bin.Buffer, l Layer, v *tg.ReplyKeyboardMarkup) error {
 	return nil
 }
 
-// putZ249 编码
-func putZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
+// putZ346 编码
+func putZ346(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8782,8 +11158,8 @@ func putZ249(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeBroadcast) error {
 	return nil
 }
 
-// putZ250 编码
-func putZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
+// putZ347 编码
+func putZ347(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8827,8 +11203,8 @@ func putZ250(b *bin.Buffer, l Layer, v *tg.RequestPeerTypeChat) error {
 	return nil
 }
 
-// putZ251 编码
-func putZ251(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
+// putZ348 编码
+func putZ348(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8862,8 +11238,138 @@ func putZ251(b *bin.Buffer, l Layer, v *tg.RichMessage) error {
 	return nil
 }
 
-// putZ252 编码
-func putZ252(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
+// putZ349 编码
+func putZ349(b *bin.Buffer, l Layer, v *tg.SavedStarGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.NameHidden {
+		fl0 |= 1 << 0
+	}
+	if v.Unsaved {
+		fl0 |= 1 << 5
+	}
+	if v.Refunded {
+		fl0 |= 1 << 9
+	}
+	if v.CanUpgrade {
+		fl0 |= 1 << 10
+	}
+	if v.PinnedToTop {
+		fl0 |= 1 << 12
+	}
+	if v.UpgradeSeparate {
+		fl0 |= 1 << 17
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(14) {
+		fl0 |= 1 << 14
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(16) {
+		fl0 |= 1 << 16
+	}
+	if v.Flags.Has(18) {
+		fl0 |= 1 << 18
+	}
+	if v.Flags.Has(19) {
+		fl0 |= 1 << 19
+	}
+	if v.Flags.Has(20) {
+		fl0 |= 1 << 20
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, v.FromID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.Date)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<2) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutInt(v.MsgID)
+	}
+	if fl0&(1<<11) != 0 {
+		b.PutLong(v.SavedID)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.ConvertStars)
+	}
+	if fl0&(1<<6) != 0 {
+		b.PutLong(v.UpgradeStars)
+	}
+	if fl0&(1<<7) != 0 {
+		b.PutInt(v.CanExportAt)
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutLong(v.TransferStars)
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutInt(v.CanTransferAt)
+	}
+	if fl0&(1<<14) != 0 {
+		b.PutInt(v.CanResellAt)
+	}
+	if fl0&(1<<15) != 0 {
+		b.PutVectorHeader(len(v.CollectionID))
+		for _, x := range v.CollectionID {
+			b.PutInt(x)
+		}
+	}
+	if fl0&(1<<16) != 0 {
+		b.PutString(v.PrepaidUpgradeHash)
+	}
+	if fl0&(1<<18) != 0 {
+		b.PutLong(v.DropOriginalDetailsStars)
+	}
+	if fl0&(1<<19) != 0 {
+		b.PutInt(v.GiftNum)
+	}
+	if fl0&(1<<20) != 0 {
+		b.PutInt(v.CanCraftAt)
+	}
+	return nil
+}
+
+// putZ350 编码
+func putZ350(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8872,17 +11378,11 @@ func putZ252(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) er
 	if err := putObj(b, l, &v.RichMessage); err != nil {
 		return fmt.Errorf("encode: %w", err)
 	}
-	if v.Flags.Has(0) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "can_stop")
-	}
-	if v.Flags.Has(1) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "keep_on_stop")
-	}
 	return nil
 }
 
-// putZ253 编码
-func putZ253(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
+// putZ351 编码
+func putZ351(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8891,17 +11391,11 @@ func putZ253(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
 	if err := putObj(b, l, &v.Text); err != nil {
 		return fmt.Errorf("encode: %w", err)
 	}
-	if v.Flags.Has(0) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "can_stop")
-	}
-	if v.Flags.Has(1) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "keep_on_stop")
-	}
 	return nil
 }
 
-// putZ254 编码
-func putZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
+// putZ352 编码
+func putZ352(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -8981,8 +11475,373 @@ func putZ254(b *bin.Buffer, l Layer, v *tg.SponsoredMessage) error {
 	return nil
 }
 
-// putZ255 编码
-func putZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
+// putZ353 编码
+func putZ353(b *bin.Buffer, l Layer, v *tg.StarGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Limited {
+		fl0 |= 1 << 0
+	}
+	if v.SoldOut {
+		fl0 |= 1 << 1
+	}
+	if v.Birthday {
+		fl0 |= 1 << 2
+	}
+	if v.RequirePremium {
+		fl0 |= 1 << 7
+	}
+	if v.LimitedPerUser {
+		fl0 |= 1 << 8
+	}
+	if v.PeerColorAvailable {
+		fl0 |= 1 << 10
+	}
+	if v.Auction {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ID)
+	if err := putObj(b, l, v.Sticker); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.Stars)
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.AvailabilityRemains)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.AvailabilityTotal)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.AvailabilityResale)
+	}
+	b.PutLong(v.ConvertStars)
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.FirstSaleDate)
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.LastSaleDate)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutLong(v.UpgradeStars)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.ResellMinStars)
+	}
+	if fl0&(1<<5) != 0 {
+		b.PutString(v.Title)
+	}
+	if fl0&(1<<6) != 0 {
+		if err := putObj(b, l, v.ReleasedBy); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutInt(v.PerUserTotal)
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutInt(v.PerUserRemains)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutInt(v.LockedUntilDate)
+	}
+	if fl0&(1<<11) != 0 {
+		b.PutString(v.AuctionSlug)
+	}
+	if fl0&(1<<11) != 0 {
+		b.PutInt(v.GiftsPerRound)
+	}
+	if fl0&(1<<11) != 0 {
+		b.PutInt(v.AuctionStartDate)
+	}
+	if fl0&(1<<12) != 0 {
+		b.PutInt(v.UpgradeVariants)
+	}
+	if fl0&(1<<13) != 0 {
+		if err := putObj(b, l, &v.Background); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ354 编码
+func putZ354(b *bin.Buffer, l Layer, v *tg.StarGiftActiveAuctionState) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.State); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.UserState); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ355 编码
+func putZ355(b *bin.Buffer, l Layer, v *tg.StarGiftAttributeOriginalDetails) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.SenderID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if err := putObj(b, l, v.RecipientID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Date)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ356 编码
+func putZ356(b *bin.Buffer, l Layer, v *tg.StarGiftAuctionAcquiredGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.NameHidden {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Date)
+	b.PutLong(v.BidAmount)
+	b.PutInt(v.Round)
+	b.PutInt(v.Pos)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutInt(v.GiftNum)
+	}
+	return nil
+}
+
+// putZ357 编码
+func putZ357(b *bin.Buffer, l Layer, v *tg.StarGiftUnique) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.RequirePremium {
+		fl0 |= 1 << 6
+	}
+	if v.ResaleTonOnly {
+		fl0 |= 1 << 7
+	}
+	if v.ThemeAvailable {
+		fl0 |= 1 << 9
+	}
+	if v.Burned {
+		fl0 |= 1 << 14
+	}
+	if v.Crafted {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(10) {
+		fl0 |= 1 << 10
+	}
+	if v.Flags.Has(11) {
+		fl0 |= 1 << 11
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(16) {
+		fl0 |= 1 << 16
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ID)
+	b.PutLong(v.GiftID)
+	b.PutString(v.Title)
+	b.PutString(v.Slug)
+	b.PutInt(v.Num)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.OwnerID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.OwnerName)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.OwnerAddress)
+	}
+	b.PutVectorHeader(len(v.Attributes))
+	for _, x := range v.Attributes {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.AvailabilityIssued)
+	b.PutInt(v.AvailabilityTotal)
+	if fl0&(1<<3) != 0 {
+		b.PutString(v.GiftAddress)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutVectorHeader(len(v.ResellAmount))
+		for _, x := range v.ResellAmount {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<5) != 0 {
+		if err := putObj(b, l, v.ReleasedBy); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutLong(v.ValueAmount)
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutString(v.ValueCurrency)
+	}
+	if fl0&(1<<8) != 0 {
+		b.PutLong(v.ValueUsdAmount)
+	}
+	if fl0&(1<<10) != 0 {
+		if err := putObj(b, l, v.ThemePeer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<11) != 0 {
+		if err := putObj(b, l, v.PeerColor); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<12) != 0 {
+		if err := putObj(b, l, v.HostID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutInt(v.OfferMinStars)
+	}
+	if fl0&(1<<16) != 0 {
+		b.PutInt(v.CraftChancePermille)
+	}
+	return nil
+}
+
+// putZ358 编码
+func putZ358(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9169,8 +12028,8 @@ func putZ255(b *bin.Buffer, l Layer, v *tg.StarsTransaction) error {
 	return nil
 }
 
-// putZ256 编码
-func putZ256(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
+// putZ359 编码
+func putZ359(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9240,8 +12099,8 @@ func putZ256(b *bin.Buffer, l Layer, v *tg.StatsMegagroupStats) error {
 	return nil
 }
 
-// putZ257 编码
-func putZ257(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
+// putZ360 编码
+func putZ360(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9276,8 +12135,8 @@ func putZ257(b *bin.Buffer, l Layer, v *tg.StatsPublicForwards) error {
 	return nil
 }
 
-// putZ258 编码
-func putZ258(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
+// putZ361 编码
+func putZ361(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9313,8 +12172,8 @@ func putZ258(b *bin.Buffer, l Layer, v *tg.StoriesAllStories) error {
 	return nil
 }
 
-// putZ259 编码
-func putZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
+// putZ362 编码
+func putZ362(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9383,8 +12242,8 @@ func putZ259(b *bin.Buffer, l Layer, v *tg.StoriesEditStoryRequest) error {
 	return nil
 }
 
-// putZ260 编码
-func putZ260(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
+// putZ363 编码
+func putZ363(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9419,8 +12278,8 @@ func putZ260(b *bin.Buffer, l Layer, v *tg.StoriesFoundStories) error {
 	return nil
 }
 
-// putZ261 编码
-func putZ261(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
+// putZ364 编码
+func putZ364(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9442,8 +12301,8 @@ func putZ261(b *bin.Buffer, l Layer, v *tg.StoriesPeerStories) error {
 	return nil
 }
 
-// putZ262 编码
-func putZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
+// putZ365 编码
+func putZ365(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9540,8 +12399,67 @@ func putZ262(b *bin.Buffer, l Layer, v *tg.StoriesSendStoryRequest) error {
 	return nil
 }
 
-// putZ263 编码
-func putZ263(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
+// putZ366 编码
+func putZ366(b *bin.Buffer, l Layer, v *tg.StoriesStartLiveRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Pinned {
+		fl0 |= 1 << 2
+	}
+	if v.Noforwards {
+		fl0 |= 1 << 4
+	}
+	if v.RtmpStream {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.Caption)
+	}
+	if fl0&(1<<1) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.PrivacyRules))
+	for _, x := range v.PrivacyRules {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutLong(v.RandomID)
+	if fl0&(1<<6) != 0 {
+		b.PutBool(v.MessagesEnabled)
+	}
+	if fl0&(1<<7) != 0 {
+		b.PutLong(v.SendPaidMessagesStars)
+	}
+	return nil
+}
+
+// putZ367 编码
+func putZ367(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9579,8 +12497,8 @@ func putZ263(b *bin.Buffer, l Layer, v *tg.StoriesStories) error {
 	return nil
 }
 
-// putZ264 编码
-func putZ264(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
+// putZ368 编码
+func putZ368(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9615,8 +12533,8 @@ func putZ264(b *bin.Buffer, l Layer, v *tg.StoriesStoryReactionsList) error {
 	return nil
 }
 
-// putZ265 编码
-func putZ265(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
+// putZ369 编码
+func putZ369(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9635,8 +12553,8 @@ func putZ265(b *bin.Buffer, l Layer, v *tg.StoriesStoryViews) error {
 	return nil
 }
 
-// putZ266 编码
-func putZ266(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
+// putZ370 编码
+func putZ370(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9674,8 +12592,8 @@ func putZ266(b *bin.Buffer, l Layer, v *tg.StoriesStoryViewsList) error {
 	return nil
 }
 
-// putZ267 编码
-func putZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
+// putZ371 编码
+func putZ371(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9806,8 +12724,8 @@ func putZ267(b *bin.Buffer, l Layer, v *tg.StoryItem) error {
 	return nil
 }
 
-// putZ268 编码
-func putZ268(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
+// putZ372 编码
+func putZ372(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9817,8 +12735,8 @@ func putZ268(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicForward) error {
 	return nil
 }
 
-// putZ269 编码
-func putZ269(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
+// putZ373 编码
+func putZ373(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9831,8 +12749,8 @@ func putZ269(b *bin.Buffer, l Layer, v *tg.StoryReactionPublicRepost) error {
 	return nil
 }
 
-// putZ270 编码
-func putZ270(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
+// putZ374 编码
+func putZ374(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9851,8 +12769,8 @@ func putZ270(b *bin.Buffer, l Layer, v *tg.StoryViewPublicForward) error {
 	return nil
 }
 
-// putZ271 编码
-func putZ271(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
+// putZ375 编码
+func putZ375(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9874,8 +12792,370 @@ func putZ271(b *bin.Buffer, l Layer, v *tg.StoryViewPublicRepost) error {
 	return nil
 }
 
-// putZ272 编码
-func putZ272(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
+// putZ376 编码
+func putZ376(b *bin.Buffer, l Layer, v *tg.TextAnchor) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Name)
+	return nil
+}
+
+// putZ377 编码
+func putZ377(b *bin.Buffer, l Layer, v *tg.TextAutoEmail) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ378 编码
+func putZ378(b *bin.Buffer, l Layer, v *tg.TextAutoPhone) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ379 编码
+func putZ379(b *bin.Buffer, l Layer, v *tg.TextAutoURL) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ380 编码
+func putZ380(b *bin.Buffer, l Layer, v *tg.TextBankCard) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ381 编码
+func putZ381(b *bin.Buffer, l Layer, v *tg.TextBold) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ382 编码
+func putZ382(b *bin.Buffer, l Layer, v *tg.TextBotCommand) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ383 编码
+func putZ383(b *bin.Buffer, l Layer, v *tg.TextCashtag) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ384 编码
+func putZ384(b *bin.Buffer, l Layer, v *tg.TextConcat) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutVectorHeader(len(v.Texts))
+	for _, x := range v.Texts {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ385 编码
+func putZ385(b *bin.Buffer, l Layer, v *tg.TextDate) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Relative {
+		fl0 |= 1 << 0
+	}
+	if v.ShortTime {
+		fl0 |= 1 << 1
+	}
+	if v.LongTime {
+		fl0 |= 1 << 2
+	}
+	if v.ShortDate {
+		fl0 |= 1 << 3
+	}
+	if v.LongDate {
+		fl0 |= 1 << 4
+	}
+	if v.DayOfWeek {
+		fl0 |= 1 << 5
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.Date)
+	return nil
+}
+
+// putZ386 编码
+func putZ386(b *bin.Buffer, l Layer, v *tg.TextDiff) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.OldText); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ387 编码
+func putZ387(b *bin.Buffer, l Layer, v *tg.TextEmail) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Email)
+	return nil
+}
+
+// putZ388 编码
+func putZ388(b *bin.Buffer, l Layer, v *tg.TextFixed) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ389 编码
+func putZ389(b *bin.Buffer, l Layer, v *tg.TextHashtag) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ390 编码
+func putZ390(b *bin.Buffer, l Layer, v *tg.TextItalic) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ391 编码
+func putZ391(b *bin.Buffer, l Layer, v *tg.TextMarked) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ392 编码
+func putZ392(b *bin.Buffer, l Layer, v *tg.TextMention) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ393 编码
+func putZ393(b *bin.Buffer, l Layer, v *tg.TextMentionName) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.UserID)
+	return nil
+}
+
+// putZ394 编码
+func putZ394(b *bin.Buffer, l Layer, v *tg.TextPhone) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.Phone)
+	return nil
+}
+
+// putZ395 编码
+func putZ395(b *bin.Buffer, l Layer, v *tg.TextSpoiler) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ396 编码
+func putZ396(b *bin.Buffer, l Layer, v *tg.TextStrike) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ397 编码
+func putZ397(b *bin.Buffer, l Layer, v *tg.TextSubscript) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ398 编码
+func putZ398(b *bin.Buffer, l Layer, v *tg.TextSuperscript) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ399 编码
+func putZ399(b *bin.Buffer, l Layer, v *tg.TextUnderline) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ400 编码
+func putZ400(b *bin.Buffer, l Layer, v *tg.TextURL) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutString(v.URL)
+	b.PutLong(v.WebpageID)
+	return nil
+}
+
+// putZ401 编码
+func putZ401(b *bin.Buffer, l Layer, v *tg.TextWithEntities) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutString(v.Text)
+	b.PutVectorHeader(len(v.Entities))
+	for _, x := range v.Entities {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ402 编码
+func putZ402(b *bin.Buffer, l Layer, v *tg.TodoItem) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutInt(v.ID)
+	if err := putObj(b, l, &v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ403 编码
+func putZ403(b *bin.Buffer, l Layer, v *tg.TodoList) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.OthersCanAppend {
+		fl0 |= 1 << 0
+	}
+	if v.OthersCanComplete {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, &v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.List))
+	for _, x := range v.List {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ404 编码
+func putZ404(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9898,8 +13178,8 @@ func putZ272(b *bin.Buffer, l Layer, v *tg.UpdateBotEditBusinessMessage) error {
 	return nil
 }
 
-// putZ273 编码
-func putZ273(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
+// putZ405 编码
+func putZ405(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9925,8 +13205,8 @@ func putZ273(b *bin.Buffer, l Layer, v *tg.UpdateBotGuestChatQuery) error {
 	return nil
 }
 
-// putZ274 编码
-func putZ274(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
+// putZ406 编码
+func putZ406(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9949,8 +13229,8 @@ func putZ274(b *bin.Buffer, l Layer, v *tg.UpdateBotNewBusinessMessage) error {
 	return nil
 }
 
-// putZ275 编码
-func putZ275(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error {
+// putZ407 编码
+func putZ407(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -9981,8 +13261,8 @@ func putZ275(b *bin.Buffer, l Layer, v *tg.UpdateBusinessBotCallbackQuery) error
 	return nil
 }
 
-// putZ276 编码
-func putZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
+// putZ408 编码
+func putZ408(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10024,8 +13304,26 @@ func putZ276(b *bin.Buffer, l Layer, v *tg.UpdateChannelParticipant) error {
 	return nil
 }
 
-// putZ277 编码
-func putZ277(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
+// putZ409 编码
+func putZ409(b *bin.Buffer, l Layer, v *tg.UpdateChannelTooLong) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.ChannelID)
+	if fl0&(1<<0) != 0 {
+		b.PutInt(v.Pts)
+	}
+	return nil
+}
+
+// putZ410 编码
+func putZ410(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10048,8 +13346,8 @@ func putZ277(b *bin.Buffer, l Layer, v *tg.UpdateChannelUserTyping) error {
 	return nil
 }
 
-// putZ278 编码
-func putZ278(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
+// putZ411 编码
+func putZ411(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10062,8 +13360,8 @@ func putZ278(b *bin.Buffer, l Layer, v *tg.UpdateChannelWebPage) error {
 	return nil
 }
 
-// putZ279 编码
-func putZ279(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
+// putZ412 编码
+func putZ412(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10077,8 +13375,28 @@ func putZ279(b *bin.Buffer, l Layer, v *tg.UpdateChatUserTyping) error {
 	return nil
 }
 
-// putZ280 编码
-func putZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
+// putZ413 编码
+func putZ413(b *bin.Buffer, l Layer, v *tg.UpdateDialogFilter) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.ID)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, v.Filter); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ414 编码
+func putZ414(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10108,8 +13426,8 @@ func putZ280(b *bin.Buffer, l Layer, v *tg.UpdateDraftMessage) error {
 	return nil
 }
 
-// putZ281 编码
-func putZ281(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
+// putZ415 编码
+func putZ415(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10121,8 +13439,8 @@ func putZ281(b *bin.Buffer, l Layer, v *tg.UpdateEditChannelMessage) error {
 	return nil
 }
 
-// putZ282 编码
-func putZ282(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
+// putZ416 编码
+func putZ416(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10132,8 +13450,8 @@ func putZ282(b *bin.Buffer, l Layer, v *tg.UpdateEditEphemeralMessage) error {
 	return nil
 }
 
-// putZ283 编码
-func putZ283(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
+// putZ417 编码
+func putZ417(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10145,8 +13463,22 @@ func putZ283(b *bin.Buffer, l Layer, v *tg.UpdateEditMessage) error {
 	return nil
 }
 
-// putZ284 编码
-func putZ284(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
+// putZ418 编码
+func putZ418(b *bin.Buffer, l Layer, v *tg.UpdateGroupCallMessage) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Call); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Message); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ419 编码
+func putZ419(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10163,8 +13495,8 @@ func putZ284(b *bin.Buffer, l Layer, v *tg.UpdateMessageExtendedMedia) error {
 	return nil
 }
 
-// putZ285 编码
-func putZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
+// putZ420 编码
+func putZ420(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10206,8 +13538,8 @@ func putZ285(b *bin.Buffer, l Layer, v *tg.UpdateMessagePoll) error {
 	return nil
 }
 
-// putZ286 编码
-func putZ286(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
+// putZ421 编码
+func putZ421(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10219,8 +13551,8 @@ func putZ286(b *bin.Buffer, l Layer, v *tg.UpdateNewChannelMessage) error {
 	return nil
 }
 
-// putZ287 编码
-func putZ287(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
+// putZ422 编码
+func putZ422(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10230,8 +13562,8 @@ func putZ287(b *bin.Buffer, l Layer, v *tg.UpdateNewEphemeralMessage) error {
 	return nil
 }
 
-// putZ288 编码
-func putZ288(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
+// putZ423 编码
+func putZ423(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10243,8 +13575,8 @@ func putZ288(b *bin.Buffer, l Layer, v *tg.UpdateNewMessage) error {
 	return nil
 }
 
-// putZ289 编码
-func putZ289(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
+// putZ424 编码
+func putZ424(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10254,8 +13586,22 @@ func putZ289(b *bin.Buffer, l Layer, v *tg.UpdateNewScheduledMessage) error {
 	return nil
 }
 
-// putZ290 编码
-func putZ290(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
+// putZ425 编码
+func putZ425(b *bin.Buffer, l Layer, v *tg.UpdatePeerSettings) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Settings); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ426 编码
+func putZ426(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10265,8 +13611,8 @@ func putZ290(b *bin.Buffer, l Layer, v *tg.UpdateQuickReplyMessage) error {
 	return nil
 }
 
-// putZ291 编码
-func putZ291(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
+// putZ427 编码
+func putZ427(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10276,8 +13622,8 @@ func putZ291(b *bin.Buffer, l Layer, v *tg.UpdateSentPhoneCode) error {
 	return nil
 }
 
-// putZ292 编码
-func putZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
+// putZ428 编码
+func putZ428(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10310,8 +13656,8 @@ func putZ292(b *bin.Buffer, l Layer, v *tg.UpdateServiceNotification) error {
 	return nil
 }
 
-// putZ293 编码
-func putZ293(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
+// putZ429 编码
+func putZ429(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10322,8 +13668,8 @@ func putZ293(b *bin.Buffer, l Layer, v *tg.UpdateShort) error {
 	return nil
 }
 
-// putZ294 编码
-func putZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
+// putZ430 编码
+func putZ430(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10391,8 +13737,8 @@ func putZ294(b *bin.Buffer, l Layer, v *tg.UpdateShortChatMessage) error {
 	return nil
 }
 
-// putZ295 编码
-func putZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
+// putZ431 编码
+func putZ431(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10459,8 +13805,8 @@ func putZ295(b *bin.Buffer, l Layer, v *tg.UpdateShortMessage) error {
 	return nil
 }
 
-// putZ296 编码
-func putZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
+// putZ432 编码
+func putZ432(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10502,8 +13848,8 @@ func putZ296(b *bin.Buffer, l Layer, v *tg.UpdateShortSentMessage) error {
 	return nil
 }
 
-// putZ297 编码
-func putZ297(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
+// putZ433 编码
+func putZ433(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10516,8 +13862,8 @@ func putZ297(b *bin.Buffer, l Layer, v *tg.UpdateStory) error {
 	return nil
 }
 
-// putZ298 编码
-func putZ298(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
+// putZ434 编码
+func putZ434(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10533,8 +13879,8 @@ func putZ298(b *bin.Buffer, l Layer, v *tg.UpdateUserName) error {
 	return nil
 }
 
-// putZ299 编码
-func putZ299(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
+// putZ435 编码
+func putZ435(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10554,8 +13900,8 @@ func putZ299(b *bin.Buffer, l Layer, v *tg.UpdateUserTyping) error {
 	return nil
 }
 
-// putZ300 编码
-func putZ300(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
+// putZ436 编码
+func putZ436(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10567,8 +13913,8 @@ func putZ300(b *bin.Buffer, l Layer, v *tg.UpdateWebPage) error {
 	return nil
 }
 
-// putZ301 编码
-func putZ301(b *bin.Buffer, l Layer, v *tg.Updates) error {
+// putZ437 编码
+func putZ437(b *bin.Buffer, l Layer, v *tg.Updates) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10595,8 +13941,8 @@ func putZ301(b *bin.Buffer, l Layer, v *tg.Updates) error {
 	return nil
 }
 
-// putZ302 编码
-func putZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
+// putZ438 编码
+func putZ438(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10640,8 +13986,8 @@ func putZ302(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
 	return nil
 }
 
-// putZ303 编码
-func putZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
+// putZ439 编码
+func putZ439(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10681,11 +14027,12 @@ func putZ303(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) erro
 	return nil
 }
 
-// putZ304 编码
-func putZ304(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
+// putZ440 编码
+func putZ440(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
 	b.PutVectorHeader(len(v.NewMessages))
 	for _, x := range v.NewMessages {
 		if err := putObj(b, l, x); err != nil {
@@ -10722,11 +14069,12 @@ func putZ304(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
 	return nil
 }
 
-// putZ305 编码
-func putZ305(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
+// putZ441 编码
+func putZ441(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
 	if v == nil {
 		return ErrNil
 	}
+	v.SetFlags()
 	b.PutVectorHeader(len(v.NewMessages))
 	for _, x := range v.NewMessages {
 		if err := putObj(b, l, x); err != nil {
@@ -10763,8 +14111,8 @@ func putZ305(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
 	return nil
 }
 
-// putZ306 编码
-func putZ306(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
+// putZ442 编码
+func putZ442(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10792,8 +14140,8 @@ func putZ306(b *bin.Buffer, l Layer, v *tg.UpdatesCombined) error {
 	return nil
 }
 
-// putZ307 编码
-func putZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
+// putZ443 编码
+func putZ443(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -10861,20 +14209,11 @@ func putZ307(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	if fl0&(1<<7) != 0 {
 		b.PutString(v.VerifiedAppName)
 	}
-	if v.Flags.Has(8) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "request_wallet")
-	}
-	if v.Flags.Has(9) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "tc_session_id")
-	}
-	if v.Flags.Has(10) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "tc_client_id")
-	}
 	return nil
 }
 
-// putZ308 编码
-func putZ308(b *bin.Buffer, l Layer, v *tg.User) error {
+// putZ444 编码
+func putZ444(b *bin.Buffer, l Layer, v *tg.User) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11116,14 +14455,11 @@ func putZ308(b *bin.Buffer, l Layer, v *tg.User) error {
 	if fl1&(1<<21) != 0 {
 		b.PutLong(v.LinkedCommunityID)
 	}
-	if v.Flags2.Has(22) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "bot_forum_sidebar")
-	}
 	return nil
 }
 
-// putZ309 编码
-func putZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
+// putZ445 编码
+func putZ445(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11450,17 +14786,11 @@ func putZ309(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	if fl1&(1<<25) != 0 {
 		b.PutLong(v.BotManagerID)
 	}
-	if v.Flags2.Has(19) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "wallet_card")
-	}
-	if v.Flags2.Has(27) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "share_theme")
-	}
 	return nil
 }
 
-// putZ310 编码
-func putZ310(b *bin.Buffer, l Layer, v *tg.Username) error {
+// putZ446 编码
+func putZ446(b *bin.Buffer, l Layer, v *tg.Username) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11483,8 +14813,8 @@ func putZ310(b *bin.Buffer, l Layer, v *tg.Username) error {
 	return nil
 }
 
-// putZ311 编码
-func putZ311(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
+// putZ447 编码
+func putZ447(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11506,8 +14836,8 @@ func putZ311(b *bin.Buffer, l Layer, v *tg.UsersUserFull) error {
 	return nil
 }
 
-// putZ312 编码
-func putZ312(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
+// putZ448 编码
+func putZ448(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11520,8 +14850,8 @@ func putZ312(b *bin.Buffer, l Layer, v *tg.UsersUsers) error {
 	return nil
 }
 
-// putZ313 编码
-func putZ313(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
+// putZ449 编码
+func putZ449(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11535,8 +14865,8 @@ func putZ313(b *bin.Buffer, l Layer, v *tg.UsersUsersSlice) error {
 	return nil
 }
 
-// putZ314 编码
-func putZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
+// putZ450 编码
+func putZ450(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11651,8 +14981,20 @@ func putZ314(b *bin.Buffer, l Layer, v *tg.WebPage) error {
 	return nil
 }
 
-// putZ315 编码
-func putZ315(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
+// putZ451 编码
+func putZ451(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStarGiftAuction) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.EndDate)
+	return nil
+}
+
+// putZ452 编码
+func putZ452(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11674,8 +15016,19 @@ func putZ315(b *bin.Buffer, l Layer, v *tg.WebPageAttributeStory) error {
 	return nil
 }
 
-// putZ316 编码
-func putZ316(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) error {
+// putZ453 编码
+func putZ453(b *bin.Buffer, l Layer, v *tg.WebPageAttributeUniqueStarGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ454 编码
+func putZ454(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -11688,8 +15041,8 @@ func putZ316(b *bin.Buffer, l Layer, v *tg.AuthInitFirebasePnvLoginRequest) erro
 	return nil
 }
 
-// putZ317 编码
-func putZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// putZ455 编码
+func putZ455(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12034,14 +15387,11 @@ func putZ317(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	if fl1&(1<<23) != 0 {
 		b.PutLong(v.GuardBotID)
 	}
-	if v.Flags2.Has(25) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "share_theme")
-	}
 	return nil
 }
 
-// putZ318 编码
-func putZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
+// putZ456 编码
+func putZ456(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12167,8 +15517,8 @@ func putZ318(b *bin.Buffer, l Layer, v *tg.ChatFull) error {
 	return nil
 }
 
-// putZ319 编码
-func putZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
+// putZ457 编码
+func putZ457(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12237,8 +15587,8 @@ func putZ319(b *bin.Buffer, l Layer, v *tg.EphemeralEditMessageRequest) error {
 	return nil
 }
 
-// putZ320 编码
-func putZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
+// putZ458 编码
+func putZ458(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12322,8 +15672,8 @@ func putZ320(b *bin.Buffer, l Layer, v *tg.EphemeralSendMessageRequest) error {
 	return nil
 }
 
-// putZ321 编码
-func putZ321(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
+// putZ459 编码
+func putZ459(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12337,8 +15687,8 @@ func putZ321(b *bin.Buffer, l Layer, v *tg.EphemeralWelcomeMessages) error {
 	return nil
 }
 
-// putZ322 编码
-func putZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
+// putZ460 编码
+func putZ460(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12436,8 +15786,37 @@ func putZ322(b *bin.Buffer, l Layer, v *tg.EphemeralMessage) error {
 	return nil
 }
 
-// putZ323 编码
-func putZ323(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
+// putZ461 编码
+func putZ461(b *bin.Buffer, l Layer, v *tg.InputInvoiceStarGiftResale) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Ton {
+		fl0 |= 1 << 0
+	}
+	if v.ShowName {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.Slug)
+	if err := putObj(b, l, v.ToID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ462 编码
+func putZ462(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftAction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12457,8 +15836,123 @@ func putZ323(b *bin.Buffer, l Layer, v *tg.InputSendMessageRichMessageDraftActio
 	return nil
 }
 
-// putZ324 编码
-func putZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
+// putZ463 编码
+func putZ463(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftUnique) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Upgrade {
+		fl0 |= 1 << 0
+	}
+	if v.Transferred {
+		fl0 |= 1 << 1
+	}
+	if v.Saved {
+		fl0 |= 1 << 2
+	}
+	if v.Refunded {
+		fl0 |= 1 << 5
+	}
+	if v.PrepaidUpgrade {
+		fl0 |= 1 << 11
+	}
+	if v.Assigned {
+		fl0 |= 1 << 13
+	}
+	if v.FromOffer {
+		fl0 |= 1 << 14
+	}
+	if v.Craft {
+		fl0 |= 1 << 16
+	}
+	if v.NameHidden {
+		fl0 |= 1 << 17
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(10) {
+		fl0 |= 1 << 10
+	}
+	if v.Flags.Has(12) {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(18) {
+		fl0 |= 1 << 18
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutInt(v.CanExportAt)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.TransferStars)
+	}
+	if fl0&(1<<6) != 0 {
+		if err := putObj(b, l, v.FromID); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<7) != 0 {
+		if err := putObj(b, l, v.Peer); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<7) != 0 {
+		b.PutLong(v.SavedID)
+	}
+	if fl0&(1<<8) != 0 {
+		if err := putObj(b, l, v.ResaleAmount); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutInt(v.CanTransferAt)
+	}
+	if fl0&(1<<10) != 0 {
+		b.PutInt(v.CanResellAt)
+	}
+	if fl0&(1<<12) != 0 {
+		b.PutLong(v.DropOriginalDetailsStars)
+	}
+	if fl0&(1<<15) != 0 {
+		b.PutInt(v.CanCraftAt)
+	}
+	if fl0&(1<<18) != 0 {
+		if err := putObj(b, l, &v.Message); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ464 编码
+func putZ464(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12574,8 +16068,120 @@ func putZ324(b *bin.Buffer, l Layer, v *tg.MessagesForwardMessagesRequest) error
 	return nil
 }
 
-// putZ325 编码
-func putZ325(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
+// putZ465 编码
+func putZ465(b *bin.Buffer, l Layer, v *tg.PageBlockBlockquote) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Collapsed {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ466 编码
+func putZ466(b *bin.Buffer, l Layer, v *tg.PageBlockButtonRow) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.AlignLeft {
+		fl0 |= 1 << 0
+	}
+	if v.AlignCenter {
+		fl0 |= 1 << 1
+	}
+	if v.AlignRight {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	b.PutVectorHeader(len(v.Buttons))
+	for _, x := range v.Buttons {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ467 编码
+func putZ467(b *bin.Buffer, l Layer, v *tg.PageBlockDocument) error {
+	if v == nil {
+		return ErrNil
+	}
+	b.PutLong(v.DocumentID)
+	if err := putObj(b, l, &v.Caption); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ468 编码
+func putZ468(b *bin.Buffer, l Layer, v *tg.PageBlockTable) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Bordered {
+		fl0 |= 1 << 0
+	}
+	if v.Striped {
+		fl0 |= 1 << 1
+	}
+	if v.Compact {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Title); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.Rows))
+	for _, x := range v.Rows {
+		if err := putObj(b, l, &x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ469 编码
+func putZ469(b *bin.Buffer, l Layer, v *tg.PageButton) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Type); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.Style); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ470 编码
+func putZ470(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12595,8 +16201,54 @@ func putZ325(b *bin.Buffer, l Layer, v *tg.SendMessageRichMessageDraftAction) er
 	return nil
 }
 
-// putZ326 编码
-func putZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) error {
+// putZ471 编码
+func putZ471(b *bin.Buffer, l Layer, v *tg.SendMessageTextDraftAction) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.CanStop {
+		fl0 |= 1 << 0
+	}
+	if v.KeepOnStop {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.RandomID)
+	if err := putObj(b, l, &v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ472 编码
+func putZ472(b *bin.Buffer, l Layer, v *tg.TextButton) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if err := putObj(b, l, v.Text); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Type); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.Style); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ473 编码
+func putZ473(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12627,8 +16279,31 @@ func putZ326(b *bin.Buffer, l Layer, v *tg.UpdateEphemeralBotCallbackQuery) erro
 	return nil
 }
 
-// putZ327 编码
-func putZ327(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
+// putZ474 编码
+func putZ474(b *bin.Buffer, l Layer, v *tg.MessageActionGramTransfer) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.CommentEncrypted {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.Amount)
+	b.PutString(v.PeerAddress)
+	b.PutString(v.TransactionID)
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.Comment)
+	}
+	return nil
+}
+
+// putZ475 编码
+func putZ475(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12650,8 +16325,8 @@ func putZ327(b *bin.Buffer, l Layer, v *tg.UpdateSentWalletTransaction) error {
 	return nil
 }
 
-// putZ328 编码
-func putZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
+// putZ476 编码
+func putZ476(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12730,14 +16405,11 @@ func putZ328(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
 			return fmt.Errorf("encode: %w", err)
 		}
 	}
-	if v.Flags.Has(9) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "gift")
-	}
 	return nil
 }
 
-// putZ329 编码
-func putZ329(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
+// putZ477 编码
+func putZ477(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12759,8 +16431,8 @@ func putZ329(b *bin.Buffer, l Layer, v *tg.WalletNftItems) error {
 	return nil
 }
 
-// putZ330 编码
-func putZ330(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
+// putZ478 编码
+func putZ478(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12795,8 +16467,8 @@ func putZ330(b *bin.Buffer, l Layer, v *tg.WalletTransactions) error {
 	return nil
 }
 
-// putZ331 编码
-func putZ331(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
+// putZ479 编码
+func putZ479(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12815,8 +16487,8 @@ func putZ331(b *bin.Buffer, l Layer, v *tg.WalletUserAddresses) error {
 	return nil
 }
 
-// putZ332 编码
-func putZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
+// putZ480 编码
+func putZ480(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12868,8 +16540,8 @@ func putZ332(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
 	return nil
 }
 
-// putZ333 编码
-func putZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
+// putZ481 编码
+func putZ481(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -12955,8 +16627,8 @@ func putZ333(b *bin.Buffer, l Layer, v *tg.URLAuthResultRequest) error {
 	return nil
 }
 
-// putZ334 编码
-func putZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
+// putZ482 编码
+func putZ482(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -13196,14 +16868,11 @@ func putZ334(b *bin.Buffer, l Layer, v *tg.Channel) error {
 	if fl1&(1<<22) != 0 {
 		b.PutInt(v.PinnedMsgID)
 	}
-	if v.Flags2.Has(23) {
-		return fmt.Errorf("%w: field %q", ErrAbsent, "forum_sidebar")
-	}
 	return nil
 }
 
-// putZ335 编码
-func putZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
+// putZ483 编码
+func putZ483(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -13559,8 +17228,8 @@ func putZ335(b *bin.Buffer, l Layer, v *tg.ChannelFull) error {
 	return nil
 }
 
-// putZ336 编码
-func putZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
+// putZ484 编码
+func putZ484(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -13664,8 +17333,33 @@ func putZ336(b *bin.Buffer, l Layer, v *tg.MessageReplyHeader) error {
 	return nil
 }
 
-// putZ337 编码
-func putZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
+// putZ485 编码
+func putZ485(b *bin.Buffer, l Layer, v *tg.MessagesSetShareThemeRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, v.Theme); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ486 编码
+func putZ486(b *bin.Buffer, l Layer, v *tg.ShareThemeGift) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, v.Stargift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ487 编码
+func putZ487(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 	if v == nil {
 		return ErrNil
 	}
@@ -14008,5 +17702,1053 @@ func putZ337(b *bin.Buffer, l Layer, v *tg.UserFull) error {
 			return fmt.Errorf("encode: %w", err)
 		}
 	}
+	return nil
+}
+
+// putZ488 编码
+func putZ488(b *bin.Buffer, l Layer, v *tg.WalletCard) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Stickers))
+		for _, x := range v.Stickers {
+			if err := putObj(b, l, &x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.BgNftItem); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.Address)
+	b.PutLong(v.Balance)
+	return nil
+}
+
+// putZ489 编码
+func putZ489(b *bin.Buffer, l Layer, v *tg.WalletCardSticker) error {
+	if v == nil {
+		return ErrNil
+	}
+	if err := putObj(b, l, &v.Coordinates); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if err := putObj(b, l, &v.Nft); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ490 编码
+func putZ490(b *bin.Buffer, l Layer, v *tg.WalletNftItem) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutString(v.CollectionAddress)
+	}
+	b.PutString(v.Address)
+	b.PutString(v.OwnerAddress)
+	b.PutString(v.Index)
+	if fl0&(1<<1) != 0 {
+		b.PutString(v.Name)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutString(v.Description)
+	}
+	if fl0&(1<<3) != 0 {
+		if err := putObj(b, l, v.Image); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<4) != 0 {
+		if err := putObj(b, l, v.ImageSmall); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<5) != 0 {
+		if err := putObj(b, l, v.ContentURL); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<6) != 0 {
+		if err := putObj(b, l, v.Lottie); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<7) != 0 {
+		b.PutVectorHeader(len(v.Attributes))
+		for _, x := range v.Attributes {
+			if err := putObj(b, l, &x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<8) != 0 {
+		if err := putObj(b, l, &v.Extra); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<9) != 0 {
+		if err := putObj(b, l, v.Gift); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ491 编码
+func putZ491(b *bin.Buffer, l Layer, v *tg.UpdateBotWidgetCopyQuery) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.QueryID)
+	if err := putObj(b, l, v.QueryType); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.UserID)
+	b.PutBytes(v.Data)
+	b.PutLong(v.WidgetID)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.WalletCard); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ492 编码
+func putZ492(b *bin.Buffer, l Layer, v *tg.UpdateBotWidgetQuery) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.QueryID)
+	if err := putObj(b, l, v.QueryType); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.UserID)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutInt(v.MsgID)
+	b.PutLong(v.ChatInstance)
+	b.PutString(v.ChatType)
+	b.PutBytes(v.Data)
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.WidgetID)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.WalletCard); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ493 编码
+func putZ493(b *bin.Buffer, l Layer, v *tg.UpdateInlineBotWidgetQuery) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.QueryID)
+	if err := putObj(b, l, v.QueryType); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.UserID)
+	if err := putObj(b, l, v.InlineMessageID); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.ChatInstance)
+	b.PutString(v.ChatType)
+	b.PutBytes(v.Data)
+	if fl0&(1<<0) != 0 {
+		b.PutLong(v.WidgetID)
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.WalletCard); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ494 编码
+func putZ494(b *bin.Buffer, l Layer, v *tg.DraftMessage) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.NoWebpage {
+		fl0 |= 1 << 1
+	}
+	if v.InvertMedia {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	if v.Flags.Has(8) {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(10) {
+		fl0 |= 1 << 10
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<4) != 0 {
+		if err := putObj(b, l, v.ReplyTo); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutString(v.Message)
+	if fl0&(1<<3) != 0 {
+		b.PutVectorHeader(len(v.Entities))
+		for _, x := range v.Entities {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if fl0&(1<<5) != 0 {
+		if err := putObj(b, l, v.Media); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.Date)
+	if fl0&(1<<7) != 0 {
+		b.PutLong(v.Effect)
+	}
+	if fl0&(1<<8) != 0 {
+		if err := putObj(b, l, &v.SuggestedPost); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<9) != 0 {
+		if err := putObj(b, l, &v.RichMessage); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<10) != 0 {
+		if err := putObj(b, l, &v.AiStyle); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ495 编码
+func putZ495(b *bin.Buffer, l Layer, v *tg.MessageActionStarGiftOnchainOffer) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Accepted {
+		fl0 |= 1 << 0
+	}
+	if v.Declined {
+		fl0 |= 1 << 1
+	}
+	if v.Cancelled {
+		fl0 |= 1 << 2
+	}
+	if v.Expired {
+		fl0 |= 1 << 3
+	}
+	if v.Settled {
+		fl0 |= 1 << 6
+	}
+	if v.Buyer {
+		fl0 |= 1 << 7
+	}
+	if v.Cancelling {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(5) {
+		fl0 |= 1 << 5
+	}
+	b.PutUint32(fl0)
+	b.PutLong(v.OfferID)
+	if err := putObj(b, l, v.Gift); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutLong(v.Amount)
+	b.PutInt(v.FeeBps)
+	b.PutInt(v.ExpiresAt)
+	b.PutString(v.OfferAddress)
+	if fl0&(1<<4) != 0 {
+		b.PutLong(v.BuyerRefund)
+	}
+	if fl0&(1<<5) != 0 {
+		b.PutLong(v.Fine)
+	}
+	return nil
+}
+
+// putZ496 编码
+func putZ496(b *bin.Buffer, l Layer, v *tg.MessagesDialogs) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.Dialogs))
+	for _, x := range v.Dialogs {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ497 编码
+func putZ497(b *bin.Buffer, l Layer, v *tg.MessagesDialogsSlice) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.Count)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.Dialogs))
+	for _, x := range v.Dialogs {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ498 编码
+func putZ498(b *bin.Buffer, l Layer, v *tg.MessagesForumTopics) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.OrderByCreateDate {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		b.PutVectorHeader(len(v.TopIcons))
+		for _, x := range v.TopIcons {
+			b.PutLong(x)
+		}
+	}
+	b.PutInt(v.Count)
+	b.PutVectorHeader(len(v.Topics))
+	for _, x := range v.Topics {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.Pts)
+	return nil
+}
+
+// putZ499 编码
+func putZ499(b *bin.Buffer, l Layer, v *tg.MessagesPeerDialogs) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.Dialogs))
+	for _, x := range v.Dialogs {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if err := putObj(b, l, &v.State); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ500 编码
+func putZ500(b *bin.Buffer, l Layer, v *tg.PeerSettings) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.ReportSpam {
+		fl0 |= 1 << 0
+	}
+	if v.AddContact {
+		fl0 |= 1 << 1
+	}
+	if v.BlockContact {
+		fl0 |= 1 << 2
+	}
+	if v.ShareContact {
+		fl0 |= 1 << 3
+	}
+	if v.NeedContactsException {
+		fl0 |= 1 << 4
+	}
+	if v.ReportGeo {
+		fl0 |= 1 << 5
+	}
+	if v.Autoarchived {
+		fl0 |= 1 << 7
+	}
+	if v.InviteMembers {
+		fl0 |= 1 << 8
+	}
+	if v.RequestChatBroadcast {
+		fl0 |= 1 << 10
+	}
+	if v.BusinessBotPaused {
+		fl0 |= 1 << 11
+	}
+	if v.BusinessBotCanReply {
+		fl0 |= 1 << 12
+	}
+	if v.Flags.Has(6) {
+		fl0 |= 1 << 6
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(9) {
+		fl0 |= 1 << 9
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(13) {
+		fl0 |= 1 << 13
+	}
+	if v.Flags.Has(14) {
+		fl0 |= 1 << 14
+	}
+	if v.Flags.Has(15) {
+		fl0 |= 1 << 15
+	}
+	if v.Flags.Has(16) {
+		fl0 |= 1 << 16
+	}
+	if v.Flags.Has(17) {
+		fl0 |= 1 << 17
+	}
+	if v.Flags.Has(18) {
+		fl0 |= 1 << 18
+	}
+	if v.Flags.Has(19) {
+		fl0 |= 1 << 19
+	}
+	if v.Flags.Has(20) {
+		fl0 |= 1 << 20
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<6) != 0 {
+		b.PutInt(v.GeoDistance)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutString(v.RequestChatTitle)
+	}
+	if fl0&(1<<9) != 0 {
+		b.PutInt(v.RequestChatDate)
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutLong(v.BusinessBotID)
+	}
+	if fl0&(1<<13) != 0 {
+		b.PutString(v.BusinessBotManageURL)
+	}
+	if fl0&(1<<14) != 0 {
+		b.PutLong(v.ChargePaidMessageStars)
+	}
+	if fl0&(1<<15) != 0 {
+		b.PutString(v.RegistrationMonth)
+	}
+	if fl0&(1<<16) != 0 {
+		b.PutString(v.PhoneCountry)
+	}
+	if fl0&(1<<17) != 0 {
+		b.PutInt(v.NameChangeDate)
+	}
+	if fl0&(1<<18) != 0 {
+		b.PutInt(v.PhotoChangeDate)
+	}
+	if fl0&(1<<19) != 0 {
+		b.PutLong(v.BotInviterID)
+	}
+	if fl0&(1<<20) != 0 {
+		b.PutLong(v.BotOwnerID)
+	}
+	return nil
+}
+
+// putZ501 编码
+func putZ501(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifference) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Final {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.Pts)
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.Timeout)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.NewMessages))
+	for _, x := range v.NewMessages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.OtherUpdates))
+	for _, x := range v.OtherUpdates {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ502 编码
+func putZ502(b *bin.Buffer, l Layer, v *tg.UpdatesChannelDifferenceTooLong) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Final {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<1) != 0 {
+		b.PutInt(v.Timeout)
+	}
+	if fl0&(1<<2) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	if err := putObj(b, l, v.Dialog); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ503 编码
+func putZ503(b *bin.Buffer, l Layer, v *tg.UpdatesDifference) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.NewMessages))
+	for _, x := range v.NewMessages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.NewEncryptedMessages))
+	for _, x := range v.NewEncryptedMessages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.OtherUpdates))
+	for _, x := range v.OtherUpdates {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if err := putObj(b, l, &v.State); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ504 编码
+func putZ504(b *bin.Buffer, l Layer, v *tg.UpdatesDifferenceSlice) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		b.PutVectorHeader(len(v.Topics))
+		for _, x := range v.Topics {
+			if err := putObj(b, l, x); err != nil {
+				return fmt.Errorf("encode: %w", err)
+			}
+		}
+	}
+	b.PutVectorHeader(len(v.NewMessages))
+	for _, x := range v.NewMessages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.NewEncryptedMessages))
+	for _, x := range v.NewEncryptedMessages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.OtherUpdates))
+	for _, x := range v.OtherUpdates {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if err := putObj(b, l, &v.IntermediateState); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	return nil
+}
+
+// putZ505 编码
+func putZ505(b *bin.Buffer, l Layer, v *tg.WalletTransaction) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Incoming {
+		fl0 |= 1 << 0
+	}
+	if v.Gasless {
+		fl0 |= 1 << 1
+	}
+	if v.Failed {
+		fl0 |= 1 << 2
+	}
+	if v.KeyChange {
+		fl0 |= 1 << 5
+	}
+	if v.CommentEncrypted {
+		fl0 |= 1 << 6
+	}
+	if v.SuspectedSpam {
+		fl0 |= 1 << 8
+	}
+	if v.Flags.Has(3) {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(4) {
+		fl0 |= 1 << 4
+	}
+	if v.Flags.Has(7) {
+		fl0 |= 1 << 7
+	}
+	b.PutUint32(fl0)
+	b.PutString(v.ID)
+	b.PutLong(v.Amount)
+	b.PutLong(v.Fee)
+	b.PutInt(v.Date)
+	if err := putObj(b, l, v.Peer); err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+	if fl0&(1<<3) != 0 {
+		b.PutString(v.Comment)
+	}
+	if fl0&(1<<4) != 0 {
+		b.PutString(v.TxHash)
+	}
+	if fl0&(1<<7) != 0 {
+		if err := putObj(b, l, &v.Nft); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ506 编码
+func putZ506(b *bin.Buffer, l Layer, v *tg.FeedFeedMessages) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.MaxPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.MinPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<2) != 0 {
+		if err := putObj(b, l, &v.ReadMaxPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Messages))
+	for _, x := range v.Messages {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Chats))
+	for _, x := range v.Chats {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutVectorHeader(len(v.Users))
+	for _, x := range v.Users {
+		if err := putObj(b, l, x); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	return nil
+}
+
+// putZ507 编码
+func putZ507(b *bin.Buffer, l Layer, v *tg.FeedFeedMessagesNotModified) error {
+	if v == nil {
+		return ErrNil
+	}
+	return nil
+}
+
+// putZ508 编码
+func putZ508(b *bin.Buffer, l Layer, v *tg.FeedGetFeedRequest) error {
+	if v == nil {
+		return ErrNil
+	}
+	v.SetFlags()
+	var fl0 uint32
+	if v.OffsetToMaxRead {
+		fl0 |= 1 << 3
+	}
+	if v.Flags.Has(0) {
+		fl0 |= 1 << 0
+	}
+	if v.Flags.Has(1) {
+		fl0 |= 1 << 1
+	}
+	if v.Flags.Has(2) {
+		fl0 |= 1 << 2
+	}
+	b.PutUint32(fl0)
+	b.PutInt(v.FilterID)
+	if fl0&(1<<0) != 0 {
+		if err := putObj(b, l, &v.OffsetPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutInt(v.AddOffset)
+	b.PutInt(v.Limit)
+	if fl0&(1<<1) != 0 {
+		if err := putObj(b, l, &v.MaxPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	if fl0&(1<<2) != 0 {
+		if err := putObj(b, l, &v.MinPosition); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+	}
+	b.PutLong(v.Hash)
 	return nil
 }

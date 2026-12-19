@@ -192,8 +192,7 @@ func (u *Uni) Classify(l *LayerSpec) *ClassReport {
 	// Transitively downgrade parents of changed nodes.
 	for _, key := range u.CanIdx.keys {
 		can := u.CanIdx.byKey[key]
-		refs := l.Idx.refsFrom(can)
-		r.Refs[key] = refs
+		r.Refs[key] = u.refsFor(l, can)
 	}
 	for {
 		changed := false
@@ -226,4 +225,25 @@ func (u *Uni) Classify(l *LayerSpec) *ClassReport {
 func (i *layIdx) refsFrom(can *layDef) []string {
 	d := &layDef{Key: can.Key, Def: can.Def, Cat: can.Cat}
 	return i.refs(d)
+}
+
+// refsFor returns the union of canonical and layer-side reference keys.
+// Canonical class members that are absent from the target layer must remain
+// visible to the transitive downgrade pass; otherwise a same-shape parent can
+// fall back to putCanon/getCanon and leak a newer constructor into an older
+// layer.
+func (u *Uni) refsFor(l *LayerSpec, can *layDef) []string {
+	set := map[string]struct{}{}
+	for _, k := range u.CanIdx.refs(can) {
+		set[k] = struct{}{}
+	}
+	for _, k := range l.Idx.refsFrom(can) {
+		set[k] = struct{}{}
+	}
+	out := make([]string, 0, len(set))
+	for k := range set {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }

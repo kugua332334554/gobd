@@ -17,8 +17,8 @@ func TestDownstream(t *testing.T) {
 		layerx.SymHelpGetConfig: func(ctx context.Context, m *layerx.Mark) (layerx.Out, error) {
 			return &tg.Config{Date: 1, Expires: 2}, nil
 		},
-		layerx.SymUsersGetUsers: func(ctx context.Context, m *layerx.Mark) (layerx.Out, error) {
-			return &tg.User{ID: 1, FirstName: "cat"}, nil
+		layerx.SymContactsGetContacts: func(ctx context.Context, m *layerx.Mark) (layerx.Out, error) {
+			return &tg.ContactsContacts{}, nil
 		},
 		layerx.SymMessagesGetHistory: func(ctx context.Context, m *layerx.Mark) (layerx.Out, error) {
 			return &tg.MessagesMessages{Messages: []tg.MessageClass{}}, nil
@@ -32,8 +32,8 @@ func TestDownstream(t *testing.T) {
 
 	reqs := map[string]func() bin.Object{
 		"config": func() bin.Object { return &tg.HelpGetConfigRequest{} },
-		"users": func() bin.Object {
-			return &tg.UsersGetUsersRequest{ID: []tg.InputUserClass{&tg.InputUserSelf{}}}
+		"contacts": func() bin.Object {
+			return &tg.ContactsGetContactsRequest{}
 		},
 		"history": func() bin.Object {
 			return &tg.MessagesGetHistoryRequest{Peer: &tg.InputPeerSelf{}}

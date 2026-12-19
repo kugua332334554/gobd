@@ -22,6 +22,8 @@ const (
 	SymAccountConfirmBotConnection                                       Sym = 0x67ed1f68
 	SymAccountConfirmPasswordEmail                                       Sym = 0x8fdf1920
 	SymAccountConfirmPhone                                               Sym = 0x5f2178c3
+	SymAccountConfirmSimBind                                             Sym = 0x6dbb3e3e
+	SymAccountConfirmSimBindOutbound                                     Sym = 0xf5e5a683
 	SymAccountConnectedBots                                              Sym = 0x17d7f87b
 	SymAccountContentSettings                                            Sym = 0x57e28221
 	SymAccountCreateBusinessChatLink                                     Sym = 0x8851e68e
@@ -73,6 +75,7 @@ const (
 	SymAccountGetSavedMusicIDs                                           Sym = 0xe09d5faf
 	SymAccountGetSavedRingtones                                          Sym = 0xe1902288
 	SymAccountGetSecureValue                                             Sym = 0x73665bc2
+	SymAccountGetSimBindState                                            Sym = 0x4e8a6aad
 	SymAccountGetTheme                                                   Sym = 0x3a5869ec
 	SymAccountGetThemes                                                  Sym = 0x7206e458
 	SymAccountGetTmpPassword                                             Sym = 0x449e0b51
@@ -98,6 +101,10 @@ const (
 	SymAccountReorderUsernames                                           Sym = 0xef500eab
 	SymAccountReportPeer                                                 Sym = 0xc5ba3d86
 	SymAccountReportProfilePhoto                                         Sym = 0xfa8cc6f5
+	SymAccountReportSimBindDiagnostics                                   Sym = 0x012573e2
+	SymAccountReportSimState                                             Sym = 0x03e968b8
+	SymAccountRequestSimBind                                             Sym = 0x8fc93f87
+	SymAccountRequestSimBindOutbound                                     Sym = 0xe4c9dede
 	SymAccountResendPasswordEmail                                        Sym = 0x7a7f2a15
 	SymAccountResetAuthorization                                         Sym = 0xdf77f3bc
 	SymAccountResetNotifySettings                                        Sym = 0xdb7e1747
@@ -136,6 +143,8 @@ const (
 	SymAccountSetMainProfileTab                                          Sym = 0x5dee78b0
 	SymAccountSetPrivacy                                                 Sym = 0xc9f81ce8
 	SymAccountSetReactionsNotifySettings                                 Sym = 0x316ce548
+	SymAccountSimBindChallenge                                           Sym = 0x7a0a14f5
+	SymAccountSimBindState                                               Sym = 0x0ea80490
 	SymAccountTakeout                                                    Sym = 0x4dba4501
 	SymAccountThemes                                                     Sym = 0x9a3d8c6d
 	SymAccountThemesNotModified                                          Sym = 0xf41eb622
@@ -184,6 +193,7 @@ const (
 	SymAicomposeGetToneExample                                           Sym = 0xd1b4ab14
 	SymAicomposeGetTones                                                 Sym = 0xabd59201
 	SymAicomposeSaveTone                                                 Sym = 0x1782cbb1
+	SymAicomposeSetChatStyle                                             Sym = 0x5d9939c0
 	SymAicomposeTones                                                    Sym = 0x6c9d0efe
 	SymAicomposeTonesNotModified                                         Sym = 0xc1f46103
 	SymAicomposeUpdateTone                                               Sym = 0x903bcf59
@@ -302,6 +312,7 @@ const (
 	SymBotMenuButtonCommands                                             Sym = 0x4258c205
 	SymBotMenuButtonDefault                                              Sym = 0x7533a588
 	SymBotPreviewMedia                                                   Sym = 0x23e91ba3
+	SymBotProfileWidget                                                  Sym = 0x7c1a8022
 	SymBotVerification                                                   Sym = 0xf72e0ed9
 	SymBotVerifierSettings                                               Sym = 0xa12aefff
 	SymBotsAccessSettings                                                Sym = 0xdd1fbf93
@@ -317,6 +328,8 @@ const (
 	SymBotsDeletePreviewMedia                                            Sym = 0x2d0135b3
 	SymBotsEditAccessSettings                                            Sym = 0x31813cd8
 	SymBotsEditPreviewMedia                                              Sym = 0x8525606f
+	SymBotsEditProfileWidgetChatData                                     Sym = 0xfcc22359
+	SymBotsEditProfileWidgetData                                         Sym = 0x35ff9572
 	SymBotsExportBotToken                                                Sym = 0xbd0d99eb
 	SymBotsExportedBotToken                                              Sym = 0x3c60b621
 	SymBotsGetAccessSettings                                             Sym = 0x213853a3
@@ -328,6 +341,8 @@ const (
 	SymBotsGetPopularAppBots                                             Sym = 0xc2510192
 	SymBotsGetPreviewInfo                                                Sym = 0x423ab3ad
 	SymBotsGetPreviewMedias                                              Sym = 0xa2a5594d
+	SymBotsGetProfileWidgetPublicData                                    Sym = 0x72a0d773
+	SymBotsGetProfileWidgetQueryAnswer                                   Sym = 0x85748074
 	SymBotsGetRequestedWebViewButton                                     Sym = 0xbf25b7f3
 	SymBotsInvokeWebViewCustomMethod                                     Sym = 0x087fc5e7
 	SymBotsPopularAppBots                                                Sym = 0x1991b13b
@@ -344,6 +359,7 @@ const (
 	SymBotsSetBotGroupDefaultAdminRights                                 Sym = 0x925ec9ea
 	SymBotsSetBotInfo                                                    Sym = 0x10cf3123
 	SymBotsSetBotMenuButton                                              Sym = 0x4504d54f
+	SymBotsSetBotSettings                                                Sym = 0x7cc0c0ca
 	SymBotsSetCustomVerification                                         Sym = 0xf4946757
 	SymBotsSetJoinChatResults                                            Sym = 0xe71a4810
 	SymBotsToggleUserEmojiStatusPermission                               Sym = 0x06de6392
@@ -462,6 +478,7 @@ const (
 	SymChannelsDeleteParticipantHistory                                  Sym = 0x367544db
 	SymChannelsEditAdmin                                                 Sym = 0x9a98ad68
 	SymChannelsEditBanned                                                Sym = 0x96e6cd81
+	SymChannelsEditChannelNews                                           Sym = 0xd704f985
 	SymChannelsEditLocation                                              Sym = 0x58e63f6d
 	SymChannelsEditPhoto                                                 Sym = 0xf12e57c9
 	SymChannelsEditTitle                                                 Sym = 0x566decd0
@@ -480,7 +497,7 @@ const (
 	SymChannelsGetParticipants                                           Sym = 0x77ced9d0
 	SymChannelsGetSendAs                                                 Sym = 0xe785a43f
 	SymChannelsInviteToChannel                                           Sym = 0xc9e33d54
-	SymChannelsJoinChannel                                               Sym = 0x7f6a1e22
+	SymChannelsJoinChannel                                               Sym = 0x416cb50c
 	SymChannelsLeaveChannel                                              Sym = 0xf836aa95
 	SymChannelsReadHistory                                               Sym = 0xcc104937
 	SymChannelsReadMessageContents                                       Sym = 0xeab5dc38
@@ -569,7 +586,7 @@ const (
 	SymCommunitiesTogglePeerLinkRequestApproval                          Sym = 0x8c8219a8
 	SymCommunity                                                         Sym = 0x65efe954
 	SymCommunityForbidden                                                Sym = 0xfd3cdab8
-	SymCommunityFull                                                     Sym = 0xcbb7a507
+	SymCommunityFull                                                     Sym = 0x706702fb
 	SymCommunityPeer                                                     Sym = 0x76141ebd
 	SymCommunityPeerRequest                                              Sym = 0x7beafa85
 	SymConfig                                                            Sym = 0xcc1a241e
@@ -647,8 +664,8 @@ const (
 	SymDocumentAttributeVideo                                            Sym = 0x43c57c48
 	SymDocumentEmpty                                                     Sym = 0x36f8c871
 	SymDouble                                                            Sym = 0x2210c154
-	SymDraftMessage                                                      Sym = 0x60fe3294
-	SymDraftMessageEmpty                                                 Sym = 0x1b0c841a
+	SymDraftMessage                                                      Sym = 0x9cb1d4fa
+	SymDraftMessageEmpty                                                 Sym = 0x22c44bc8
 	SymEmailVerificationApple                                            Sym = 0x96d074fd
 	SymEmailVerificationCode                                             Sym = 0x922e55a9
 	SymEmailVerificationGoogle                                           Sym = 0xdb909ec2
@@ -695,6 +712,35 @@ const (
 	SymExportedNoPaidMessagesToken                                       Sym = 0x695dd042
 	SymExportedStoryLink                                                 Sym = 0x3fc9053b
 	SymFactCheck                                                         Sym = 0xb89bfccf
+	SymFeedDislikePost                                                   Sym = 0x4d70175c
+	SymFeedFeedMessages                                                  Sym = 0xb5704d14
+	SymFeedFeedMessagesNotModified                                       Sym = 0xc7a196e2
+	SymFeedForYouFeed                                                    Sym = 0xbea16ebd
+	SymFeedGetFeed                                                       Sym = 0x9be28f71
+	SymFeedGetForYou                                                     Sym = 0x33b8e5eb
+	SymFeedGetHiddenChannels                                             Sym = 0xed7bf82b
+	SymFeedGetInterestCategories                                         Sym = 0xba7a1dba
+	SymFeedGetSettings                                                   Sym = 0xc840bdc7
+	SymFeedGetSponsoredMessages                                          Sym = 0x87af16d4
+	SymFeedHiddenChannel                                                 Sym = 0xb1e5b0c4
+	SymFeedHiddenChannels                                                Sym = 0x0a5c48fa
+	SymFeedInterestCategories                                            Sym = 0xecb62fa0
+	SymFeedInterestCategoriesNotModified                                 Sym = 0x79cf2195
+	SymFeedInterestCategory                                              Sym = 0x6c4666e3
+	SymFeedLikePost                                                      Sym = 0x1b4b627e
+	SymFeedReadFeed                                                      Sym = 0xb436c1ff
+	SymFeedSetChannelHidden                                              Sym = 0x1e9646f1
+	SymFeedSetExpandedView                                               Sym = 0xd09bf9b7
+	SymFeedSetForYouSettings                                             Sym = 0xde270467
+	SymFeedSetInterestCategories                                         Sym = 0x9f2958dc
+	SymFeedSetSelectedTab                                                Sym = 0xfc22dbd8
+	SymFeedTranslatePosts                                                Sym = 0xe6d7795e
+	SymFeedItemInterestCategories                                        Sym = 0x6be7187b
+	SymFeedItemMessage                                                   Sym = 0x7e73b3a5
+	SymFeedItemMessageGroup                                              Sym = 0x652f4c71
+	SymFeedPosition                                                      Sym = 0x5059dc73
+	SymFeedSettings                                                      Sym = 0x721251fe
+	SymFeedSourcesSettings                                               Sym = 0x13e71cbc
 	SymFileHash                                                          Sym = 0xf39b035c
 	SymFolder                                                            Sym = 0xff544e65
 	SymFolderPeer                                                        Sym = 0xe9baa668
@@ -795,6 +841,7 @@ const (
 	SymInlineQueryPeerTypeMegagroup                                      Sym = 0x5ec4be43
 	SymInlineQueryPeerTypePM                                             Sym = 0x833c0fac
 	SymInlineQueryPeerTypeSameBotPM                                      Sym = 0x3081ed9d
+	SymInputAiComposeStyle                                               Sym = 0xa82101f0
 	SymInputAiComposeToneDefault                                         Sym = 0x1fe9a9bf
 	SymInputAiComposeToneID                                              Sym = 0x0773c080
 	SymInputAiComposeToneSingleUse                                       Sym = 0x0e0c35af
@@ -854,6 +901,9 @@ const (
 	SymInputEncryptedFileEmpty                                           Sym = 0x1837c364
 	SymInputEncryptedFileLocation                                        Sym = 0xf5235d55
 	SymInputEncryptedFileUploaded                                        Sym = 0x64bd0306
+	SymInputFeedEvent                                                    Sym = 0x6f89170e
+	SymInputFeedPost                                                     Sym = 0x86083459
+	SymInputFeedPostText                                                 Sym = 0xebbccfce
 	SymInputFile                                                         Sym = 0xf52ff27f
 	SymInputFileBig                                                      Sym = 0xfa4f0bb5
 	SymInputFileLocation                                                 Sym = 0xdfdaabe1
@@ -912,7 +962,7 @@ const (
 	SymInputMessageEntityMentionName                                     Sym = 0x208e68c9
 	SymInputMessageID                                                    Sym = 0xa676a322
 	SymInputMessagePinned                                                Sym = 0x86872538
-	SymInputMessageReadMetric                                            Sym = 0x402b4495
+	SymInputMessageReadMetric                                            Sym = 0xea8fc40d
 	SymInputMessageReplyTo                                               Sym = 0xbad88395
 	SymInputMessagesFilterChatPhotos                                     Sym = 0x3a20ecb8
 	SymInputMessagesFilterContacts                                       Sym = 0xe062db83
@@ -1020,6 +1070,9 @@ const (
 	SymInputSecureValue                                                  Sym = 0xdb21d0a7
 	SymInputSendMessageRichMessageDraftAction                            Sym = 0xa937c7be
 	SymInputShareThemeGift                                               Sym = 0x3fb92b5b
+	SymInputSimBindDiagnosticEvent                                       Sym = 0xca57b6f6
+	SymInputSimBindDiagnosticSubscription                                Sym = 0x24ece61c
+	SymInputSimInfo                                                      Sym = 0xaa73cfff
 	SymInputSingleMedia                                                  Sym = 0x1cc6e91f
 	SymInputStarGiftAuction                                              Sym = 0x02e16c98
 	SymInputStarGiftAuctionSlug                                          Sym = 0x7ab58308
@@ -1122,6 +1175,7 @@ const (
 	SymMessage                                                           Sym = 0x7600b9d3
 	SymMessageActionBoostApply                                           Sym = 0xcc02aa6d
 	SymMessageActionBotAllowed                                           Sym = 0xc516d679
+	SymMessageActionBotInvite                                            Sym = 0xe509b17b
 	SymMessageActionChangeCommunity                                      Sym = 0x5d20bae8
 	SymMessageActionChangeCreator                                        Sym = 0xe188503b
 	SymMessageActionChannelCreate                                        Sym = 0x95d2ac92
@@ -1148,7 +1202,7 @@ const (
 	SymMessageActionGiftTon                                              Sym = 0xa8a3c699
 	SymMessageActionGiveawayLaunch                                       Sym = 0xa80f51e4
 	SymMessageActionGiveawayResults                                      Sym = 0x87e2f155
-	SymMessageActionGramTransfer                                         Sym = 0x9329ea33
+	SymMessageActionGramTransfer                                         Sym = 0x34f87469
 	SymMessageActionGroupCall                                            Sym = 0x7a0d7f42
 	SymMessageActionGroupCallScheduled                                   Sym = 0xb3a07661
 	SymMessageActionHistoryClear                                         Sym = 0x9fbab604
@@ -1177,6 +1231,7 @@ const (
 	SymMessageActionSetChatWallPaper                                     Sym = 0x5060a3f4
 	SymMessageActionSetMessagesTTL                                       Sym = 0x3c134d7b
 	SymMessageActionStarGift                                             Sym = 0xea2c31d3
+	SymMessageActionStarGiftOnchainOffer                                 Sym = 0x444a6568
 	SymMessageActionStarGiftPurchaseOffer                                Sym = 0x774278d4
 	SymMessageActionStarGiftPurchaseOfferDeclined                        Sym = 0x73ada76b
 	SymMessageActionStarGiftUnique                                       Sym = 0x7e1c1187
@@ -1318,9 +1373,9 @@ const (
 	SymMessagesDhConfig                                                  Sym = 0x2c221edd
 	SymMessagesDhConfigNotModified                                       Sym = 0xc0e24635
 	SymMessagesDialogFilters                                             Sym = 0x2ad93719
-	SymMessagesDialogs                                                   Sym = 0x15ba6c40
+	SymMessagesDialogs                                                   Sym = 0x2dfdd993
 	SymMessagesDialogsNotModified                                        Sym = 0xf0e3e596
-	SymMessagesDialogsSlice                                              Sym = 0x71e094f3
+	SymMessagesDialogsSlice                                              Sym = 0xd1747044
 	SymMessagesDiscardEncryption                                         Sym = 0xf393aea0
 	SymMessagesDiscussionMessage                                         Sym = 0xa6341782
 	SymMessagesEditChatAbout                                             Sym = 0xdef60797
@@ -1353,7 +1408,7 @@ const (
 	SymMessagesFavedStickersNotModified                                  Sym = 0x9e8fa6d3
 	SymMessagesFeaturedStickers                                          Sym = 0xbe382906
 	SymMessagesFeaturedStickersNotModified                               Sym = 0xc6dc0c66
-	SymMessagesForumTopics                                               Sym = 0x367617d3
+	SymMessagesForumTopics                                               Sym = 0xa9ce6e95
 	SymMessagesForwardMessages                                           Sym = 0x13704a7c
 	SymMessagesFoundStickerSets                                          Sym = 0x8af09dd2
 	SymMessagesFoundStickerSetsNotModified                               Sym = 0x0d54b65d
@@ -1400,7 +1455,7 @@ const (
 	SymMessagesGetFavedStickers                                          Sym = 0x04f1aaa9
 	SymMessagesGetFeaturedEmojiStickers                                  Sym = 0x0ecf6736
 	SymMessagesGetFeaturedStickers                                       Sym = 0x64780b14
-	SymMessagesGetForumTopics                                            Sym = 0x3ba47bff
+	SymMessagesGetForumTopics                                            Sym = 0xc68c219a
 	SymMessagesGetForumTopicsByID                                        Sym = 0xaf0a4a08
 	SymMessagesGetFullChat                                               Sym = 0xaeb00b34
 	SymMessagesGetFutureChatCreatorAfterLeave                            Sym = 0x3b7d0ea6
@@ -1453,9 +1508,11 @@ const (
 	SymMessagesGetSuggestedDialogFilters                                 Sym = 0xa29cd42c
 	SymMessagesGetTopReactions                                           Sym = 0xbb8125ba
 	SymMessagesGetTranscriptionLangs                                     Sym = 0xba6cd9aa
+	SymMessagesGetTranscriptionModels                                    Sym = 0x081f6321
 	SymMessagesGetUnreadMentions                                         Sym = 0xf107e790
 	SymMessagesGetUnreadPollVotes                                        Sym = 0x43286cf2
 	SymMessagesGetUnreadReactions                                        Sym = 0xbd7f90ac
+	SymMessagesGetVoipModels                                             Sym = 0x208de40b
 	SymMessagesGetWebPage                                                Sym = 0x8d9692a3
 	SymMessagesGetWebPagePreview                                         Sym = 0x570d6f6f
 	SymMessagesGetWidgetPublicData                                       Sym = 0x6fc53181
@@ -1469,6 +1526,7 @@ const (
 	SymMessagesInactiveChats                                             Sym = 0xa927fec5
 	SymMessagesInitHistoryImport                                         Sym = 0x34090c3b
 	SymMessagesInstallStickerSet                                         Sym = 0xc78fe460
+	SymMessagesInviteUsersToBot                                          Sym = 0x1db7effb
 	SymMessagesInvitedUsers                                              Sym = 0x7f5defa6
 	SymMessagesMarkDialogUnread                                          Sym = 0x8c5006f8
 	SymMessagesMessageEditData                                           Sym = 0x26b5dde6
@@ -1479,7 +1537,7 @@ const (
 	SymMessagesMessagesSlice                                             Sym = 0x5f206716
 	SymMessagesMigrateChat                                               Sym = 0xa2875319
 	SymMessagesMyStickers                                                Sym = 0xfaff629d
-	SymMessagesPeerDialogs                                               Sym = 0x3371c354
+	SymMessagesPeerDialogs                                               Sym = 0xa749f3e5
 	SymMessagesPeerSettings                                              Sym = 0x6880b94d
 	SymMessagesPreparedInlineMessage                                     Sym = 0xff57708d
 	SymMessagesProlongWebView                                            Sym = 0xb0d81a83
@@ -1508,8 +1566,10 @@ const (
 	SymMessagesReorderStickerSets                                        Sym = 0x78337739
 	SymMessagesReport                                                    Sym = 0xfc78af9b
 	SymMessagesReportEncryptedSpam                                       Sym = 0x4b0c8c0f
+	SymMessagesReportFeedEvents                                          Sym = 0xe4a2d5d0
 	SymMessagesReportMessagesDelivery                                    Sym = 0x5a6d7395
 	SymMessagesReportMusicListen                                         Sym = 0xddbcd819
+	SymMessagesReportNotSpam                                             Sym = 0xcbc097bb
 	SymMessagesReportReaction                                            Sym = 0x3f64c076
 	SymMessagesReportReadMetrics                                         Sym = 0x4067c5e6
 	SymMessagesReportSpam                                                Sym = 0xcf1592db
@@ -1578,7 +1638,7 @@ const (
 	SymMessagesSetInlineGameScore                                        Sym = 0x15ad9f64
 	SymMessagesSetShareTheme                                             Sym = 0x698a9b1a
 	SymMessagesSetTyping                                                 Sym = 0x58943ee2
-	SymMessagesSponsoredMessages                                         Sym = 0xffda656d
+	SymMessagesSponsoredMessages                                         Sym = 0x9aa4ce9f
 	SymMessagesSponsoredMessagesEmpty                                    Sym = 0x1839490f
 	SymMessagesStartBot                                                  Sym = 0xe6df7378
 	SymMessagesStartHistoryImport                                        Sym = 0xb43df344
@@ -1649,7 +1709,7 @@ const (
 	SymPageBlockAudio                                                    Sym = 0x804361ea
 	SymPageBlockAuthorDate                                               Sym = 0xbaafe5e0
 	SymPageBlockBlockquote                                               Sym = 0x66d1670b
-	SymPageBlockBlockquoteBlocks                                         Sym = 0x0e6e47c4
+	SymPageBlockBlockquoteBlocks                                         Sym = 0x2613f896
 	SymPageBlockButtonRow                                                Sym = 0x6d640318
 	SymPageBlockChannel                                                  Sym = 0xef1751b5
 	SymPageBlockCollage                                                  Sym = 0x65a0fa4d
@@ -1704,12 +1764,16 @@ const (
 	SymPaymentFormMethod                                                 Sym = 0x88f8f21b
 	SymPaymentRequestedInfo                                              Sym = 0x909c3f94
 	SymPaymentSavedCredentialsCard                                       Sym = 0xcdc27a1f
+	SymPaymentsAcceptStarGiftOnchainOffer                                Sym = 0xfbba9ede
 	SymPaymentsApplyGiftCode                                             Sym = 0xf6e26854
 	SymPaymentsAssignAppStoreTransaction                                 Sym = 0x80ed747d
 	SymPaymentsAssignPlayMarketTransaction                               Sym = 0xdffd50d3
 	SymPaymentsBankCardData                                              Sym = 0x3e24e573
 	SymPaymentsBotCancelStarsSubscription                                Sym = 0x6dfa0622
+	SymPaymentsBuyStarGiftOnchain                                        Sym = 0x5c76a369
 	SymPaymentsCanPurchaseStore                                          Sym = 0x4fdc5ea7
+	SymPaymentsCancelStarGiftOnchainOffer                                Sym = 0x1c12babc
+	SymPaymentsCancelStarGiftOnchainSale                                 Sym = 0xa24f493a
 	SymPaymentsChangeStarsSubscription                                   Sym = 0xc7770878
 	SymPaymentsCheckCanSendGift                                          Sym = 0xc0c4edc9
 	SymPaymentsCheckCanSendGiftResultFail                                Sym = 0xd5e58274
@@ -1724,6 +1788,7 @@ const (
 	SymPaymentsCreateOnrampSession                                       Sym = 0xa2197cf6
 	SymPaymentsCreateStarGiftCollection                                  Sym = 0x1f4a0e87
 	SymPaymentsCurrencyRates                                             Sym = 0xbbcce4c2
+	SymPaymentsDeclineStarGiftOnchainOffer                               Sym = 0x5a1186a6
 	SymPaymentsDeleteStarGift                                            Sym = 0x3cdaf8aa
 	SymPaymentsDeleteStarGiftCollection                                  Sym = 0xad5648e8
 	SymPaymentsDepositStarGift                                           Sym = 0xc0a2ea9f
@@ -1747,6 +1812,7 @@ const (
 	SymPaymentsGetPaymentReceipt                                         Sym = 0x2478d1cc
 	SymPaymentsGetPremiumGiftCodeOptions                                 Sym = 0x2757ba54
 	SymPaymentsGetResaleStarGifts                                        Sym = 0x7a5fa236
+	SymPaymentsGetResaleStarGiftsMerged                                  Sym = 0x6d2df2ad
 	SymPaymentsGetSavedInfo                                              Sym = 0x227d824b
 	SymPaymentsGetSavedStarGift                                          Sym = 0xb455a106
 	SymPaymentsGetSavedStarGifts                                         Sym = 0xa319e569
@@ -1757,6 +1823,7 @@ const (
 	SymPaymentsGetStarGiftUpgradeAttributes                              Sym = 0x6d038b58
 	SymPaymentsGetStarGiftUpgradePreview                                 Sym = 0x9c9abcb1
 	SymPaymentsGetStarGiftWithdrawalURL                                  Sym = 0xc8ca817b
+	SymPaymentsGetStarGiftWithdrawalURLLegacy                            Sym = 0xd06e93a8
 	SymPaymentsGetStarGifts                                              Sym = 0xc4563590
 	SymPaymentsGetStarsGiftOptions                                       Sym = 0xd3c96bc8
 	SymPaymentsGetStarsGiveawayOptions                                   Sym = 0xbd1efd3e
@@ -1790,6 +1857,7 @@ const (
 	SymPaymentsSavedStarGifts                                            Sym = 0x95f389b1
 	SymPaymentsSendPaymentForm                                           Sym = 0x2d03522f
 	SymPaymentsSendStarGiftOffer                                         Sym = 0x8fb86b41
+	SymPaymentsSendStarGiftOnchainOffer                                  Sym = 0xb57d903e
 	SymPaymentsSendStarsForm                                             Sym = 0x7998c914
 	SymPaymentsStarGiftActiveAuctions                                    Sym = 0xaef6abbc
 	SymPaymentsStarGiftActiveAuctionsNotModified                         Sym = 0xdb33dad0
@@ -1798,6 +1866,11 @@ const (
 	SymPaymentsStarGiftCollections                                       Sym = 0x8a2932f3
 	SymPaymentsStarGiftCollectionsNotModified                            Sym = 0xa0ba4f17
 	SymPaymentsStarGiftDepositPayload                                    Sym = 0x725bb4eb
+	SymPaymentsStarGiftOnchainFixedSalePayload                           Sym = 0x82f9c2b7
+	SymPaymentsStarGiftOnchainOfferTx                                    Sym = 0xfe5681cf
+	SymPaymentsStarGiftOnchainOfferTxInitState                           Sym = 0x08d6e475
+	SymPaymentsStarGiftOnchainOfferTxMessage                             Sym = 0x889c8615
+	SymPaymentsStarGiftOnchainSalePayload                                Sym = 0x3d1356f0
 	SymPaymentsStarGiftUpgradeAttributes                                 Sym = 0x46c6e36f
 	SymPaymentsStarGiftUpgradePreview                                    Sym = 0x3de1dfed
 	SymPaymentsStarGiftWithdrawalURL                                     Sym = 0x84aa3a9c
@@ -1814,11 +1887,13 @@ const (
 	SymPaymentsUniqueStarGift                                            Sym = 0x416c56e8
 	SymPaymentsUniqueStarGiftValueInfo                                   Sym = 0x512fe446
 	SymPaymentsUpdateStarGiftCollection                                  Sym = 0x4fddbee7
+	SymPaymentsUpdateStarGiftOnchainPrice                                Sym = 0xc240e3cf
 	SymPaymentsUpdateStarGiftPrice                                       Sym = 0xedbe6ccb
 	SymPaymentsUpgradeStarGift                                           Sym = 0xaed6e4f5
 	SymPaymentsValidateRequestedInfo                                     Sym = 0xb6c8f12b
 	SymPaymentsValidatedRequestedInfo                                    Sym = 0xd1451883
 	SymPaymentsWithdrawStarGift                                          Sym = 0xec2030ae
+	SymPaymentsWithdrawStarsRevenueToWallet                              Sym = 0x5717e709
 	SymPeerBlocked                                                       Sym = 0xe8fd8014
 	SymPeerChannel                                                       Sym = 0xa2a5371e
 	SymPeerChat                                                          Sym = 0x36c6019a
@@ -1827,7 +1902,7 @@ const (
 	SymPeerLocated                                                       Sym = 0xca461b5d
 	SymPeerNotifySettings                                                Sym = 0x99622c0c
 	SymPeerSelfLocated                                                   Sym = 0xf8ec284b
-	SymPeerSettings                                                      Sym = 0xf47741f7
+	SymPeerSettings                                                      Sym = 0x2441c84b
 	SymPeerStories                                                       Sym = 0x9a35e999
 	SymPeerUser                                                          Sym = 0x59511722
 	SymPendingSuggestion                                                 Sym = 0xe7e82e12
@@ -2114,7 +2189,7 @@ const (
 	SymStarGiftAuctionUserState                                          Sym = 0x2eeed1c4
 	SymStarGiftBackground                                                Sym = 0xaff56398
 	SymStarGiftCollection                                                Sym = 0x9d6b13b0
-	SymStarGiftUnique                                                    Sym = 0x85f0a9cd
+	SymStarGiftUnique                                                    Sym = 0x87214192
 	SymStarGiftUpgradePrice                                              Sym = 0x99ea331d
 	SymStarRefProgram                                                    Sym = 0xdd0c66f2
 	SymStarsAmount                                                       Sym = 0xbbb6b4a3
@@ -2309,6 +2384,7 @@ const (
 	SymTopPeerCategoryGroups                                             Sym = 0xbd17a14a
 	SymTopPeerCategoryPeers                                              Sym = 0xfb834291
 	SymTopPeerCategoryPhoneCalls                                         Sym = 0x1e76a78c
+	SymTranscriptionModel                                                Sym = 0x00c16f15
 	SymTrue                                                              Sym = 0x3fedd339
 	SymUpdateAiComposeTones                                              Sym = 0x8c0f91fb
 	SymUpdateAttachMenuBots                                              Sym = 0x17b7a20b
@@ -2328,6 +2404,9 @@ const (
 	SymUpdateBotMessageReactions                                         Sym = 0x09cb7759
 	SymUpdateBotNewBusinessMessage                                       Sym = 0x9ddb347c
 	SymUpdateBotPrecheckoutQuery                                         Sym = 0x8caa9a96
+	SymUpdateBotProfileWidget                                            Sym = 0x8ecbfbed
+	SymUpdateBotProfileWidgetData                                        Sym = 0xe8c61aa8
+	SymUpdateBotProfileWidgetQuery                                       Sym = 0xa9e0f526
 	SymUpdateBotPurchasedPaidMedia                                       Sym = 0x283bd312
 	SymUpdateBotShippingQuery                                            Sym = 0xb5aefd7d
 	SymUpdateBotStarsSubscription                                        Sym = 0x6c0d8e23
@@ -2343,7 +2422,7 @@ const (
 	SymUpdateChannelMessageViews                                         Sym = 0xf226ac08
 	SymUpdateChannelParticipant                                          Sym = 0x985d3abb
 	SymUpdateChannelReadMessagesContents                                 Sym = 0x25f324f7
-	SymUpdateChannelTooLong                                              Sym = 0x108d941f
+	SymUpdateChannelTooLong                                              Sym = 0x0f4e4e5a
 	SymUpdateChannelUserTyping                                           Sym = 0x8c88c923
 	SymUpdateChannelViewForumAsMessages                                  Sym = 0x07b68920
 	SymUpdateChannelWebPage                                              Sym = 0x2f2ba99f
@@ -2383,6 +2462,7 @@ const (
 	SymUpdateEphemeralBotCallbackQuery                                   Sym = 0x7c1079d6
 	SymUpdateFavedStickers                                               Sym = 0xe511996d
 	SymUpdateFolderPeers                                                 Sym = 0x19360dc0
+	SymUpdateForYouSettings                                              Sym = 0xb61725ae
 	SymUpdateGeoLiveViewed                                               Sym = 0x871fb939
 	SymUpdateGroupCall                                                   Sym = 0x9d2216e0
 	SymUpdateGroupCallChainBlocks                                        Sym = 0xa477288f
@@ -2441,6 +2521,7 @@ const (
 	SymUpdateReadChannelOutbox                                           Sym = 0xb75f99a9
 	SymUpdateReadFeaturedEmojiStickers                                   Sym = 0xfb4c496c
 	SymUpdateReadFeaturedStickers                                        Sym = 0x571d2742
+	SymUpdateReadFeed                                                    Sym = 0x74585fb1
 	SymUpdateReadHistoryInbox                                            Sym = 0x9e84bc99
 	SymUpdateReadHistoryOutbox                                           Sym = 0x2f2f21bf
 	SymUpdateReadMessagesContents                                        Sym = 0xf8227181
@@ -2462,6 +2543,7 @@ const (
 	SymUpdateShortChatMessage                                            Sym = 0x4d6deea5
 	SymUpdateShortMessage                                                Sym = 0x313bc7f8
 	SymUpdateShortSentMessage                                            Sym = 0x9015e101
+	SymUpdateSimBindState                                                Sym = 0xc5adbac5
 	SymUpdateSMSJob                                                      Sym = 0xf16269d4
 	SymUpdateStarGiftAuctionState                                        Sym = 0x48e246c2
 	SymUpdateStarGiftAuctionUserState                                    Sym = 0xdc58f31e
@@ -2491,12 +2573,12 @@ const (
 	SymUpdateWebPage                                                     Sym = 0x7f891213
 	SymUpdateWebViewResultSent                                           Sym = 0x1592b79d
 	SymUpdates                                                           Sym = 0x74ae4240
-	SymUpdatesChannelDifference                                          Sym = 0x2064674e
+	SymUpdatesChannelDifference                                          Sym = 0xd29de13d
 	SymUpdatesChannelDifferenceEmpty                                     Sym = 0x3e11affb
-	SymUpdatesChannelDifferenceTooLong                                   Sym = 0xa4bcc6fe
-	SymUpdatesDifference                                                 Sym = 0x00f49ca0
+	SymUpdatesChannelDifferenceTooLong                                   Sym = 0x15b37781
+	SymUpdatesDifference                                                 Sym = 0xb78fca40
 	SymUpdatesDifferenceEmpty                                            Sym = 0x5d75a138
-	SymUpdatesDifferenceSlice                                            Sym = 0xa8fb1981
+	SymUpdatesDifferenceSlice                                            Sym = 0x07c52f53
 	SymUpdatesDifferenceTooLong                                          Sym = 0x4afe8f6d
 	SymUpdatesGetChannelDifference                                       Sym = 0x03173d78
 	SymUpdatesGetDifference                                              Sym = 0x19c2f763
@@ -2522,7 +2604,7 @@ const (
 	SymURLAuthResultRequest                                              Sym = 0xbdca6167
 	SymUser                                                              Sym = 0xb1b8cc83
 	SymUserEmpty                                                         Sym = 0xd3bc4b7a
-	SymUserFull                                                          Sym = 0xb90c2afd
+	SymUserFull                                                          Sym = 0x12c774ad
 	SymUserProfilePhoto                                                  Sym = 0x82d1f706
 	SymUserProfilePhotoEmpty                                             Sym = 0x4f11bae1
 	SymUserStatusEmpty                                                   Sym = 0x09d05049
@@ -2548,6 +2630,7 @@ const (
 	SymVideoSize                                                         Sym = 0xde33b094
 	SymVideoSizeEmojiMarkup                                              Sym = 0xf85c413c
 	SymVideoSizeStickerMarkup                                            Sym = 0x0da082fe
+	SymVoipModel                                                         Sym = 0x1736aece
 	SymWallPaper                                                         Sym = 0xa437c3ed
 	SymWallPaperNoFile                                                   Sym = 0xe0804116
 	SymWallPaperSettings                                                 Sym = 0x372efcd0
@@ -2564,6 +2647,7 @@ const (
 	SymWalletGetGaslessInfo                                              Sym = 0x742df0a1
 	SymWalletGetNfts                                                     Sym = 0x8c12f3a4
 	SymWalletGetProofChallenge                                           Sym = 0x2025e697
+	SymWalletGetStakingInfo                                              Sym = 0xa75d90fb
 	SymWalletGetState                                                    Sym = 0xab83b33a
 	SymWalletGetTransactions                                             Sym = 0xa8830a83
 	SymWalletGetTransactionsByIDs                                        Sym = 0x811ceab6
@@ -2578,6 +2662,7 @@ const (
 	SymWalletSecretPhraseParts                                           Sym = 0xe6d0ef01
 	SymWalletSendTransfer                                                Sym = 0xd9e5d9e2
 	SymWalletSetCardStickers                                             Sym = 0x068509ac
+	SymWalletStake                                                       Sym = 0x321d6b4f
 	SymWalletTonConnectChallenge                                         Sym = 0x4bc89693
 	SymWalletTonConnectClaimRequest                                      Sym = 0x66b57b41
 	SymWalletTonConnectCloseSession                                      Sym = 0xd63f61ce
@@ -2591,14 +2676,30 @@ const (
 	SymWalletTonConnectSubmitConnectResult                               Sym = 0xc2c00779
 	SymWalletTonConnectSubmitResponse                                    Sym = 0xfac67d3c
 	SymWalletTransactions                                                Sym = 0x4322d5a5
+	SymWalletUnstake                                                     Sym = 0xf46f432c
 	SymWalletUserAddresses                                               Sym = 0x928e7b55
+	SymWalletOnchainGiftActionBuy                                        Sym = 0xf932b52d
+	SymWalletOnchainGiftActionChangePrice                                Sym = 0x480a59bd
+	SymWalletOnchainGiftActionDelist                                     Sym = 0x9a082f8e
+	SymWalletOnchainGiftActionOfferAccept                                Sym = 0xf4d60e48
+	SymWalletOnchainGiftActionOfferCancel                                Sym = 0x65c8b78d
+	SymWalletOnchainGiftActionOfferCreate                                Sym = 0xe50fd20e
+	SymWalletOnchainGiftActionOfferDecline                               Sym = 0xc5a854ec
+	SymWalletOnchainGiftActionOfferExpire                                Sym = 0xda858ed0
 	SymWalletOwnershipProof                                              Sym = 0x60bccb0d
+	SymWalletStakingActionDeposit                                        Sym = 0x55b9ed3b
+	SymWalletStakingActionWithdraw                                       Sym = 0x0f18bd73
+	SymWalletStakingActionWithdrawPending                                Sym = 0x34e46ca8
+	SymWalletStakingInfo                                                 Sym = 0x77f36bf3
+	SymWalletStakingPrepared                                             Sym = 0x3ea23faf
 	SymWalletState                                                       Sym = 0x95c5346b
 	SymWalletStateEmpty                                                  Sym = 0x9cb9b2ec
 	SymWalletTransaction                                                 Sym = 0x952dc143
 	SymWalletTransactionPeerAddress                                      Sym = 0x062cc1bc
 	SymWalletTransactionPeerChannel                                      Sym = 0x54e70c31
+	SymWalletTransactionPeerOnchainGift                                  Sym = 0x4af4aff8
 	SymWalletTransactionPeerOnramp                                       Sym = 0xe595186e
+	SymWalletTransactionPeerStaking                                      Sym = 0x9f7783f7
 	SymWalletTransactionPeerTelegramGift                                 Sym = 0xf4729499
 	SymWalletTransactionPeerUnsupported                                  Sym = 0x728bed5a
 	SymWalletTransactionPeerUser                                         Sym = 0xd4ea706d
@@ -2644,6 +2745,8 @@ var symNames = map[Sym]string{
 	SymAccountConfirmBotConnection:                        "account.confirmBotConnection",
 	SymAccountConfirmPasswordEmail:                        "account.confirmPasswordEmail",
 	SymAccountConfirmPhone:                                "account.confirmPhone",
+	SymAccountConfirmSimBind:                              "account.confirmSimBind",
+	SymAccountConfirmSimBindOutbound:                      "account.confirmSimBindOutbound",
 	SymAccountConnectedBots:                               "account.connectedBots",
 	SymAccountContentSettings:                             "account.contentSettings",
 	SymAccountCreateBusinessChatLink:                      "account.createBusinessChatLink",
@@ -2695,6 +2798,7 @@ var symNames = map[Sym]string{
 	SymAccountGetSavedMusicIDs:                            "account.getSavedMusicIds",
 	SymAccountGetSavedRingtones:                           "account.getSavedRingtones",
 	SymAccountGetSecureValue:                              "account.getSecureValue",
+	SymAccountGetSimBindState:                             "account.getSimBindState",
 	SymAccountGetTheme:                                    "account.getTheme",
 	SymAccountGetThemes:                                   "account.getThemes",
 	SymAccountGetTmpPassword:                              "account.getTmpPassword",
@@ -2720,6 +2824,10 @@ var symNames = map[Sym]string{
 	SymAccountReorderUsernames:                            "account.reorderUsernames",
 	SymAccountReportPeer:                                  "account.reportPeer",
 	SymAccountReportProfilePhoto:                          "account.reportProfilePhoto",
+	SymAccountReportSimBindDiagnostics:                    "account.reportSimBindDiagnostics",
+	SymAccountReportSimState:                              "account.reportSimState",
+	SymAccountRequestSimBind:                              "account.requestSimBind",
+	SymAccountRequestSimBindOutbound:                      "account.requestSimBindOutbound",
 	SymAccountResendPasswordEmail:                         "account.resendPasswordEmail",
 	SymAccountResetAuthorization:                          "account.resetAuthorization",
 	SymAccountResetNotifySettings:                         "account.resetNotifySettings",
@@ -2758,6 +2866,8 @@ var symNames = map[Sym]string{
 	SymAccountSetMainProfileTab:                           "account.setMainProfileTab",
 	SymAccountSetPrivacy:                                  "account.setPrivacy",
 	SymAccountSetReactionsNotifySettings:                  "account.setReactionsNotifySettings",
+	SymAccountSimBindChallenge:                            "account.simBindChallenge",
+	SymAccountSimBindState:                                "account.simBindState",
 	SymAccountTakeout:                                     "account.takeout",
 	SymAccountThemes:                                      "account.themes",
 	SymAccountThemesNotModified:                           "account.themesNotModified",
@@ -2806,6 +2916,7 @@ var symNames = map[Sym]string{
 	SymAicomposeGetToneExample:                            "aicompose.getToneExample",
 	SymAicomposeGetTones:                                  "aicompose.getTones",
 	SymAicomposeSaveTone:                                  "aicompose.saveTone",
+	SymAicomposeSetChatStyle:                              "aicompose.setChatStyle",
 	SymAicomposeTones:                                     "aicompose.tones",
 	SymAicomposeTonesNotModified:                          "aicompose.tonesNotModified",
 	SymAicomposeUpdateTone:                                "aicompose.updateTone",
@@ -2924,6 +3035,7 @@ var symNames = map[Sym]string{
 	SymBotMenuButtonCommands:                              "botMenuButtonCommands",
 	SymBotMenuButtonDefault:                               "botMenuButtonDefault",
 	SymBotPreviewMedia:                                    "botPreviewMedia",
+	SymBotProfileWidget:                                   "botProfileWidget",
 	SymBotVerification:                                    "botVerification",
 	SymBotVerifierSettings:                                "botVerifierSettings",
 	SymBotsAccessSettings:                                 "bots.accessSettings",
@@ -2939,6 +3051,8 @@ var symNames = map[Sym]string{
 	SymBotsDeletePreviewMedia:                             "bots.deletePreviewMedia",
 	SymBotsEditAccessSettings:                             "bots.editAccessSettings",
 	SymBotsEditPreviewMedia:                               "bots.editPreviewMedia",
+	SymBotsEditProfileWidgetChatData:                      "bots.editProfileWidgetChatData",
+	SymBotsEditProfileWidgetData:                          "bots.editProfileWidgetData",
 	SymBotsExportBotToken:                                 "bots.exportBotToken",
 	SymBotsExportedBotToken:                               "bots.exportedBotToken",
 	SymBotsGetAccessSettings:                              "bots.getAccessSettings",
@@ -2950,6 +3064,8 @@ var symNames = map[Sym]string{
 	SymBotsGetPopularAppBots:                              "bots.getPopularAppBots",
 	SymBotsGetPreviewInfo:                                 "bots.getPreviewInfo",
 	SymBotsGetPreviewMedias:                               "bots.getPreviewMedias",
+	SymBotsGetProfileWidgetPublicData:                     "bots.getProfileWidgetPublicData",
+	SymBotsGetProfileWidgetQueryAnswer:                    "bots.getProfileWidgetQueryAnswer",
 	SymBotsGetRequestedWebViewButton:                      "bots.getRequestedWebViewButton",
 	SymBotsInvokeWebViewCustomMethod:                      "bots.invokeWebViewCustomMethod",
 	SymBotsPopularAppBots:                                 "bots.popularAppBots",
@@ -2966,6 +3082,7 @@ var symNames = map[Sym]string{
 	SymBotsSetBotGroupDefaultAdminRights:                  "bots.setBotGroupDefaultAdminRights",
 	SymBotsSetBotInfo:                                     "bots.setBotInfo",
 	SymBotsSetBotMenuButton:                               "bots.setBotMenuButton",
+	SymBotsSetBotSettings:                                 "bots.setBotSettings",
 	SymBotsSetCustomVerification:                          "bots.setCustomVerification",
 	SymBotsSetJoinChatResults:                             "bots.setJoinChatResults",
 	SymBotsToggleUserEmojiStatusPermission:                "bots.toggleUserEmojiStatusPermission",
@@ -3084,6 +3201,7 @@ var symNames = map[Sym]string{
 	SymChannelsDeleteParticipantHistory:                   "channels.deleteParticipantHistory",
 	SymChannelsEditAdmin:                                  "channels.editAdmin",
 	SymChannelsEditBanned:                                 "channels.editBanned",
+	SymChannelsEditChannelNews:                            "channels.editChannelNews",
 	SymChannelsEditLocation:                               "channels.editLocation",
 	SymChannelsEditPhoto:                                  "channels.editPhoto",
 	SymChannelsEditTitle:                                  "channels.editTitle",
@@ -3317,6 +3435,35 @@ var symNames = map[Sym]string{
 	SymExportedNoPaidMessagesToken:                        "exportedNoPaidMessagesToken",
 	SymExportedStoryLink:                                  "exportedStoryLink",
 	SymFactCheck:                                          "factCheck",
+	SymFeedDislikePost:                                    "feed.dislikePost",
+	SymFeedFeedMessages:                                   "feed.feedMessages",
+	SymFeedFeedMessagesNotModified:                        "feed.feedMessagesNotModified",
+	SymFeedForYouFeed:                                     "feed.forYouFeed",
+	SymFeedGetFeed:                                        "feed.getFeed",
+	SymFeedGetForYou:                                      "feed.getForYou",
+	SymFeedGetHiddenChannels:                              "feed.getHiddenChannels",
+	SymFeedGetInterestCategories:                          "feed.getInterestCategories",
+	SymFeedGetSettings:                                    "feed.getSettings",
+	SymFeedGetSponsoredMessages:                           "feed.getSponsoredMessages",
+	SymFeedHiddenChannel:                                  "feed.hiddenChannel",
+	SymFeedHiddenChannels:                                 "feed.hiddenChannels",
+	SymFeedInterestCategories:                             "feed.interestCategories",
+	SymFeedInterestCategoriesNotModified:                  "feed.interestCategoriesNotModified",
+	SymFeedInterestCategory:                               "feed.interestCategory",
+	SymFeedLikePost:                                       "feed.likePost",
+	SymFeedReadFeed:                                       "feed.readFeed",
+	SymFeedSetChannelHidden:                               "feed.setChannelHidden",
+	SymFeedSetExpandedView:                                "feed.setExpandedView",
+	SymFeedSetForYouSettings:                              "feed.setForYouSettings",
+	SymFeedSetInterestCategories:                          "feed.setInterestCategories",
+	SymFeedSetSelectedTab:                                 "feed.setSelectedTab",
+	SymFeedTranslatePosts:                                 "feed.translatePosts",
+	SymFeedItemInterestCategories:                         "feedItemInterestCategories",
+	SymFeedItemMessage:                                    "feedItemMessage",
+	SymFeedItemMessageGroup:                               "feedItemMessageGroup",
+	SymFeedPosition:                                       "feedPosition",
+	SymFeedSettings:                                       "feedSettings",
+	SymFeedSourcesSettings:                                "feedSourcesSettings",
 	SymFileHash:                                           "fileHash",
 	SymFolder:                                             "folder",
 	SymFolderPeer:                                         "folderPeer",
@@ -3417,6 +3564,7 @@ var symNames = map[Sym]string{
 	SymInlineQueryPeerTypeMegagroup:                       "inlineQueryPeerTypeMegagroup",
 	SymInlineQueryPeerTypePM:                              "inlineQueryPeerTypePM",
 	SymInlineQueryPeerTypeSameBotPM:                       "inlineQueryPeerTypeSameBotPM",
+	SymInputAiComposeStyle:                                "inputAiComposeStyle",
 	SymInputAiComposeToneDefault:                          "inputAiComposeToneDefault",
 	SymInputAiComposeToneID:                               "inputAiComposeToneID",
 	SymInputAiComposeToneSingleUse:                        "inputAiComposeToneSingleUse",
@@ -3476,6 +3624,9 @@ var symNames = map[Sym]string{
 	SymInputEncryptedFileEmpty:                            "inputEncryptedFileEmpty",
 	SymInputEncryptedFileLocation:                         "inputEncryptedFileLocation",
 	SymInputEncryptedFileUploaded:                         "inputEncryptedFileUploaded",
+	SymInputFeedEvent:                                     "inputFeedEvent",
+	SymInputFeedPost:                                      "inputFeedPost",
+	SymInputFeedPostText:                                  "inputFeedPostText",
 	SymInputFile:                                          "inputFile",
 	SymInputFileBig:                                       "inputFileBig",
 	SymInputFileLocation:                                  "inputFileLocation",
@@ -3642,6 +3793,9 @@ var symNames = map[Sym]string{
 	SymInputSecureValue:                                   "inputSecureValue",
 	SymInputSendMessageRichMessageDraftAction:             "inputSendMessageRichMessageDraftAction",
 	SymInputShareThemeGift:                                "inputShareThemeGift",
+	SymInputSimBindDiagnosticEvent:                        "inputSimBindDiagnosticEvent",
+	SymInputSimBindDiagnosticSubscription:                 "inputSimBindDiagnosticSubscription",
+	SymInputSimInfo:                                       "inputSimInfo",
 	SymInputSingleMedia:                                   "inputSingleMedia",
 	SymInputStarGiftAuction:                               "inputStarGiftAuction",
 	SymInputStarGiftAuctionSlug:                           "inputStarGiftAuctionSlug",
@@ -3744,6 +3898,7 @@ var symNames = map[Sym]string{
 	SymMessage:                                            "message",
 	SymMessageActionBoostApply:                            "messageActionBoostApply",
 	SymMessageActionBotAllowed:                            "messageActionBotAllowed",
+	SymMessageActionBotInvite:                             "messageActionBotInvite",
 	SymMessageActionChangeCommunity:                       "messageActionChangeCommunity",
 	SymMessageActionChangeCreator:                         "messageActionChangeCreator",
 	SymMessageActionChannelCreate:                         "messageActionChannelCreate",
@@ -3799,6 +3954,7 @@ var symNames = map[Sym]string{
 	SymMessageActionSetChatWallPaper:                      "messageActionSetChatWallPaper",
 	SymMessageActionSetMessagesTTL:                        "messageActionSetMessagesTTL",
 	SymMessageActionStarGift:                              "messageActionStarGift",
+	SymMessageActionStarGiftOnchainOffer:                  "messageActionStarGiftOnchainOffer",
 	SymMessageActionStarGiftPurchaseOffer:                 "messageActionStarGiftPurchaseOffer",
 	SymMessageActionStarGiftPurchaseOfferDeclined:         "messageActionStarGiftPurchaseOfferDeclined",
 	SymMessageActionStarGiftUnique:                        "messageActionStarGiftUnique",
@@ -4075,9 +4231,11 @@ var symNames = map[Sym]string{
 	SymMessagesGetSuggestedDialogFilters:                  "messages.getSuggestedDialogFilters",
 	SymMessagesGetTopReactions:                            "messages.getTopReactions",
 	SymMessagesGetTranscriptionLangs:                      "messages.getTranscriptionLangs",
+	SymMessagesGetTranscriptionModels:                     "messages.getTranscriptionModels",
 	SymMessagesGetUnreadMentions:                          "messages.getUnreadMentions",
 	SymMessagesGetUnreadPollVotes:                         "messages.getUnreadPollVotes",
 	SymMessagesGetUnreadReactions:                         "messages.getUnreadReactions",
+	SymMessagesGetVoipModels:                              "messages.getVoipModels",
 	SymMessagesGetWebPage:                                 "messages.getWebPage",
 	SymMessagesGetWebPagePreview:                          "messages.getWebPagePreview",
 	SymMessagesGetWidgetPublicData:                        "messages.getWidgetPublicData",
@@ -4091,6 +4249,7 @@ var symNames = map[Sym]string{
 	SymMessagesInactiveChats:                              "messages.inactiveChats",
 	SymMessagesInitHistoryImport:                          "messages.initHistoryImport",
 	SymMessagesInstallStickerSet:                          "messages.installStickerSet",
+	SymMessagesInviteUsersToBot:                           "messages.inviteUsersToBot",
 	SymMessagesInvitedUsers:                               "messages.invitedUsers",
 	SymMessagesMarkDialogUnread:                           "messages.markDialogUnread",
 	SymMessagesMessageEditData:                            "messages.messageEditData",
@@ -4130,8 +4289,10 @@ var symNames = map[Sym]string{
 	SymMessagesReorderStickerSets:                         "messages.reorderStickerSets",
 	SymMessagesReport:                                     "messages.report",
 	SymMessagesReportEncryptedSpam:                        "messages.reportEncryptedSpam",
+	SymMessagesReportFeedEvents:                           "messages.reportFeedEvents",
 	SymMessagesReportMessagesDelivery:                     "messages.reportMessagesDelivery",
 	SymMessagesReportMusicListen:                          "messages.reportMusicListen",
+	SymMessagesReportNotSpam:                              "messages.reportNotSpam",
 	SymMessagesReportReaction:                             "messages.reportReaction",
 	SymMessagesReportReadMetrics:                          "messages.reportReadMetrics",
 	SymMessagesReportSpam:                                 "messages.reportSpam",
@@ -4326,12 +4487,16 @@ var symNames = map[Sym]string{
 	SymPaymentFormMethod:                               "paymentFormMethod",
 	SymPaymentRequestedInfo:                            "paymentRequestedInfo",
 	SymPaymentSavedCredentialsCard:                     "paymentSavedCredentialsCard",
+	SymPaymentsAcceptStarGiftOnchainOffer:              "payments.acceptStarGiftOnchainOffer",
 	SymPaymentsApplyGiftCode:                           "payments.applyGiftCode",
 	SymPaymentsAssignAppStoreTransaction:               "payments.assignAppStoreTransaction",
 	SymPaymentsAssignPlayMarketTransaction:             "payments.assignPlayMarketTransaction",
 	SymPaymentsBankCardData:                            "payments.bankCardData",
 	SymPaymentsBotCancelStarsSubscription:              "payments.botCancelStarsSubscription",
+	SymPaymentsBuyStarGiftOnchain:                      "payments.buyStarGiftOnchain",
 	SymPaymentsCanPurchaseStore:                        "payments.canPurchaseStore",
+	SymPaymentsCancelStarGiftOnchainOffer:              "payments.cancelStarGiftOnchainOffer",
+	SymPaymentsCancelStarGiftOnchainSale:               "payments.cancelStarGiftOnchainSale",
 	SymPaymentsChangeStarsSubscription:                 "payments.changeStarsSubscription",
 	SymPaymentsCheckCanSendGift:                        "payments.checkCanSendGift",
 	SymPaymentsCheckCanSendGiftResultFail:              "payments.checkCanSendGiftResultFail",
@@ -4346,6 +4511,7 @@ var symNames = map[Sym]string{
 	SymPaymentsCreateOnrampSession:                     "payments.createOnrampSession",
 	SymPaymentsCreateStarGiftCollection:                "payments.createStarGiftCollection",
 	SymPaymentsCurrencyRates:                           "payments.currencyRates",
+	SymPaymentsDeclineStarGiftOnchainOffer:             "payments.declineStarGiftOnchainOffer",
 	SymPaymentsDeleteStarGift:                          "payments.deleteStarGift",
 	SymPaymentsDeleteStarGiftCollection:                "payments.deleteStarGiftCollection",
 	SymPaymentsDepositStarGift:                         "payments.depositStarGift",
@@ -4369,6 +4535,7 @@ var symNames = map[Sym]string{
 	SymPaymentsGetPaymentReceipt:                       "payments.getPaymentReceipt",
 	SymPaymentsGetPremiumGiftCodeOptions:               "payments.getPremiumGiftCodeOptions",
 	SymPaymentsGetResaleStarGifts:                      "payments.getResaleStarGifts",
+	SymPaymentsGetResaleStarGiftsMerged:                "payments.getResaleStarGiftsMerged",
 	SymPaymentsGetSavedInfo:                            "payments.getSavedInfo",
 	SymPaymentsGetSavedStarGift:                        "payments.getSavedStarGift",
 	SymPaymentsGetSavedStarGifts:                       "payments.getSavedStarGifts",
@@ -4379,6 +4546,7 @@ var symNames = map[Sym]string{
 	SymPaymentsGetStarGiftUpgradeAttributes:            "payments.getStarGiftUpgradeAttributes",
 	SymPaymentsGetStarGiftUpgradePreview:               "payments.getStarGiftUpgradePreview",
 	SymPaymentsGetStarGiftWithdrawalURL:                "payments.getStarGiftWithdrawalUrl",
+	SymPaymentsGetStarGiftWithdrawalURLLegacy:          "payments.getStarGiftWithdrawalUrlLegacy",
 	SymPaymentsGetStarGifts:                            "payments.getStarGifts",
 	SymPaymentsGetStarsGiftOptions:                     "payments.getStarsGiftOptions",
 	SymPaymentsGetStarsGiveawayOptions:                 "payments.getStarsGiveawayOptions",
@@ -4412,6 +4580,7 @@ var symNames = map[Sym]string{
 	SymPaymentsSavedStarGifts:                          "payments.savedStarGifts",
 	SymPaymentsSendPaymentForm:                         "payments.sendPaymentForm",
 	SymPaymentsSendStarGiftOffer:                       "payments.sendStarGiftOffer",
+	SymPaymentsSendStarGiftOnchainOffer:                "payments.sendStarGiftOnchainOffer",
 	SymPaymentsSendStarsForm:                           "payments.sendStarsForm",
 	SymPaymentsStarGiftActiveAuctions:                  "payments.starGiftActiveAuctions",
 	SymPaymentsStarGiftActiveAuctionsNotModified:       "payments.starGiftActiveAuctionsNotModified",
@@ -4420,6 +4589,11 @@ var symNames = map[Sym]string{
 	SymPaymentsStarGiftCollections:                     "payments.starGiftCollections",
 	SymPaymentsStarGiftCollectionsNotModified:          "payments.starGiftCollectionsNotModified",
 	SymPaymentsStarGiftDepositPayload:                  "payments.starGiftDepositPayload",
+	SymPaymentsStarGiftOnchainFixedSalePayload:         "payments.starGiftOnchainFixedSalePayload",
+	SymPaymentsStarGiftOnchainOfferTx:                  "payments.starGiftOnchainOfferTx",
+	SymPaymentsStarGiftOnchainOfferTxInitState:         "payments.starGiftOnchainOfferTxInitState",
+	SymPaymentsStarGiftOnchainOfferTxMessage:           "payments.starGiftOnchainOfferTxMessage",
+	SymPaymentsStarGiftOnchainSalePayload:              "payments.starGiftOnchainSalePayload",
 	SymPaymentsStarGiftUpgradeAttributes:               "payments.starGiftUpgradeAttributes",
 	SymPaymentsStarGiftUpgradePreview:                  "payments.starGiftUpgradePreview",
 	SymPaymentsStarGiftWithdrawalURL:                   "payments.starGiftWithdrawalUrl",
@@ -4436,11 +4610,13 @@ var symNames = map[Sym]string{
 	SymPaymentsUniqueStarGift:                          "payments.uniqueStarGift",
 	SymPaymentsUniqueStarGiftValueInfo:                 "payments.uniqueStarGiftValueInfo",
 	SymPaymentsUpdateStarGiftCollection:                "payments.updateStarGiftCollection",
+	SymPaymentsUpdateStarGiftOnchainPrice:              "payments.updateStarGiftOnchainPrice",
 	SymPaymentsUpdateStarGiftPrice:                     "payments.updateStarGiftPrice",
 	SymPaymentsUpgradeStarGift:                         "payments.upgradeStarGift",
 	SymPaymentsValidateRequestedInfo:                   "payments.validateRequestedInfo",
 	SymPaymentsValidatedRequestedInfo:                  "payments.validatedRequestedInfo",
 	SymPaymentsWithdrawStarGift:                        "payments.withdrawStarGift",
+	SymPaymentsWithdrawStarsRevenueToWallet:            "payments.withdrawStarsRevenueToWallet",
 	SymPeerBlocked:                                     "peerBlocked",
 	SymPeerChannel:                                     "peerChannel",
 	SymPeerChat:                                        "peerChat",
@@ -4931,6 +5107,7 @@ var symNames = map[Sym]string{
 	SymTopPeerCategoryGroups:                           "topPeerCategoryGroups",
 	SymTopPeerCategoryPeers:                            "topPeerCategoryPeers",
 	SymTopPeerCategoryPhoneCalls:                       "topPeerCategoryPhoneCalls",
+	SymTranscriptionModel:                              "transcriptionModel",
 	SymTrue:                                            "true",
 	SymUpdateAiComposeTones:                            "updateAiComposeTones",
 	SymUpdateAttachMenuBots:                            "updateAttachMenuBots",
@@ -4950,6 +5127,9 @@ var symNames = map[Sym]string{
 	SymUpdateBotMessageReactions:                       "updateBotMessageReactions",
 	SymUpdateBotNewBusinessMessage:                     "updateBotNewBusinessMessage",
 	SymUpdateBotPrecheckoutQuery:                       "updateBotPrecheckoutQuery",
+	SymUpdateBotProfileWidget:                          "updateBotProfileWidget",
+	SymUpdateBotProfileWidgetData:                      "updateBotProfileWidgetData",
+	SymUpdateBotProfileWidgetQuery:                     "updateBotProfileWidgetQuery",
 	SymUpdateBotPurchasedPaidMedia:                     "updateBotPurchasedPaidMedia",
 	SymUpdateBotShippingQuery:                          "updateBotShippingQuery",
 	SymUpdateBotStarsSubscription:                      "updateBotStarsSubscription",
@@ -5005,6 +5185,7 @@ var symNames = map[Sym]string{
 	SymUpdateEphemeralBotCallbackQuery:                 "updateEphemeralBotCallbackQuery",
 	SymUpdateFavedStickers:                             "updateFavedStickers",
 	SymUpdateFolderPeers:                               "updateFolderPeers",
+	SymUpdateForYouSettings:                            "updateForYouSettings",
 	SymUpdateGeoLiveViewed:                             "updateGeoLiveViewed",
 	SymUpdateGroupCall:                                 "updateGroupCall",
 	SymUpdateGroupCallChainBlocks:                      "updateGroupCallChainBlocks",
@@ -5063,6 +5244,7 @@ var symNames = map[Sym]string{
 	SymUpdateReadChannelOutbox:                         "updateReadChannelOutbox",
 	SymUpdateReadFeaturedEmojiStickers:                 "updateReadFeaturedEmojiStickers",
 	SymUpdateReadFeaturedStickers:                      "updateReadFeaturedStickers",
+	SymUpdateReadFeed:                                  "updateReadFeed",
 	SymUpdateReadHistoryInbox:                          "updateReadHistoryInbox",
 	SymUpdateReadHistoryOutbox:                         "updateReadHistoryOutbox",
 	SymUpdateReadMessagesContents:                      "updateReadMessagesContents",
@@ -5084,6 +5266,7 @@ var symNames = map[Sym]string{
 	SymUpdateShortChatMessage:                          "updateShortChatMessage",
 	SymUpdateShortMessage:                              "updateShortMessage",
 	SymUpdateShortSentMessage:                          "updateShortSentMessage",
+	SymUpdateSimBindState:                              "updateSimBindState",
 	SymUpdateSMSJob:                                    "updateSmsJob",
 	SymUpdateStarGiftAuctionState:                      "updateStarGiftAuctionState",
 	SymUpdateStarGiftAuctionUserState:                  "updateStarGiftAuctionUserState",
@@ -5170,6 +5353,7 @@ var symNames = map[Sym]string{
 	SymVideoSize:                                       "videoSize",
 	SymVideoSizeEmojiMarkup:                            "videoSizeEmojiMarkup",
 	SymVideoSizeStickerMarkup:                          "videoSizeStickerMarkup",
+	SymVoipModel:                                       "voipModel",
 	SymWallPaper:                                       "wallPaper",
 	SymWallPaperNoFile:                                 "wallPaperNoFile",
 	SymWallPaperSettings:                               "wallPaperSettings",
@@ -5186,6 +5370,7 @@ var symNames = map[Sym]string{
 	SymWalletGetGaslessInfo:                            "wallet.getGaslessInfo",
 	SymWalletGetNfts:                                   "wallet.getNfts",
 	SymWalletGetProofChallenge:                         "wallet.getProofChallenge",
+	SymWalletGetStakingInfo:                            "wallet.getStakingInfo",
 	SymWalletGetState:                                  "wallet.getState",
 	SymWalletGetTransactions:                           "wallet.getTransactions",
 	SymWalletGetTransactionsByIDs:                      "wallet.getTransactionsByIDs",
@@ -5200,6 +5385,7 @@ var symNames = map[Sym]string{
 	SymWalletSecretPhraseParts:                         "wallet.secretPhraseParts",
 	SymWalletSendTransfer:                              "wallet.sendTransfer",
 	SymWalletSetCardStickers:                           "wallet.setCardStickers",
+	SymWalletStake:                                     "wallet.stake",
 	SymWalletTonConnectChallenge:                       "wallet.tonConnectChallenge",
 	SymWalletTonConnectClaimRequest:                    "wallet.tonConnectClaimRequest",
 	SymWalletTonConnectCloseSession:                    "wallet.tonConnectCloseSession",
@@ -5213,14 +5399,30 @@ var symNames = map[Sym]string{
 	SymWalletTonConnectSubmitConnectResult:             "wallet.tonConnectSubmitConnectResult",
 	SymWalletTonConnectSubmitResponse:                  "wallet.tonConnectSubmitResponse",
 	SymWalletTransactions:                              "wallet.transactions",
+	SymWalletUnstake:                                   "wallet.unstake",
 	SymWalletUserAddresses:                             "wallet.userAddresses",
+	SymWalletOnchainGiftActionBuy:                      "walletOnchainGiftActionBuy",
+	SymWalletOnchainGiftActionChangePrice:              "walletOnchainGiftActionChangePrice",
+	SymWalletOnchainGiftActionDelist:                   "walletOnchainGiftActionDelist",
+	SymWalletOnchainGiftActionOfferAccept:              "walletOnchainGiftActionOfferAccept",
+	SymWalletOnchainGiftActionOfferCancel:              "walletOnchainGiftActionOfferCancel",
+	SymWalletOnchainGiftActionOfferCreate:              "walletOnchainGiftActionOfferCreate",
+	SymWalletOnchainGiftActionOfferDecline:             "walletOnchainGiftActionOfferDecline",
+	SymWalletOnchainGiftActionOfferExpire:              "walletOnchainGiftActionOfferExpire",
 	SymWalletOwnershipProof:                            "walletOwnershipProof",
+	SymWalletStakingActionDeposit:                      "walletStakingActionDeposit",
+	SymWalletStakingActionWithdraw:                     "walletStakingActionWithdraw",
+	SymWalletStakingActionWithdrawPending:              "walletStakingActionWithdrawPending",
+	SymWalletStakingInfo:                               "walletStakingInfo",
+	SymWalletStakingPrepared:                           "walletStakingPrepared",
 	SymWalletState:                                     "walletState",
 	SymWalletStateEmpty:                                "walletStateEmpty",
 	SymWalletTransaction:                               "walletTransaction",
 	SymWalletTransactionPeerAddress:                    "walletTransactionPeerAddress",
 	SymWalletTransactionPeerChannel:                    "walletTransactionPeerChannel",
+	SymWalletTransactionPeerOnchainGift:                "walletTransactionPeerOnchainGift",
 	SymWalletTransactionPeerOnramp:                     "walletTransactionPeerOnramp",
+	SymWalletTransactionPeerStaking:                    "walletTransactionPeerStaking",
 	SymWalletTransactionPeerTelegramGift:               "walletTransactionPeerTelegramGift",
 	SymWalletTransactionPeerUnsupported:                "walletTransactionPeerUnsupported",
 	SymWalletTransactionPeerUser:                       "walletTransactionPeerUser",

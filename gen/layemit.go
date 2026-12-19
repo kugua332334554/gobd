@@ -3,6 +3,7 @@ package gen
 import (
 	"bytes"
 	"fmt"
+	"go/format"
 	"sort"
 	"strings"
 )
@@ -29,8 +30,16 @@ type LayGen struct {
 	skipIdx  map[string]int
 	skipDone map[string]bool
 
-	scanCanon  map[Sym][]scanField
-	scanLayers map[Layer]map[Sym][]scanField
+	wrapErr error
+
+	scanCanon       map[Sym][]scanField
+	scanLayers      map[Layer]map[Sym][]scanField
+	scanNamesCanon  map[Sym][]string
+	scanNamesLayers map[Layer]map[Sym][]string
+
+	// Formatted makes Write/Measure count gofmt-formatted source, matching
+	// files written by the CLI default (-format=true).
+	Formatted bool
 
 	outBytes int
 	outLines int
@@ -134,7 +143,22 @@ func imports(pairs ...string) string {
 }
 
 // Write emits all generated files.
+type discardFS struct{}
+
+func (discardFS) WriteFile(name string, content []byte) error { return nil }
+
+// Measure renders all generated files in memory to populate source-size
+// statistics (used by the standalone execution-plan audit).
+func (l *LayGen) Measure(pkg string) error {
+	l.outBytes = 0
+	l.outLines = 0
+	return l.Write(discardFS{}, pkg)
+}
+
 func (l *LayGen) Write(fs FileSystem, pkg string) error {
+	l.outBytes = 0
+	l.outLines = 0
+	l.wrapErr = nil
 	if err := l.Validate(); err != nil {
 		return err
 	}
@@ -157,10 +181,22 @@ func (l *LayGen) Write(fs FileSystem, pkg string) error {
 		{"lx_scan_gen.go", func() []byte { return l.scanFile(pkg) }},
 		{"lx_wrap_gen.go", func() []byte { return l.wrapFile(pkg) }},
 		{"lx_res_gen.go", func() []byte { return l.resFile(pkg) }},
+		{"lx_resultplan_gen.go", func() []byte { return l.resultPlanFile(pkg) }},
 		{"lx_priv_gen.go", func() []byte { return l.privFile(pkg) }},
+		{"lx_update_gen.go", func() []byte { return l.updateFile(pkg) }},
 	}
 	for _, f := range files {
 		data := f.fn()
+		if l.wrapErr != nil {
+			return l.wrapErr
+		}
+		if l.Formatted {
+			buf, err := format.Source(data)
+			if err != nil {
+				return fmt.Errorf("layers: format %s: %w", f.name, err)
+			}
+			data = buf
+		}
 		if err := fs.WriteFile(f.name, data); err != nil {
 			return err
 		}
@@ -190,7 +226,8 @@ func (l *LayGen) OverBudget() error {
 // Stat returns generated size.
 func (l *LayGen) Stat() (nBytes, nLines int) { return l.outBytes, l.outLines }
 
-// Validate checks decisions cover all hooks.
+// Validate checks decisions cover all hooks, policy obligations and private
+// overlay metadata.
 func (l *LayGen) Validate() error {
 	for _, spec := range l.U.Layers {
 		r := l.reports[spec.Meta.N]
@@ -200,7 +237,22 @@ func (l *LayGen) Validate() error {
 		}
 		return fmt.Errorf("layer %d: %d undecided hooks: %v", spec.Meta.N, len(hooks), hooks)
 	}
-	return nil
+	if err := l.ValidatePolicy(); err != nil {
+		return err
+	}
+	for _, it := range l.U.Priv.Named() {
+		if it.Canonical != "" {
+			if _, ok := l.U.CanIdx.Get(it.Canonical); !ok {
+				return fmt.Errorf("priv %s: unknown canonical method %q", it.Name, it.Canonical)
+			}
+		}
+		for _, f := range it.Fields {
+			if !validPrivConverter(f.Convert) {
+				return fmt.Errorf("priv %s: unknown converter %q", it.Name, f.Convert)
+			}
+		}
+	}
+	return l.validatePrivOverlays()
 }
 
 // defFile emits layer constants.

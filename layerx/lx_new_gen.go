@@ -50,6 +50,10 @@ func newSym(s Sym) bin.Object {
 		return new(tg.AccountConfirmPasswordEmailRequest)
 	case SymAccountConfirmPhone:
 		return new(tg.AccountConfirmPhoneRequest)
+	case SymAccountConfirmSimBind:
+		return new(tg.AccountConfirmSimBindRequest)
+	case SymAccountConfirmSimBindOutbound:
+		return new(tg.AccountConfirmSimBindOutboundRequest)
 	case SymAccountConnectedBots:
 		return new(tg.AccountConnectedBots)
 	case SymAccountContentSettings:
@@ -152,6 +156,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.AccountGetSavedRingtonesRequest)
 	case SymAccountGetSecureValue:
 		return new(tg.AccountGetSecureValueRequest)
+	case SymAccountGetSimBindState:
+		return new(tg.AccountGetSimBindStateRequest)
 	case SymAccountGetTheme:
 		return new(tg.AccountGetThemeRequest)
 	case SymAccountGetThemes:
@@ -202,6 +208,14 @@ func newSym(s Sym) bin.Object {
 		return new(tg.AccountReportPeerRequest)
 	case SymAccountReportProfilePhoto:
 		return new(tg.AccountReportProfilePhotoRequest)
+	case SymAccountReportSimBindDiagnostics:
+		return new(tg.AccountReportSimBindDiagnosticsRequest)
+	case SymAccountReportSimState:
+		return new(tg.AccountReportSimStateRequest)
+	case SymAccountRequestSimBind:
+		return new(tg.AccountRequestSimBindRequest)
+	case SymAccountRequestSimBindOutbound:
+		return new(tg.AccountRequestSimBindOutboundRequest)
 	case SymAccountResendPasswordEmail:
 		return new(tg.AccountResendPasswordEmailRequest)
 	case SymAccountResetAuthorization:
@@ -278,6 +292,10 @@ func newSym(s Sym) bin.Object {
 		return new(tg.AccountSetPrivacyRequest)
 	case SymAccountSetReactionsNotifySettings:
 		return new(tg.AccountSetReactionsNotifySettingsRequest)
+	case SymAccountSimBindChallenge:
+		return new(tg.AccountSimBindChallenge)
+	case SymAccountSimBindState:
+		return new(tg.AccountSimBindState)
 	case SymAccountTakeout:
 		return new(tg.AccountTakeout)
 	case SymAccountThemes:
@@ -374,6 +392,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.AicomposeGetTonesRequest)
 	case SymAicomposeSaveTone:
 		return new(tg.AicomposeSaveToneRequest)
+	case SymAicomposeSetChatStyle:
+		return new(tg.AicomposeSetChatStyleRequest)
 	case SymAicomposeTones:
 		return new(tg.AicomposeTones)
 	case SymAicomposeTonesNotModified:
@@ -610,6 +630,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.BotMenuButtonDefault)
 	case SymBotPreviewMedia:
 		return new(tg.BotPreviewMedia)
+	case SymBotProfileWidget:
+		return new(tg.BotProfileWidget)
 	case SymBotVerification:
 		return new(tg.BotVerification)
 	case SymBotVerifierSettings:
@@ -640,6 +662,10 @@ func newSym(s Sym) bin.Object {
 		return new(tg.BotsEditAccessSettingsRequest)
 	case SymBotsEditPreviewMedia:
 		return new(tg.BotsEditPreviewMediaRequest)
+	case SymBotsEditProfileWidgetChatData:
+		return new(tg.BotsEditProfileWidgetChatDataRequest)
+	case SymBotsEditProfileWidgetData:
+		return new(tg.BotsEditProfileWidgetDataRequest)
 	case SymBotsExportBotToken:
 		return new(tg.BotsExportBotTokenRequest)
 	case SymBotsExportedBotToken:
@@ -662,6 +688,10 @@ func newSym(s Sym) bin.Object {
 		return new(tg.BotsGetPreviewInfoRequest)
 	case SymBotsGetPreviewMedias:
 		return new(tg.BotsGetPreviewMediasRequest)
+	case SymBotsGetProfileWidgetPublicData:
+		return new(tg.BotsGetProfileWidgetPublicDataRequest)
+	case SymBotsGetProfileWidgetQueryAnswer:
+		return new(tg.BotsGetProfileWidgetQueryAnswerRequest)
 	case SymBotsGetRequestedWebViewButton:
 		return new(tg.BotsGetRequestedWebViewButtonRequest)
 	case SymBotsInvokeWebViewCustomMethod:
@@ -694,6 +724,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.BotsSetBotInfoRequest)
 	case SymBotsSetBotMenuButton:
 		return new(tg.BotsSetBotMenuButtonRequest)
+	case SymBotsSetBotSettings:
+		return new(tg.BotsSetBotSettingsRequest)
 	case SymBotsSetCustomVerification:
 		return new(tg.BotsSetCustomVerificationRequest)
 	case SymBotsSetJoinChatResults:
@@ -930,6 +962,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.ChannelsEditAdminRequest)
 	case SymChannelsEditBanned:
 		return new(tg.ChannelsEditBannedRequest)
+	case SymChannelsEditChannelNews:
+		return new(tg.ChannelsEditChannelNewsRequest)
 	case SymChannelsEditLocation:
 		return new(tg.ChannelsEditLocationRequest)
 	case SymChannelsEditPhoto:
@@ -1396,6 +1430,64 @@ func newSym(s Sym) bin.Object {
 		return new(tg.ExportedStoryLink)
 	case SymFactCheck:
 		return new(tg.FactCheck)
+	case SymFeedDislikePost:
+		return new(tg.FeedDislikePostRequest)
+	case SymFeedFeedMessages:
+		return new(tg.FeedFeedMessages)
+	case SymFeedFeedMessagesNotModified:
+		return new(tg.FeedFeedMessagesNotModified)
+	case SymFeedForYouFeed:
+		return new(tg.FeedForYouFeed)
+	case SymFeedGetFeed:
+		return new(tg.FeedGetFeedRequest)
+	case SymFeedGetForYou:
+		return new(tg.FeedGetForYouRequest)
+	case SymFeedGetHiddenChannels:
+		return new(tg.FeedGetHiddenChannelsRequest)
+	case SymFeedGetInterestCategories:
+		return new(tg.FeedGetInterestCategoriesRequest)
+	case SymFeedGetSettings:
+		return new(tg.FeedGetSettingsRequest)
+	case SymFeedGetSponsoredMessages:
+		return new(tg.FeedGetSponsoredMessagesRequest)
+	case SymFeedHiddenChannel:
+		return new(tg.FeedHiddenChannel)
+	case SymFeedHiddenChannels:
+		return new(tg.FeedHiddenChannels)
+	case SymFeedInterestCategories:
+		return new(tg.FeedInterestCategories)
+	case SymFeedInterestCategoriesNotModified:
+		return new(tg.FeedInterestCategoriesNotModified)
+	case SymFeedInterestCategory:
+		return new(tg.FeedInterestCategory)
+	case SymFeedLikePost:
+		return new(tg.FeedLikePostRequest)
+	case SymFeedReadFeed:
+		return new(tg.FeedReadFeedRequest)
+	case SymFeedSetChannelHidden:
+		return new(tg.FeedSetChannelHiddenRequest)
+	case SymFeedSetExpandedView:
+		return new(tg.FeedSetExpandedViewRequest)
+	case SymFeedSetForYouSettings:
+		return new(tg.FeedSetForYouSettingsRequest)
+	case SymFeedSetInterestCategories:
+		return new(tg.FeedSetInterestCategoriesRequest)
+	case SymFeedSetSelectedTab:
+		return new(tg.FeedSetSelectedTabRequest)
+	case SymFeedTranslatePosts:
+		return new(tg.FeedTranslatePostsRequest)
+	case SymFeedItemInterestCategories:
+		return new(tg.FeedItemInterestCategories)
+	case SymFeedItemMessage:
+		return new(tg.FeedItemMessage)
+	case SymFeedItemMessageGroup:
+		return new(tg.FeedItemMessageGroup)
+	case SymFeedPosition:
+		return new(tg.FeedPosition)
+	case SymFeedSettings:
+		return new(tg.FeedSettings)
+	case SymFeedSourcesSettings:
+		return new(tg.FeedSourcesSettings)
 	case SymFileHash:
 		return new(tg.FileHash)
 	case SymFolder:
@@ -1596,6 +1688,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.InlineQueryPeerTypePM)
 	case SymInlineQueryPeerTypeSameBotPM:
 		return new(tg.InlineQueryPeerTypeSameBotPM)
+	case SymInputAiComposeStyle:
+		return new(tg.InputAiComposeStyle)
 	case SymInputAiComposeToneDefault:
 		return new(tg.InputAiComposeToneDefault)
 	case SymInputAiComposeToneID:
@@ -1714,6 +1808,12 @@ func newSym(s Sym) bin.Object {
 		return new(tg.InputEncryptedFileLocation)
 	case SymInputEncryptedFileUploaded:
 		return new(tg.InputEncryptedFileUploaded)
+	case SymInputFeedEvent:
+		return new(tg.InputFeedEvent)
+	case SymInputFeedPost:
+		return new(tg.InputFeedPost)
+	case SymInputFeedPostText:
+		return new(tg.InputFeedPostText)
 	case SymInputFile:
 		return new(tg.InputFile)
 	case SymInputFileBig:
@@ -2046,6 +2146,12 @@ func newSym(s Sym) bin.Object {
 		return new(tg.InputSendMessageRichMessageDraftAction)
 	case SymInputShareThemeGift:
 		return new(tg.InputShareThemeGift)
+	case SymInputSimBindDiagnosticEvent:
+		return new(tg.InputSimBindDiagnosticEvent)
+	case SymInputSimBindDiagnosticSubscription:
+		return new(tg.InputSimBindDiagnosticSubscription)
+	case SymInputSimInfo:
+		return new(tg.InputSimInfo)
 	case SymInputSingleMedia:
 		return new(tg.InputSingleMedia)
 	case SymInputStarGiftAuction:
@@ -2250,6 +2356,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.MessageActionBoostApply)
 	case SymMessageActionBotAllowed:
 		return new(tg.MessageActionBotAllowed)
+	case SymMessageActionBotInvite:
+		return new(tg.MessageActionBotInvite)
 	case SymMessageActionChangeCommunity:
 		return new(tg.MessageActionChangeCommunity)
 	case SymMessageActionChangeCreator:
@@ -2360,6 +2468,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.MessageActionSetMessagesTTL)
 	case SymMessageActionStarGift:
 		return new(tg.MessageActionStarGift)
+	case SymMessageActionStarGiftOnchainOffer:
+		return new(tg.MessageActionStarGiftOnchainOffer)
 	case SymMessageActionStarGiftPurchaseOffer:
 		return new(tg.MessageActionStarGiftPurchaseOffer)
 	case SymMessageActionStarGiftPurchaseOfferDeclined:
@@ -2912,12 +3022,16 @@ func newSym(s Sym) bin.Object {
 		return new(tg.MessagesGetTopReactionsRequest)
 	case SymMessagesGetTranscriptionLangs:
 		return new(tg.MessagesGetTranscriptionLangsRequest)
+	case SymMessagesGetTranscriptionModels:
+		return new(tg.MessagesGetTranscriptionModelsRequest)
 	case SymMessagesGetUnreadMentions:
 		return new(tg.MessagesGetUnreadMentionsRequest)
 	case SymMessagesGetUnreadPollVotes:
 		return new(tg.MessagesGetUnreadPollVotesRequest)
 	case SymMessagesGetUnreadReactions:
 		return new(tg.MessagesGetUnreadReactionsRequest)
+	case SymMessagesGetVoipModels:
+		return new(tg.MessagesGetVoipModelsRequest)
 	case SymMessagesGetWebPage:
 		return new(tg.MessagesGetWebPageRequest)
 	case SymMessagesGetWebPagePreview:
@@ -2944,6 +3058,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.MessagesInitHistoryImportRequest)
 	case SymMessagesInstallStickerSet:
 		return new(tg.MessagesInstallStickerSetRequest)
+	case SymMessagesInviteUsersToBot:
+		return new(tg.MessagesInviteUsersToBotRequest)
 	case SymMessagesInvitedUsers:
 		return new(tg.MessagesInvitedUsers)
 	case SymMessagesMarkDialogUnread:
@@ -3022,10 +3138,14 @@ func newSym(s Sym) bin.Object {
 		return new(tg.MessagesReportRequest)
 	case SymMessagesReportEncryptedSpam:
 		return new(tg.MessagesReportEncryptedSpamRequest)
+	case SymMessagesReportFeedEvents:
+		return new(tg.MessagesReportFeedEventsRequest)
 	case SymMessagesReportMessagesDelivery:
 		return new(tg.MessagesReportMessagesDeliveryRequest)
 	case SymMessagesReportMusicListen:
 		return new(tg.MessagesReportMusicListenRequest)
+	case SymMessagesReportNotSpam:
+		return new(tg.MessagesReportNotSpamRequest)
 	case SymMessagesReportReaction:
 		return new(tg.MessagesReportReactionRequest)
 	case SymMessagesReportReadMetrics:
@@ -3414,6 +3534,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentRequestedInfo)
 	case SymPaymentSavedCredentialsCard:
 		return new(tg.PaymentSavedCredentialsCard)
+	case SymPaymentsAcceptStarGiftOnchainOffer:
+		return new(tg.PaymentsAcceptStarGiftOnchainOfferRequest)
 	case SymPaymentsApplyGiftCode:
 		return new(tg.PaymentsApplyGiftCodeRequest)
 	case SymPaymentsAssignAppStoreTransaction:
@@ -3424,8 +3546,14 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsBankCardData)
 	case SymPaymentsBotCancelStarsSubscription:
 		return new(tg.PaymentsBotCancelStarsSubscriptionRequest)
+	case SymPaymentsBuyStarGiftOnchain:
+		return new(tg.PaymentsBuyStarGiftOnchainRequest)
 	case SymPaymentsCanPurchaseStore:
 		return new(tg.PaymentsCanPurchaseStoreRequest)
+	case SymPaymentsCancelStarGiftOnchainOffer:
+		return new(tg.PaymentsCancelStarGiftOnchainOfferRequest)
+	case SymPaymentsCancelStarGiftOnchainSale:
+		return new(tg.PaymentsCancelStarGiftOnchainSaleRequest)
 	case SymPaymentsChangeStarsSubscription:
 		return new(tg.PaymentsChangeStarsSubscriptionRequest)
 	case SymPaymentsCheckCanSendGift:
@@ -3454,6 +3582,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsCreateStarGiftCollectionRequest)
 	case SymPaymentsCurrencyRates:
 		return new(tg.PaymentsCurrencyRates)
+	case SymPaymentsDeclineStarGiftOnchainOffer:
+		return new(tg.PaymentsDeclineStarGiftOnchainOfferRequest)
 	case SymPaymentsDeleteStarGift:
 		return new(tg.PaymentsDeleteStarGiftRequest)
 	case SymPaymentsDeleteStarGiftCollection:
@@ -3500,6 +3630,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsGetPremiumGiftCodeOptionsRequest)
 	case SymPaymentsGetResaleStarGifts:
 		return new(tg.PaymentsGetResaleStarGiftsRequest)
+	case SymPaymentsGetResaleStarGiftsMerged:
+		return new(tg.PaymentsGetResaleStarGiftsMergedRequest)
 	case SymPaymentsGetSavedInfo:
 		return new(tg.PaymentsGetSavedInfoRequest)
 	case SymPaymentsGetSavedStarGift:
@@ -3520,6 +3652,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsGetStarGiftUpgradePreviewRequest)
 	case SymPaymentsGetStarGiftWithdrawalURL:
 		return new(tg.PaymentsGetStarGiftWithdrawalURLRequest)
+	case SymPaymentsGetStarGiftWithdrawalURLLegacy:
+		return new(tg.PaymentsGetStarGiftWithdrawalURLLegacyRequest)
 	case SymPaymentsGetStarGifts:
 		return new(tg.PaymentsGetStarGiftsRequest)
 	case SymPaymentsGetStarsGiftOptions:
@@ -3586,6 +3720,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsSendPaymentFormRequest)
 	case SymPaymentsSendStarGiftOffer:
 		return new(tg.PaymentsSendStarGiftOfferRequest)
+	case SymPaymentsSendStarGiftOnchainOffer:
+		return new(tg.PaymentsSendStarGiftOnchainOfferRequest)
 	case SymPaymentsSendStarsForm:
 		return new(tg.PaymentsSendStarsFormRequest)
 	case SymPaymentsStarGiftActiveAuctions:
@@ -3602,6 +3738,16 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsStarGiftCollectionsNotModified)
 	case SymPaymentsStarGiftDepositPayload:
 		return new(tg.PaymentsStarGiftDepositPayload)
+	case SymPaymentsStarGiftOnchainFixedSalePayload:
+		return new(tg.PaymentsStarGiftOnchainFixedSalePayload)
+	case SymPaymentsStarGiftOnchainOfferTx:
+		return new(tg.PaymentsStarGiftOnchainOfferTx)
+	case SymPaymentsStarGiftOnchainOfferTxInitState:
+		return new(tg.PaymentsStarGiftOnchainOfferTxInitState)
+	case SymPaymentsStarGiftOnchainOfferTxMessage:
+		return new(tg.PaymentsStarGiftOnchainOfferTxMessage)
+	case SymPaymentsStarGiftOnchainSalePayload:
+		return new(tg.PaymentsStarGiftOnchainSalePayload)
 	case SymPaymentsStarGiftUpgradeAttributes:
 		return new(tg.PaymentsStarGiftUpgradeAttributes)
 	case SymPaymentsStarGiftUpgradePreview:
@@ -3634,6 +3780,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsUniqueStarGiftValueInfo)
 	case SymPaymentsUpdateStarGiftCollection:
 		return new(tg.PaymentsUpdateStarGiftCollectionRequest)
+	case SymPaymentsUpdateStarGiftOnchainPrice:
+		return new(tg.PaymentsUpdateStarGiftOnchainPriceRequest)
 	case SymPaymentsUpdateStarGiftPrice:
 		return new(tg.PaymentsUpdateStarGiftPriceRequest)
 	case SymPaymentsUpgradeStarGift:
@@ -3644,6 +3792,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.PaymentsValidatedRequestedInfo)
 	case SymPaymentsWithdrawStarGift:
 		return new(tg.PaymentsWithdrawStarGiftRequest)
+	case SymPaymentsWithdrawStarsRevenueToWallet:
+		return new(tg.PaymentsWithdrawStarsRevenueToWalletRequest)
 	case SymPeerBlocked:
 		return new(tg.PeerBlocked)
 	case SymPeerChannel:
@@ -4624,6 +4774,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.TopPeerCategoryPeers)
 	case SymTopPeerCategoryPhoneCalls:
 		return new(tg.TopPeerCategoryPhoneCalls)
+	case SymTranscriptionModel:
+		return new(tg.TranscriptionModel)
 	case SymTrue:
 		return new(tg.True)
 	case SymUpdateAiComposeTones:
@@ -4662,6 +4814,12 @@ func newSym(s Sym) bin.Object {
 		return new(tg.UpdateBotNewBusinessMessage)
 	case SymUpdateBotPrecheckoutQuery:
 		return new(tg.UpdateBotPrecheckoutQuery)
+	case SymUpdateBotProfileWidget:
+		return new(tg.UpdateBotProfileWidget)
+	case SymUpdateBotProfileWidgetData:
+		return new(tg.UpdateBotProfileWidgetData)
+	case SymUpdateBotProfileWidgetQuery:
+		return new(tg.UpdateBotProfileWidgetQuery)
 	case SymUpdateBotPurchasedPaidMedia:
 		return new(tg.UpdateBotPurchasedPaidMedia)
 	case SymUpdateBotShippingQuery:
@@ -4772,6 +4930,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.UpdateFavedStickers)
 	case SymUpdateFolderPeers:
 		return new(tg.UpdateFolderPeers)
+	case SymUpdateForYouSettings:
+		return new(tg.UpdateForYouSettings)
 	case SymUpdateGeoLiveViewed:
 		return new(tg.UpdateGeoLiveViewed)
 	case SymUpdateGroupCall:
@@ -4888,6 +5048,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.UpdateReadFeaturedEmojiStickers)
 	case SymUpdateReadFeaturedStickers:
 		return new(tg.UpdateReadFeaturedStickers)
+	case SymUpdateReadFeed:
+		return new(tg.UpdateReadFeed)
 	case SymUpdateReadHistoryInbox:
 		return new(tg.UpdateReadHistoryInbox)
 	case SymUpdateReadHistoryOutbox:
@@ -4930,6 +5092,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.UpdateShortMessage)
 	case SymUpdateShortSentMessage:
 		return new(tg.UpdateShortSentMessage)
+	case SymUpdateSimBindState:
+		return new(tg.UpdateSimBindState)
 	case SymUpdateSMSJob:
 		return new(tg.UpdateSMSJob)
 	case SymUpdateStarGiftAuctionState:
@@ -5102,6 +5266,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.VideoSizeEmojiMarkup)
 	case SymVideoSizeStickerMarkup:
 		return new(tg.VideoSizeStickerMarkup)
+	case SymVoipModel:
+		return new(tg.VoipModel)
 	case SymWallPaper:
 		return new(tg.WallPaper)
 	case SymWallPaperNoFile:
@@ -5134,6 +5300,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.WalletGetNftsRequest)
 	case SymWalletGetProofChallenge:
 		return new(tg.WalletGetProofChallengeRequest)
+	case SymWalletGetStakingInfo:
+		return new(tg.WalletGetStakingInfoRequest)
 	case SymWalletGetState:
 		return new(tg.WalletGetStateRequest)
 	case SymWalletGetTransactions:
@@ -5162,6 +5330,8 @@ func newSym(s Sym) bin.Object {
 		return new(tg.WalletSendTransferRequest)
 	case SymWalletSetCardStickers:
 		return new(tg.WalletSetCardStickersRequest)
+	case SymWalletStake:
+		return new(tg.WalletStakeRequest)
 	case SymWalletTonConnectChallenge:
 		return new(tg.WalletTonConnectChallenge)
 	case SymWalletTonConnectClaimRequest:
@@ -5188,10 +5358,38 @@ func newSym(s Sym) bin.Object {
 		return new(tg.WalletTonConnectSubmitResponseRequest)
 	case SymWalletTransactions:
 		return new(tg.WalletTransactions)
+	case SymWalletUnstake:
+		return new(tg.WalletUnstakeRequest)
 	case SymWalletUserAddresses:
 		return new(tg.WalletUserAddresses)
+	case SymWalletOnchainGiftActionBuy:
+		return new(tg.WalletOnchainGiftActionBuy)
+	case SymWalletOnchainGiftActionChangePrice:
+		return new(tg.WalletOnchainGiftActionChangePrice)
+	case SymWalletOnchainGiftActionDelist:
+		return new(tg.WalletOnchainGiftActionDelist)
+	case SymWalletOnchainGiftActionOfferAccept:
+		return new(tg.WalletOnchainGiftActionOfferAccept)
+	case SymWalletOnchainGiftActionOfferCancel:
+		return new(tg.WalletOnchainGiftActionOfferCancel)
+	case SymWalletOnchainGiftActionOfferCreate:
+		return new(tg.WalletOnchainGiftActionOfferCreate)
+	case SymWalletOnchainGiftActionOfferDecline:
+		return new(tg.WalletOnchainGiftActionOfferDecline)
+	case SymWalletOnchainGiftActionOfferExpire:
+		return new(tg.WalletOnchainGiftActionOfferExpire)
 	case SymWalletOwnershipProof:
 		return new(tg.WalletOwnershipProof)
+	case SymWalletStakingActionDeposit:
+		return new(tg.WalletStakingActionDeposit)
+	case SymWalletStakingActionWithdraw:
+		return new(tg.WalletStakingActionWithdraw)
+	case SymWalletStakingActionWithdrawPending:
+		return new(tg.WalletStakingActionWithdrawPending)
+	case SymWalletStakingInfo:
+		return new(tg.WalletStakingInfo)
+	case SymWalletStakingPrepared:
+		return new(tg.WalletStakingPrepared)
 	case SymWalletState:
 		return new(tg.WalletState)
 	case SymWalletStateEmpty:
@@ -5202,8 +5400,12 @@ func newSym(s Sym) bin.Object {
 		return new(tg.WalletTransactionPeerAddress)
 	case SymWalletTransactionPeerChannel:
 		return new(tg.WalletTransactionPeerChannel)
+	case SymWalletTransactionPeerOnchainGift:
+		return new(tg.WalletTransactionPeerOnchainGift)
 	case SymWalletTransactionPeerOnramp:
 		return new(tg.WalletTransactionPeerOnramp)
+	case SymWalletTransactionPeerStaking:
+		return new(tg.WalletTransactionPeerStaking)
 	case SymWalletTransactionPeerTelegramGift:
 		return new(tg.WalletTransactionPeerTelegramGift)
 	case SymWalletTransactionPeerUnsupported:

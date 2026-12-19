@@ -146,12 +146,30 @@ func (l *LayGen) scanFields(d *layDef) ([]scanField, error) {
 	return out, nil
 }
 
+// scanNames returns top-level field names matching scanFields slots. Flags
+// slots and skipped true fields follow the same ordering as scanFields.
+func (l *LayGen) scanNames(d *layDef) []string {
+	var out []string
+	for _, p := range d.Def.Params {
+		if p.Flags {
+			out = append(out, "")
+			continue
+		}
+		if p.Type.GenericArg == nil && p.Type.Name == "true" {
+			continue
+		}
+		out = append(out, p.Name)
+	}
+	return out
+}
+
 // buildScan prepares scan tables.
 func (l *LayGen) buildScan() error {
 	if l.scanCanon != nil {
 		return nil
 	}
 	l.scanCanon = map[Sym][]scanField{}
+	l.scanNamesCanon = map[Sym][]string{}
 	for _, key := range l.U.CanIdx.keys {
 		d := l.U.CanIdx.byKey[key]
 		if len(d.Def.GenericParams) > 0 {
@@ -162,11 +180,14 @@ func (l *LayGen) buildScan() error {
 			return err
 		}
 		l.scanCanon[Sym(d.Def.ID)] = fields
+		l.scanNamesCanon[Sym(d.Def.ID)] = l.scanNames(d)
 	}
 	l.scanLayers = map[Layer]map[Sym][]scanField{}
+	l.scanNamesLayers = map[Layer]map[Sym][]string{}
 	for _, spec := range l.U.Layers {
 		rep := l.reports[spec.Meta.N]
 		m := map[Sym][]scanField{}
+		nm := map[Sym][]string{}
 		for _, key := range l.U.CanIdx.keys {
 			k := rep.Kinds[key]
 			if k != Body && k != Relay {
@@ -183,9 +204,12 @@ func (l *LayGen) buildScan() error {
 			if err != nil {
 				return err
 			}
-			m[Sym(l.U.CanIdx.byKey[key].Def.ID)] = fields
+			sym := Sym(l.U.CanIdx.byKey[key].Def.ID)
+			m[sym] = fields
+			nm[sym] = l.scanNames(d)
 		}
 		l.scanLayers[spec.Meta.N] = m
+		l.scanNamesLayers[spec.Meta.N] = nm
 	}
 	return nil
 }
@@ -233,7 +257,60 @@ func (l *LayGen) scanFile(pkg string) []byte {
 		f.p("\tcase L%d:\n\t\tif f, ok := scanL%d[s]; ok {\n\t\t\treturn f\n\t\t}\n",
 			spec.Meta.N, spec.Meta.N)
 	}
-	f.p("\t}\n\treturn scanCanon[s]\n}\n")
+	f.p("\t}\n\treturn scanCanon[s]\n}\n\n")
+	f.p("// scanNamesCanon lists canonical top-level field names.\n")
+	f.p("var scanNamesCanon = map[Sym][]string{\n")
+	for _, key := range l.U.CanIdx.keys {
+		d := l.U.CanIdx.byKey[key]
+		if len(d.Def.GenericParams) > 0 {
+			continue
+		}
+		names := l.scanNamesCanon[Sym(d.Def.ID)]
+		f.p("\t%s: {", l.SymConst(key))
+		for i, s := range names {
+			if i > 0 {
+				f.p(", ")
+			}
+			f.p("%q", s)
+		}
+		f.p("},\n")
+	}
+	f.p("}\n\n")
+	for _, spec := range l.U.Layers {
+		nm := l.scanNamesLayers[spec.Meta.N]
+		if len(nm) == 0 {
+			continue
+		}
+		f.p("// scanNamesL%d lists layer %d top-level field names.\n", spec.Meta.N, spec.Meta.N)
+		f.p("var scanNamesL%d = map[Sym][]string{\n", spec.Meta.N)
+		for _, key := range l.U.CanIdx.keys {
+			d := l.U.CanIdx.byKey[key]
+			names, ok := nm[Sym(d.Def.ID)]
+			if !ok {
+				continue
+			}
+			f.p("\t%s: {", l.SymConst(key))
+			for i, s := range names {
+				if i > 0 {
+					f.p(", ")
+				}
+				f.p("%q", s)
+			}
+			f.p("},\n")
+		}
+		f.p("}\n\n")
+	}
+	f.p("// scanNamesFor returns top-level field names matching scanFor slots.\n")
+	f.p("func scanNamesFor(l Layer, s Sym) []string {\n")
+	f.p("\tswitch l {\n")
+	for _, spec := range l.U.Layers {
+		if len(l.scanNamesLayers[spec.Meta.N]) == 0 {
+			continue
+		}
+		f.p("\tcase L%d:\n\t\tif f, ok := scanNamesL%d[s]; ok {\n\t\t\treturn f\n\t\t}\n",
+			spec.Meta.N, spec.Meta.N)
+	}
+	f.p("\t}\n\treturn scanNamesCanon[s]\n}\n")
 	return f.bytes()
 }
 

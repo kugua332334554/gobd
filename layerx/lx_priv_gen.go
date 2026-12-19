@@ -4,6 +4,8 @@ package layerx
 
 import (
 	"github.com/gotd/td/bin"
+
+	"github.com/gotd/td/tg"
 )
 
 // private syms
@@ -648,4 +650,461 @@ func getPriv(b *bin.Buffer, l Layer, s Sym) (bin.Object, error) {
 		return v, nil
 	}
 	return nil, ErrNoPlan
+}
+
+// privProvenance records the private overlay source and locked TL hash.
+var privProvenance = Provenance{Source: "Telegram-12.9.1-layer228 not_linked_classes.txt", TLSHA256: "0e3337aded03144b68981bcf2c7f6d7c43de3078c4c23016cd981bbf66ae252d", Reference: "DrKLO 12.9.1 layer 228 private constructors; 21 canonical alias shapes cross-checked against DrKLO/Telegram commit 86d42543312a867b3fc64b85a93963c5b3c09ce4"}
+
+// privClients lists registered client dialects.
+var privClients = map[ClientID]ClientDef{
+	ClientID("drklo_android"):       {ID: ClientID("drklo_android"), Kind: ClientKind("private_rpc_overlay"), Source: "DrKLO/Telegram", Version: "DrKLO 12.9.1 layer 228", Commit: ""},
+	ClientID("drklo_android_theme"): {ID: ClientID("drklo_android_theme"), Kind: ClientKind("private_rpc_overlay"), Source: "DrKLO/Telegram", Version: "DrKLO 12.9.1 layer 228", Commit: ""},
+	ClientID("official"):            {ID: ClientID("official"), Kind: ClientKind("official_layers"), Source: "telegramdesktop/tdesktop", Version: "", Commit: ""},
+}
+
+// privClientOfSym maps a private symbol to its client dialect.
+var privClientOfSym = map[Sym]ClientID{
+	SymPrivAliasChannelGetMessages:  ClientID("drklo_android"),
+	SymPrivAliasContactsSearch:      ClientID("drklo_android"),
+	SymPrivAliasCreateChat:          ClientID("drklo_android"),
+	SymPrivAliasCreateTheme:         ClientID("drklo_android_theme"),
+	SymPrivAliasEditChatCreator:     ClientID("drklo_android"),
+	SymPrivAliasExportBotToken:      ClientID("drklo_android"),
+	SymPrivAliasForwardMessages:     ClientID("drklo_android"),
+	SymPrivAliasGetDifference:       ClientID("drklo_android"),
+	SymPrivAliasGetLangPack:         ClientID("drklo_android"),
+	SymPrivAliasGetLanguages:        ClientID("drklo_android"),
+	SymPrivAliasGetMessages:         ClientID("drklo_android"),
+	SymPrivAliasGetStrings:          ClientID("drklo_android"),
+	SymPrivAliasGetTheme:            ClientID("drklo_android_theme"),
+	SymPrivAliasImportChatInvite:    ClientID("drklo_android"),
+	SymPrivAliasInstallTheme:        ClientID("drklo_android_theme"),
+	SymPrivAliasInviteToChannel:     ClientID("drklo_android"),
+	SymPrivAliasJoinChannel:         ClientID("drklo_android"),
+	SymPrivAliasRegisterDevice:      ClientID("drklo_android"),
+	SymPrivAliasSignUp:              ClientID("drklo_android"),
+	SymPrivAliasUpdateTheme:         ClientID("drklo_android_theme"),
+	SymPrivAliasUploadMedia:         ClientID("drklo_android"),
+	SymPrivDeleteFolder:             ClientID("drklo_android"),
+	SymPrivForwardMessage:           ClientID("drklo_android"),
+	SymPrivGetAllChats:              ClientID("drklo_android"),
+	SymPrivGetStatsURL:              ClientID("drklo_android"),
+	SymPrivGetWebViewResult:         ClientID("drklo_android"),
+	SymPrivImportCard:               ClientID("drklo_android"),
+	SymPrivReportReaction:           ClientID("drklo_android"),
+	SymPrivRequestRecurringPayment:  ClientID("drklo_android"),
+	SymPrivSendWebViewResultMessage: ClientID("drklo_android"),
+	SymPrivSetWebViewResult:         ClientID("drklo_android"),
+	SymPrivWebViewResult:            ClientID("drklo_android"),
+}
+
+// privOverlayOfSym maps a private symbol to its overlay metadata.
+var privOverlayOfSym = map[Sym]ClientOverlay{
+	SymPrivAliasChannelGetMessages:  {Client: ClientID("drklo_android"), Name: "channels.getMessages", Canonical: SymChannelsGetMessages, CanonicalName: "channels.getMessages", Fields: []OverlayField{{From: "id", To: "id", Convert: "vector_int_to_input_message_id"}}},
+	SymPrivAliasContactsSearch:      {Client: ClientID("drklo_android"), Name: "contacts.search", Canonical: SymContactsSearch, CanonicalName: "contacts.search"},
+	SymPrivAliasCreateChat:          {Client: ClientID("drklo_android"), Name: "messages.createChat", Canonical: SymMessagesCreateChat, CanonicalName: "messages.createChat"},
+	SymPrivAliasCreateTheme:         {Client: ClientID("drklo_android_theme"), Name: "account.createTheme", Canonical: SymAccountCreateTheme, CanonicalName: "account.createTheme", Fields: []OverlayField{{From: "settings", To: "settings", Convert: "input_theme_settings_to_vector"}}},
+	SymPrivAliasEditChatCreator:     {Client: ClientID("drklo_android"), Name: "messages.editChatCreator", Canonical: SymMessagesEditChatCreator, CanonicalName: "messages.editChatCreator", Fields: []OverlayField{{From: "channel", To: "peer", Convert: "input_channel_to_input_peer"}}},
+	SymPrivAliasExportBotToken:      {Client: ClientID("drklo_android"), Name: "bots.exportBotToken", Canonical: SymBotsExportBotToken, CanonicalName: "bots.exportBotToken", Fields: []OverlayField{{From: "bot_id", To: "bot", Convert: "long_to_input_user"}}},
+	SymPrivAliasForwardMessages:     {Client: ClientID("drklo_android"), Name: "messages.forwardMessages", Canonical: SymMessagesForwardMessages, CanonicalName: "messages.forwardMessages"},
+	SymPrivAliasGetDifference:       {Client: ClientID("drklo_android"), Name: "updates.getDifference", Canonical: SymUpdatesGetDifference, CanonicalName: "updates.getDifference"},
+	SymPrivAliasGetLangPack:         {Client: ClientID("drklo_android"), Name: "langpack.getLangPack", Canonical: SymLangpackGetLangPack, CanonicalName: "langpack.getLangPack"},
+	SymPrivAliasGetLanguages:        {Client: ClientID("drklo_android"), Name: "langpack.getLanguages", Canonical: SymLangpackGetLanguages, CanonicalName: "langpack.getLanguages"},
+	SymPrivAliasGetMessages:         {Client: ClientID("drklo_android"), Name: "messages.getMessages", Canonical: SymMessagesGetMessages, CanonicalName: "messages.getMessages", Fields: []OverlayField{{From: "id", To: "id", Convert: "vector_int_to_input_message_id"}}},
+	SymPrivAliasGetStrings:          {Client: ClientID("drklo_android"), Name: "langpack.getStrings", Canonical: SymLangpackGetStrings, CanonicalName: "langpack.getStrings"},
+	SymPrivAliasGetTheme:            {Client: ClientID("drklo_android_theme"), Name: "account.getTheme", Canonical: SymAccountGetTheme, CanonicalName: "account.getTheme", Drops: []string{"document_id"}},
+	SymPrivAliasImportChatInvite:    {Client: ClientID("drklo_android"), Name: "messages.importChatInvite", Canonical: SymMessagesImportChatInvite, CanonicalName: "messages.importChatInvite"},
+	SymPrivAliasInstallTheme:        {Client: ClientID("drklo_android_theme"), Name: "account.installTheme", Canonical: SymAccountInstallTheme, CanonicalName: "account.installTheme"},
+	SymPrivAliasInviteToChannel:     {Client: ClientID("drklo_android"), Name: "channels.inviteToChannel", Canonical: SymChannelsInviteToChannel, CanonicalName: "channels.inviteToChannel"},
+	SymPrivAliasJoinChannel:         {Client: ClientID("drklo_android"), Name: "channels.joinChannel", Canonical: SymChannelsJoinChannel, CanonicalName: "channels.joinChannel"},
+	SymPrivAliasRegisterDevice:      {Client: ClientID("drklo_android"), Name: "account.registerDevice", Canonical: SymAccountRegisterDevice, CanonicalName: "account.registerDevice"},
+	SymPrivAliasSignUp:              {Client: ClientID("drklo_android"), Name: "auth.signUp", Canonical: SymAuthSignUp, CanonicalName: "auth.signUp"},
+	SymPrivAliasUpdateTheme:         {Client: ClientID("drklo_android_theme"), Name: "account.updateTheme", Canonical: SymAccountUpdateTheme, CanonicalName: "account.updateTheme", Fields: []OverlayField{{From: "settings", To: "settings", Convert: "input_theme_settings_to_vector"}}},
+	SymPrivAliasUploadMedia:         {Client: ClientID("drklo_android"), Name: "messages.uploadMedia", Canonical: SymMessagesUploadMedia, CanonicalName: "messages.uploadMedia"},
+	SymPrivDeleteFolder:             {Client: ClientID("drklo_android"), Name: "folders.deleteFolder"},
+	SymPrivForwardMessage:           {Client: ClientID("drklo_android"), Name: "messages.forwardMessage"},
+	SymPrivGetAllChats:              {Client: ClientID("drklo_android"), Name: "messages.getAllChats"},
+	SymPrivGetStatsURL:              {Client: ClientID("drklo_android"), Name: "messages.getStatsURL"},
+	SymPrivGetWebViewResult:         {Client: ClientID("drklo_android"), Name: "messages.getWebViewResult"},
+	SymPrivImportCard:               {Client: ClientID("drklo_android"), Name: "contacts.importCard"},
+	SymPrivReportReaction:           {Client: ClientID("drklo_android"), Name: "messages.reportReaction"},
+	SymPrivRequestRecurringPayment:  {Client: ClientID("drklo_android"), Name: "payments.requestRecurringPayment"},
+	SymPrivSendWebViewResultMessage: {Client: ClientID("drklo_android"), Name: "messages.sendWebViewResultMessage"},
+	SymPrivSetWebViewResult:         {Client: ClientID("drklo_android"), Name: "messages.setWebViewResult"},
+	SymPrivWebViewResult:            {Client: ClientID("drklo_android"), Name: "messages.webViewResult"},
+}
+
+// adaptPrivateRequest converts a decoded private request into its canonical request.
+func adaptPrivateRequest(s Sym, obj bin.Object) (Sym, bin.Object, error) {
+	o, ok := privOverlayOfSym[s]
+	if !ok || o.Canonical == 0 {
+		return 0, nil, ErrNoPlan
+	}
+	switch x := obj.(type) {
+	case *PrivAliasChannelGetMessages:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.ChannelsGetMessagesRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.ID = ConvertIntIDsToInputMessages(x.Id)
+		dst.Channel = x.Channel
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasContactsSearch:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.ContactsSearchRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Limit = x.Limit
+		dst.Q = x.Q
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasCreateChat:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesCreateChatRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Title = x.Title
+		if x.Flags.Has(0) {
+			dst.TTLPeriod = x.TtlPeriod
+			dst.Flags.Set(0)
+		}
+		dst.Users = x.Users
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasCreateTheme:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AccountCreateThemeRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		if x.Flags.Has(3) {
+			dst.Settings = ConvertThemeSettingsToVector(x.Settings)
+			dst.Flags.Set(3)
+		}
+		if x.Flags.Has(2) {
+			dst.Document = x.Document
+			dst.Flags.Set(2)
+		}
+		dst.Slug = x.Slug
+		dst.Title = x.Title
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasEditChatCreator:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesEditChatCreatorRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		converted, err := ConvertChannelToPeer(x.Channel)
+		if err != nil {
+			return 0, nil, err
+		}
+		dst.Peer = converted
+		dst.Password = x.Password
+		dst.UserID = x.UserId
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasExportBotToken:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.BotsExportBotTokenRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Bot = ConvertUserIDToInputUser(x.BotId)
+		dst.Revoke = x.Revoke
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasForwardMessages:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesForwardMessagesRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		if x.Flags.Has(21) {
+			dst.AllowPaidStars = x.AllowPaidStars
+			dst.Flags.Set(21)
+		}
+		if x.Flags.Has(6) {
+			dst.Background = x.Background
+			dst.Flags.Set(6)
+		}
+		if x.Flags.Has(11) {
+			dst.DropAuthor = x.DropAuthor
+			dst.Flags.Set(11)
+		}
+		if x.Flags.Has(12) {
+			dst.DropMediaCaptions = x.DropMediaCaptions
+			dst.Flags.Set(12)
+		}
+		dst.FromPeer = x.FromPeer
+		dst.ID = x.Id
+		if x.Flags.Has(14) {
+			dst.Noforwards = x.Noforwards
+			dst.Flags.Set(14)
+		}
+		if x.Flags.Has(17) {
+			dst.QuickReplyShortcut = x.QuickReplyShortcut
+			dst.Flags.Set(17)
+		}
+		dst.RandomID = x.RandomId
+		if x.Flags.Has(22) {
+			dst.ReplyTo = x.ReplyTo
+			dst.Flags.Set(22)
+		}
+		if x.Flags.Has(10) {
+			dst.ScheduleDate = x.ScheduleDate
+			dst.Flags.Set(10)
+		}
+		if x.Flags.Has(24) {
+			dst.ScheduleRepeatPeriod = x.ScheduleRepeatPeriod
+			dst.Flags.Set(24)
+		}
+		if x.Flags.Has(13) {
+			dst.SendAs = x.SendAs
+			dst.Flags.Set(13)
+		}
+		if x.Flags.Has(5) {
+			dst.Silent = x.Silent
+			dst.Flags.Set(5)
+		}
+		if x.Flags.Has(23) {
+			dst.SuggestedPost = x.SuggestedPost
+			dst.Flags.Set(23)
+		}
+		dst.ToPeer = x.ToPeer
+		if x.Flags.Has(9) {
+			dst.TopMsgID = x.TopMsgId
+			dst.Flags.Set(9)
+		}
+		if x.Flags.Has(20) {
+			dst.VideoTimestamp = x.VideoTimestamp
+			dst.Flags.Set(20)
+		}
+		if x.Flags.Has(8) {
+			dst.WithMyScore = x.WithMyScore
+			dst.Flags.Set(8)
+		}
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetDifference:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.UpdatesGetDifferenceRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Date = x.Date
+		dst.Pts = x.Pts
+		if x.Flags.Has(0) {
+			dst.PtsTotalLimit = x.PtsTotalLimit
+			dst.Flags.Set(0)
+		}
+		dst.Qts = x.Qts
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetLangPack:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.LangpackGetLangPackRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.LangCode = x.LangCode
+		dst.LangPack = ""
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetLanguages:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.LangpackGetLanguagesRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.LangPack = ""
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetMessages:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesGetMessagesRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.ID = ConvertIntIDsToInputMessages(x.Id)
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetStrings:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.LangpackGetStringsRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Keys = x.Keys
+		dst.LangCode = x.LangCode
+		dst.LangPack = ""
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasGetTheme:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AccountGetThemeRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Format = x.Format
+		dst.Theme = x.Theme
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasImportChatInvite:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesImportChatInviteRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Hash = x.Hash
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasInstallTheme:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AccountInstallThemeRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		if x.Flags.Has(0) {
+			dst.Dark = x.Dark
+			dst.Flags.Set(0)
+		}
+		if x.Flags.Has(1) {
+			dst.Format = x.Format
+			dst.Flags.Set(2)
+		}
+		if x.Flags.Has(1) {
+			dst.Theme = x.Theme
+			dst.Flags.Set(1)
+		}
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasInviteToChannel:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.ChannelsInviteToChannelRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Channel = x.Channel
+		dst.Users = x.Users
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasJoinChannel:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.ChannelsJoinChannelRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Channel = x.Channel
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasRegisterDevice:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AccountRegisterDeviceRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Token = x.Token
+		dst.TokenType = x.TokenType
+		dst.AppSandbox = false
+		dst.OtherUIDs = nil
+		dst.Secret = nil
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasSignUp:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AuthSignUpRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.FirstName = x.FirstName
+		dst.LastName = x.LastName
+		dst.PhoneCodeHash = x.PhoneCodeHash
+		dst.PhoneNumber = x.PhoneNumber
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasUpdateTheme:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.AccountUpdateThemeRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		if x.Flags.Has(3) {
+			dst.Settings = ConvertThemeSettingsToVector(x.Settings)
+			dst.Flags.Set(3)
+		}
+		if x.Flags.Has(2) {
+			dst.Document = x.Document
+			dst.Flags.Set(2)
+		}
+		dst.Format = x.Format
+		if x.Flags.Has(0) {
+			dst.Slug = x.Slug
+			dst.Flags.Set(0)
+		}
+		dst.Theme = x.Theme
+		if x.Flags.Has(1) {
+			dst.Title = x.Title
+			dst.Flags.Set(1)
+		}
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	case *PrivAliasUploadMedia:
+		_ = x
+		dst, ok := newSym(o.Canonical).(*tg.MessagesUploadMediaRequest)
+		if !ok {
+			return 0, nil, ErrMismatch
+		}
+		dst.Media = x.Media
+		dst.Peer = x.Peer
+		if f, ok := interface{}(dst).(interface{ SetFlags() }); ok {
+			f.SetFlags()
+		}
+		return o.Canonical, dst, nil
+	}
+	return 0, nil, ErrMismatch
 }

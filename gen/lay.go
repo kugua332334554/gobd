@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/go-faster/errors"
@@ -58,6 +59,7 @@ type Uni struct {
 	Layers []*LayerSpec
 	Dec    *Decide
 	Priv   *PrivTab
+	Legacy []LegacyMethod
 }
 
 // defKey is qualified definition name.
@@ -75,6 +77,53 @@ func loadSchema(path string) (*tl.Schema, error) {
 		return nil, errors.Wrapf(err, "parse %s", path)
 	}
 	return s, nil
+}
+
+func safeLayerPath(root, base, name string) (string, error) {
+	if name == "" || filepath.IsAbs(name) {
+		return "", fmt.Errorf("layer path %q must be relative", name)
+	}
+	joined := filepath.Clean(filepath.Join(base, name))
+	rel, err := filepath.Rel(root, joined)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+		return "", fmt.Errorf("layer path %q escapes schema directory", name)
+	}
+	return joined, nil
+}
+
+func canonicalHeaderSHA(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.SplitN(string(data), "\n", 40) {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "// SHA256:") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "// SHA256:")), nil
+		}
+		if line != "" && !strings.HasPrefix(line, "//") {
+			break
+		}
+	}
+	return "", fmt.Errorf("%s: missing SHA256 header", path)
+}
+
+func checkUniqueDefs(s *tl.Schema, name string) error {
+	ids := map[uint32]string{}
+	keys := map[string]string{}
+	for _, sd := range s.Definitions {
+		d := sd.Definition
+		k := definitionType(d)
+		if prev, ok := ids[d.ID]; ok {
+			return fmt.Errorf("%s: duplicate wire id %08x (%s and %s)", name, d.ID, prev, k)
+		}
+		ids[d.ID] = k
+		if prev, ok := keys[k]; ok {
+			return fmt.Errorf("%s: duplicate definition %s (%s and %s)", name, k, prev, d.String())
+		}
+		keys[k] = d.String()
+	}
+	return nil
 }
 
 // mergeSchema copies definitions missing in target.
@@ -101,6 +150,9 @@ Classes:
 
 // LoadUni reads meta.json and all schemas.
 func LoadUni(metaPath, decidePath, privPath string) (*Uni, error) {
+	if privPath == "" {
+		return nil, errors.New("layers: priv.json path required")
+	}
 	dec, err := LoadDecide(decidePath)
 	if err != nil {
 		return nil, err
@@ -122,17 +174,36 @@ func LoadUni(metaPath, decidePath, privPath string) (*Uni, error) {
 	}
 	base := filepath.Dir(metaPath)
 
-	canonPath := filepath.Join(base, idx.CanonFile)
+	canonPath, err := safeLayerPath(filepath.Dir(base), base, idx.CanonFile)
+	if err != nil {
+		return nil, err
+	}
 	canSch, err := loadSchema(canonPath)
 	if err != nil {
 		return nil, errors.Wrap(err, "canonical")
 	}
+	canHeaderSHA, err := canonicalHeaderSHA(canonPath)
+	if err != nil {
+		return nil, err
+	}
 	var legacy *tl.Schema
 	if idx.Legacy != "" {
-		legacy, err = loadSchema(filepath.Join(base, idx.Legacy))
+		legacyPath, err := safeLayerPath(filepath.Dir(base), base, idx.Legacy)
+		if err != nil {
+			return nil, err
+		}
+		legacy, err = loadSchema(legacyPath)
 		if err != nil {
 			return nil, errors.Wrap(err, "legacy")
 		}
+	}
+	legacyMethods, err := loadLegacyMethods(filepath.Join(base, "legacy_methods.json"))
+	if err != nil {
+		return nil, err
+	}
+	ensureCanonicalLegacy(canSch, legacyMethods)
+	if err := checkUniqueDefs(canSch, idx.CanonFile); err != nil {
+		return nil, err
 	}
 
 	u := &Uni{
@@ -142,17 +213,36 @@ func LoadUni(metaPath, decidePath, privPath string) (*Uni, error) {
 		CanIdx: newIdx(canSch),
 		Dec:    dec,
 		Priv:   priv,
+		Legacy: legacyMethods,
+	}
+	for _, it := range priv.Items {
+		id, err := strconv.ParseUint(it.ID, 16, 32)
+		if err != nil {
+			return nil, fmt.Errorf("priv %s: bad id %q: %w", it.Name, it.ID, err)
+		}
+		if can, ok := u.CanIdx.byID[uint32(id)]; ok {
+			return nil, fmt.Errorf("priv %s: id %s collides with canonical %s", it.Name, it.ID, can.Key)
+		}
 	}
 	sort.Slice(idx.Layers, func(i, j int) bool { return idx.Layers[i].N < idx.Layers[j].N })
 	for _, m := range idx.Layers {
-		p := filepath.Join(base, m.File)
+		p, err := safeLayerPath(base, base, m.File)
+		if err != nil {
+			return nil, err
+		}
 		raw, err := os.ReadFile(p)
 		if err != nil {
 			return nil, err
 		}
+		if m.SHA == "" {
+			return nil, fmt.Errorf("%s: missing sha in meta.json", m.File)
+		}
 		sum := sha256.Sum256(raw)
-		if got := hex.EncodeToString(sum[:]); m.SHA != "" && got != m.SHA {
+		if got := hex.EncodeToString(sum[:]); got != m.SHA {
 			return nil, errors.Errorf("%s: sha mismatch %s != %s", m.File, got, m.SHA)
+		}
+		if m.Bytes != 0 && len(raw) != m.Bytes {
+			return nil, errors.Errorf("%s: bytes mismatch %d != %d", m.File, len(raw), m.Bytes)
 		}
 		s, err := tl.Parse(bytes.NewReader(raw))
 		if err != nil {
@@ -160,6 +250,12 @@ func LoadUni(metaPath, decidePath, privPath string) (*Uni, error) {
 		}
 		if legacy != nil {
 			mergeSchema(s, legacy)
+		}
+		if err := applyLegacyMethods(s, Layer(m.N), legacyMethods); err != nil {
+			return nil, err
+		}
+		if err := checkUniqueDefs(s, m.File); err != nil {
+			return nil, err
 		}
 		s.Layer = int(m.N)
 		u.Layers = append(u.Layers, &LayerSpec{
@@ -170,6 +266,11 @@ func LoadUni(metaPath, decidePath, privPath string) (*Uni, error) {
 	}
 	if len(u.Layers) == 0 {
 		return nil, errors.New("no layers")
+	}
+	lastLayer := u.Layers[len(u.Layers)-1]
+	if lastLayer.Meta.SHA != canHeaderSHA {
+		return nil, fmt.Errorf("last layer %s sha %s != canonical header sha %s",
+			lastLayer.Meta.File, lastLayer.Meta.SHA, canHeaderSHA)
 	}
 	if err := u.check(); err != nil {
 		return nil, err
@@ -187,6 +288,9 @@ func (u *Uni) check() error {
 		a := u.CanIdx.byKey[k]
 		b, ok := last.Idx.byKey[k]
 		if !ok {
+			if u.isLegacyKey(k) {
+				continue
+			}
 			return errors.Errorf("canon has %s, last layer does not", k)
 		}
 		if a.Def.ID != b.Def.ID {
@@ -196,6 +300,32 @@ func (u *Uni) check() error {
 	for i := 1; i < len(u.Layers); i++ {
 		if u.Layers[i].Meta.N <= u.Layers[i-1].Meta.N {
 			return errors.Errorf("layer order: %d after %d", u.Layers[i].Meta.N, u.Layers[i-1].Meta.N)
+		}
+	}
+	for _, lm := range u.Legacy {
+		can, ok := u.CanIdx.Get(lm.Key)
+		if !ok {
+			return fmt.Errorf("legacy method %s missing from canonical schema", lm.Key)
+		}
+		if !sameDefShape(can.Def, lm.Def) || can.Def.ID != lm.Def.ID {
+			return fmt.Errorf("legacy method %s canonical shape or id mismatch", lm.Key)
+		}
+		if _, ok := last.Idx.byID[lm.Def.ID]; ok {
+			return fmt.Errorf("legacy method %s: canonical profile %d must not define legacy wire id %08x", lm.Key, last.Meta.N, lm.Def.ID)
+		}
+		defined := 0
+		for _, spec := range u.Layers {
+			d, ok := spec.Idx.byKey[lm.Key]
+			if !ok {
+				continue
+			}
+			defined++
+			if !sameDefShape(d.Def, lm.Def) || d.Def.ID != lm.Def.ID {
+				return fmt.Errorf("legacy method %s: layer %d shape or id mismatch", lm.Key, spec.Meta.N)
+			}
+		}
+		if defined == 0 {
+			return fmt.Errorf("legacy method %s: wire id %08x not defined by any historical layer", lm.Key, lm.Def.ID)
 		}
 	}
 	return nil
