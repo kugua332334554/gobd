@@ -57,109 +57,113 @@ type getDecisionRule struct {
 	match func(Layer, uint32) bool
 	apply func(*bin.Buffer, Layer, uint32) (bin.Object, error)
 }
-
-var putDecisionRules = []putDecisionRule{
-	{
-		sym:   SymReplyInlineMarkup,
-		rule:  Decision{Action: DecisionProject, Rule: "legacy_inline_markup_bridge"},
-		match: func(l Layer) bool { return !customAt(l, SymReplyInlineMarkup) },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putMarkupBridge(b, l, v)
+//先声明变量
+var putDecisionRules []putDecisionRule
+var getDecisionRules []getDecisionRule
+//再集中赋值
+func init() {
+	putDecisionRules = []putDecisionRule{
+		{
+			sym:   SymReplyInlineMarkup,
+			rule:  Decision{Action: DecisionProject, Rule: "legacy_inline_markup_bridge"},
+			match: func(l Layer) bool { return !customAt(l, SymReplyInlineMarkup) },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putMarkupBridge(b, l, v)
+			},
 		},
-	},
-	{
-		sym:   SymKeyboardButton,
-		rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
-		match: func(l Layer) bool { return l == L228 },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			btn, ok := v.(*tg.KeyboardButton)
-			if !ok {
-				return fmt.Errorf("%w: %T as keyboardButton", ErrMismatch, v)
-			}
-			return putKeyboardButton228(b, btn)
+		{
+			sym:   SymKeyboardButton,
+			rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
+			match: func(l Layer) bool { return l == L228 },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				btn, ok := v.(*tg.KeyboardButton)
+				if !ok {
+					return fmt.Errorf("%w: %T as keyboardButton", ErrMismatch, v)
+				}
+				return putKeyboardButton228(b, btn)
+			},
 		},
-	},
-	{
-		sym:   SymReplyKeyboardMarkup,
-		rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
-		match: func(l Layer) bool { return l == L228 },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putKeyboardMarkup228(b, v)
+		{
+			sym:   SymReplyKeyboardMarkup,
+			rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
+			match: func(l Layer) bool { return l == L228 },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putKeyboardMarkup228(b, v)
+			},
 		},
-	},
-	{
-		sym:   SymUpdates,
-		rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
-		match: func(Layer) bool { return true },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putUpdatesProjected(b, l, SymUpdates, v)
+		{
+			sym:   SymUpdates,
+			rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
+			match: func(Layer) bool { return true },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putUpdatesProjected(b, l, SymUpdates, v)
+			},
 		},
-	},
-	{
-		sym:   SymUpdatesCombined,
-		rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
-		match: func(Layer) bool { return true },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putUpdatesProjected(b, l, SymUpdatesCombined, v)
+		{
+			sym:   SymUpdatesCombined,
+			rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
+			match: func(Layer) bool { return true },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putUpdatesProjected(b, l, SymUpdatesCombined, v)
+			},
 		},
-	},
-	{
-		sym:   SymUpdateShort,
-		rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
-		match: func(Layer) bool { return true },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putUpdatesProjected(b, l, SymUpdateShort, v)
+		{
+			sym:   SymUpdateShort,
+			rule:  Decision{Action: DecisionProject, Rule: "updates_projection"},
+			match: func(Layer) bool { return true },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putUpdatesProjected(b, l, SymUpdateShort, v)
+			},
 		},
-	},
-	{
-		sym:   SymMessageMediaWidget,
-		rule:  Decision{Action: DecisionProject, Rule: "legacy_widget_media_fallback"},
-		match: func(l Layer) bool { return l < L233 },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putMessageMediaUnsupported(b, l)
+		{
+			sym:   SymMessageMediaWidget,
+			rule:  Decision{Action: DecisionProject, Rule: "legacy_widget_media_fallback"},
+			match: func(l Layer) bool { return l < L233 },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putMessageMediaUnsupported(b, l)
+			},
 		},
-	},
-	{
-		sym:   SymChannelsToggleForum,
-		rule:  Decision{Action: DecisionProject, Rule: "legacy_toggle_forum_sidebar"},
-		match: func(l Layer) bool { return l < L233 },
-		apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
-			return putToggleForumProjected(b, l, v)
+		{
+			sym:   SymChannelsToggleForum,
+			rule:  Decision{Action: DecisionProject, Rule: "legacy_toggle_forum_sidebar"},
+			match: func(l Layer) bool { return l < L233 },
+			apply: func(b *bin.Buffer, l Layer, v bin.Object) error {
+				return putToggleForumProjected(b, l, v)
+			},
 		},
-	},
-}
-
-var getDecisionRules = []getDecisionRule{
-	{
-		sym:   SymReplyInlineMarkup,
-		rule:  Decision{Action: DecisionProject, Rule: "legacy_inline_markup_bridge"},
-		match: func(l Layer, _ uint32) bool { return !customAt(l, SymReplyInlineMarkup) },
-		apply: func(b *bin.Buffer, l Layer, _ uint32) (bin.Object, error) {
-			return getMarkupBridge(b, l)
+	}
+	getDecisionRules = []getDecisionRule{
+		{
+			sym:   SymReplyInlineMarkup,
+			rule:  Decision{Action: DecisionProject, Rule: "legacy_inline_markup_bridge"},
+			match: func(l Layer, _ uint32) bool { return !customAt(l, SymReplyInlineMarkup) },
+			apply: func(b *bin.Buffer, l Layer, _ uint32) (bin.Object, error) {
+				return getMarkupBridge(b, l)
+			},
 		},
-	},
-	{
-		sym:  SymKeyboardButton,
-		rule: Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
-		match: func(l Layer, id uint32) bool {
-			return l == L228 && (id == 0 || isLegacyKeyboardButtonID(id))
+		{
+			sym:  SymKeyboardButton,
+			rule: Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
+			match: func(l Layer, id uint32) bool {
+				return l == L228 && (id == 0 || isLegacyKeyboardButtonID(id))
+			},
+			apply: func(b *bin.Buffer, _ Layer, id uint32) (bin.Object, error) {
+				btn, err := getKeyboardButton228Body(b, id)
+				if err != nil {
+					return nil, err
+				}
+				return btn, nil
+			},
 		},
-		apply: func(b *bin.Buffer, _ Layer, id uint32) (bin.Object, error) {
-			btn, err := getKeyboardButton228Body(b, id)
-			if err != nil {
-				return nil, err
-			}
-			return btn, nil
+		{
+			sym:   SymReplyKeyboardMarkup,
+			rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
+			match: func(l Layer, _ uint32) bool { return l == L228 },
+			apply: func(b *bin.Buffer, _ Layer, _ uint32) (bin.Object, error) {
+				return getKeyboardMarkup228(b)
+			},
 		},
-	},
-	{
-		sym:   SymReplyKeyboardMarkup,
-		rule:  Decision{Action: DecisionAdapt, Rule: "legacy_reply_keyboard_228"},
-		match: func(l Layer, _ uint32) bool { return l == L228 },
-		apply: func(b *bin.Buffer, _ Layer, _ uint32) (bin.Object, error) {
-			return getKeyboardMarkup228(b)
-		},
-	},
+	}
 }
 
 // PutDecision reports the decision that governs encoding s at layer l.

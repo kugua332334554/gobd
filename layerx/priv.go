@@ -346,11 +346,11 @@ func (p *PrivReportReaction) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	typed, ok := u.(tg.InputUserClass)
+	user, ok := u.(tg.InputUserClass)
 	if !ok {
 		return ErrMismatch
 	}
-	p.UserID = typed
+	p.UserID = user
 	return nil
 }
 
@@ -412,11 +412,11 @@ func (p *PrivGetWebViewResult) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	typed, ok := bot.(tg.InputUserClass)
+	botTyped, ok := bot.(tg.InputUserClass)
 	if !ok {
 		return ErrMismatch
 	}
-	p.Bot = typed
+	p.Bot = botTyped
 	p.QueryID, err = b.Long()
 	return err
 }
@@ -559,11 +559,11 @@ func (p *PrivRequestRecurringPayment) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	typed, ok := u.(tg.InputUserClass)
+	userTyped, ok := u.(tg.InputUserClass)
 	if !ok {
 		return ErrMismatch
 	}
-	p.UserID = typed
+	p.UserID = userTyped
 	if p.RecurringInitCharge, err = b.String(); err != nil {
 		return err
 	}
@@ -571,11 +571,11 @@ func (p *PrivRequestRecurringPayment) decodePriv(b *bin.Buffer, l Layer) error {
 	if err != nil {
 		return err
 	}
-	typed, ok := m.(tg.InputMediaClass)
+	mediaTyped, ok := m.(tg.InputMediaClass)
 	if !ok {
 		return ErrMismatch
 	}
-	p.InvoiceMedia = typed
+	p.InvoiceMedia = mediaTyped
 	return nil
 }
 

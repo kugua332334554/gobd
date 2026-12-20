@@ -28,6 +28,9 @@ jobs:
 
       - name: Generate Baigram artifacts
         run: go generate .
+          #new ci:build test
+      - name: go build test
+        run: go build ./...
 
       - name: Verify generated files are committed
         run: |

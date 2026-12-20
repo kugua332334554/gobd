@@ -217,8 +217,9 @@ func (c Call) CheckResultObject(v bin.Object) error {
 		if resAny(sym) {
 			return nil
 		}
-		if !resOKAt(c.layer, sym, v.TypeID()) {
-			return ErrMismatch
+		t, ok := v.(typeIDer)//新增了类型断言
+		if !ok || !resOKAt(c.layer, sym, t.TypeID()) {//如果失败 或typeid校验失败
+			return ErrMismatch//返回ErrMismatch
 		}
 		return nil
 	case resultPrimitive:
